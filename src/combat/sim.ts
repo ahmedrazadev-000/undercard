@@ -28,7 +28,7 @@ export class FightSim {
     const s = p ? 1 : -1;
     return { x: s * 1.25, z: 0, y: 0, vx: 0, vz: 0, vy: 0, fx: -s, fz: 0, st: 'idle', f: 0, move: null, contact: 0, dur: 0, hitKind: 'high', crouching: false, sideDir: 0, jumpDir: 0,
       hp: this.defs[p].health, meter: this.opt.infiniteMeter ? 100 : keep?.meter ?? 0, cd1: 0, cd2: 0, burn: 0, slow: 0, shock: 0, heavy: 0, haste: 0, armored: false, grab: 'throw', rage: 0, rageUsed: keep?.rageUsed ?? false, ultUsed: false, combo: 0, comboDamage: 0, juggle: 0, invuln: 0, wins: keep?.wins ?? 0,
-      prev: 0, buf: 0, bufMove: null, tapF: 0, tapB: 0, hist: 0, clipT: p * 21 };
+      prev: 0, buf: 0, bufMove: null, tapF: 0, tapB: 0, hist: 0, clipT: p * 21, recent: [], stale: 0, breath: 100 };
   }
   resetPositions() { this.a = [this.spawn(0, this.a[0]), this.spawn(1, this.a[1])]; this.projectiles = []; }
   private set(s: FighterState, st: FighterState['st'], dur = 0) { if (s.st !== st) s.clipT = 0; s.st = st; s.f = 0; s.dur = dur; if (st !== 'attack') s.move = null; s.contact = 0; }
@@ -74,6 +74,8 @@ export class FightSim {
     const s = this.a[p], m = this.defs[p].moves[id]; s.armored = false; s.bufMove = null; s.buf = 0; const vy = s.vy, y = s.y, vx = s.vx, vz = s.vz;
     if (m.cost && !this.opt.infiniteMeter) s.meter -= m.cost; if (id === 'special1') s.cd1 = m.cooldown!; if (id === 'special2') s.cd2 = m.cooldown!;
     this.set(s, 'attack'); s.move = id; s.crouching = false; if (y > 0) { s.vy = vy; s.vx = vx; s.vz = vz; } else { this.face(p); s.vx = s.vz = 0; }
+    // Using the same attack again and again makes it predictable: from the third time it hurts less, holds the opponent for less time and is easier to answer.
+    const n = m.cost ? 0 : s.recent.filter(x => x === id).length; const was = s.breath; if (!m.cost && !this.opt.training) s.breath = Math.max(0, s.breath - (m.heavy ? 14 : 11)); s.stale = Math.max(0, Math.min(4, n - 1), !m.cost && s.breath <= 0 ? 3 : !m.cost && s.breath < 24 ? 2 : 0); if (was >= 24 && s.breath < 24) this.events.push({ t: 'winded', p }); s.recent = [id, ...s.recent].slice(0, 5); if (n === 3) this.events.push({ t: 'stale', p });
     if (id === 'ultimate') { s.ultUsed = true; this.superFreeze = 34; this.superBy = p; s.invuln = 40; this.events.push({ t: 'super', p }); } else if (m.cost) this.events.push({ t: 'cast', p, move: id }); else this.events.push({ t: 'whoosh', p, move: id });
   }
   private face(p: 0 | 1, max = 9) {
@@ -84,7 +86,7 @@ export class FightSim {
 
   private act(p: 0 | 1, b: InputBits) {
     const s = this.a[p], def = this.defs[p]; s.f++; s.clipT += this.slowK(s);
-    if (s.cd1 > 0) s.cd1--; if (s.cd2 > 0) s.cd2--; if (s.slow > 0) s.slow--; if (s.shock > 0) s.shock--; if (s.heavy > 0) s.heavy--; if (s.haste > 0) s.haste--; if (s.rage > 0) s.rage--; if (s.invuln > 0) s.invuln--;
+    if (s.cd1 > 0) s.cd1--; if (s.cd2 > 0) s.cd2--; if (s.slow > 0) s.slow--; if (s.shock > 0) s.shock--; if (s.heavy > 0) s.heavy--; if (s.haste > 0) s.haste--; if (s.st !== 'attack' && s.st !== 'throwing') s.breath = Math.min(100, s.breath + (s.st === 'run' || s.st === 'dashF' ? .25 : .5)); if (s.rage > 0) s.rage--; if (s.invuln > 0) s.invuln--;
     if (s.burn > 0) { s.burn--; if (s.burn % 6 === 0 && s.hp > 1 && this.phase === 'fight') s.hp = Math.max(1, s.hp - 1); }
     if (s.st === 'ko' || s.st === 'win') return;
     if (FREE.has(s.st)) {
@@ -173,7 +175,7 @@ export class FightSim {
     if (pm?.parry && o.f >= pm.parry[0] && o.f <= pm.parry[1] && !o.contact) { o.contact = o.f; o.invuln = 20; this.hitstop = 10; this.events.push({ t: 'parry', p: (1 - p) as 0 | 1 }); if (this.dist() < 2.4) this.damage((1 - p) as 0 | 1, pm, s, s.x, 1.25, s.z, false, true); return false; }
     if (pm?.armor && !o.armored && o.f >= pm.armor[0] && o.f <= pm.armor[1]) { o.armored = true; o.hp = Math.max(1, o.hp - Math.round(m.damage * .5)); this.hitstop = 7; this.events.push({ t: 'armor', p: (1 - p) as 0 | 1 }); return false; }
     if (ok) {
-      const rem = m.startup + m.active + m.recovery - (s.st === 'attack' ? s.f : m.startup + m.active + m.recovery - 18); const chip = m.chip ?? 0; o.hp = Math.max(1, o.hp - chip); this.gain(p, m.damage * .06); this.gain((1 - p) as 0 | 1, m.damage * .05); const c = o.crouching; this.set(o, 'blockstun', Math.max(8, rem + m.blockAdv)); o.crouching = c;
+      const rem = m.startup + m.active + m.recovery - (s.st === 'attack' ? s.f : m.startup + m.active + m.recovery - 18); const chip = m.chip ?? 0; o.hp = Math.max(1, o.hp - chip); this.gain(p, m.damage * .06); this.gain((1 - p) as 0 | 1, m.damage * .05); const c = o.crouching; this.set(o, 'blockstun', Math.max(8, rem + m.blockAdv - s.stale * 3)); o.crouching = c;
       this.push(o, s, m.push * .75); this.hitstop = m.heavy ? 6 : 4; this.events.push({ t: 'block', p: (1 - p) as 0 | 1, x, y, z, heavy: !!m.heavy }); return false;
     }
     const counter = o.st === 'attack' && o.move !== null && o.f < this.defs[1 - p].moves[o.move].startup + 2; this.damage(p, m, o, x, y, z, counter, true); return true;
@@ -181,14 +183,14 @@ export class FightSim {
   private gain(p: 0 | 1, v: number) { const s = this.a[p]; s.meter = Math.min(100, s.meter + v); }
   private damage(p: 0 | 1, m: Move, o: FighterState, x: number, y: number, z: number, counter: boolean, stop: boolean) {
     const s = this.a[p], d = this.defs[p], od = this.defs[1 - p], n = o.combo; const scale = Math.max(.35, Math.pow(.88, n));
-    const dmg = Math.max(1, Math.round(m.damage * d.attack / od.defense * scale * (counter ? 1.2 : 1) * (s.rage > 0 ? 1.15 : 1)));
+    const dmg = Math.max(1, Math.round(m.damage * d.attack / od.defense * scale * (counter ? 1.2 : 1) * (s.rage > 0 ? 1.15 : 1) * (1 - s.stale * .17)));
     o.hp = Math.max(0, o.hp - dmg); o.combo++; o.comboDamage += dmg; this.gain(p, dmg * .13); this.gain((1 - p) as 0 | 1, dmg * .09);
     const rem = s.st === 'attack' ? m.startup + m.active + m.recovery - s.f : 18; const wasAir = o.y > 0 || o.st === 'air', dead = o.hp <= 0; const lying = o.st === 'down';
-    this.push(o, s, m.push); if (m.effect === 'burn') o.burn = 240; if (m.effect === 'slow') o.slow = 240; if (m.effect === 'shock') o.shock = 70; if (m.effect === 'heavy') o.heavy = 180;
+    this.push(o, s, m.push * (1 + s.stale * .25)); if (m.effect === 'burn') o.burn = 240; if (m.effect === 'slow') o.slow = 240; if (m.effect === 'shock') o.shock = 70; if (m.effect === 'heavy') o.heavy = 180;
     if (this.opt.boss && p === 0) { const k = o.hp / od.health, n2 = k < .25 ? 3 : k < .6 ? 2 : 1; if (o.hp <= 0 && !this.rose && s.wins === WINS_NEEDED - 1 && m.height !== 'throw') { this.rose = true; o.hp = Math.round(od.health * .2); o.invuln = 90; this.events.push({ t: 'rise', p: 1 }); } if (n2 > this.bossPhase && o.hp > 0) { this.bossPhase = n2; if (n2 === 3) { o.rage = 6000; o.meter = 100; } this.events.push({ t: 'phase', n: n2 }); } }
     if (m.launch && !lying) { this.set(o, 'air'); o.vy = m.launch; o.y = Math.max(o.y, .02); o.juggle++; }
     else if (wasAir || m.knockdown || dead) { this.set(o, 'air'); o.vy = wasAir ? Math.max(1.6, 3.9 - o.juggle * .7) : dead ? 3.4 : 2.7; o.y = Math.max(o.y, .02); o.juggle++; }
-    else { const k = Math.max(.6, 1 - n * .06); this.set(o, 'hitstun', Math.max(10, Math.round((rem + m.hitAdv + (counter ? 6 : 0) + (m.effect === 'shock' ? 10 : 0)) * k))); o.hitKind = y > 1.25 ? 'high' : 'mid'; }
+    else { const k = Math.max(.6, 1 - n * .06); this.set(o, 'hitstun', Math.max(9, Math.round((rem + m.hitAdv - s.stale * 5 + (counter ? 6 : 0) + (m.effect === 'shock' ? 10 : 0)) * k))); o.hitKind = y > 1.25 ? 'high' : 'mid'; }
     if (stop) this.hitstop = dead ? 14 : m.heavy ? 9 : 5; this.events.push({ t: 'hit', p: (1 - p) as 0 | 1, x, y, z, dmg, heavy: !!m.heavy || counter, counter, move: m.id, element: !!m.cost, combo: o.combo });
   }
 
@@ -236,6 +238,6 @@ const H = m.hits ?? ROUNDS, n = H.indexOf(q.f), end = H[H.length - 1]; if (n >= 
   }
   private trainingRules() { for (const p of [0, 1] as const) { const s = this.a[p]; if (this.opt.infiniteMeter) { s.meter = 100; s.cd1 = Math.min(s.cd1, 30); s.cd2 = Math.min(s.cd2, 30); } if (s.st === 'ko') { this.set(s, 'getup', 46); } if (FREE.has(s.st) && s.f > 40 && s.combo === 0) s.hp = this.defs[p].health; if (s.hp <= 0) s.hp = 1; } }
   /** Cheap fingerprint of the whole fight, used by tests and later by online play to detect a mismatch. */
-  checksum() { let h = 2166136261; const mix = (v: number) => { h ^= Math.round(v * 1000) | 0; h = Math.imul(h, 16777619); }; for (const s of this.a) { mix(s.x); mix(s.z); mix(s.y); mix(s.hp); mix(s.f); mix(s.meter); mix(s.st.length); } mix(this.timer); return h >>> 0; }
+  checksum() { let h = 2166136261; const mix = (v: number) => { h ^= Math.round(v * 1000) | 0; h = Math.imul(h, 16777619); }; for (const s of this.a) { mix(s.x); mix(s.z); mix(s.y); mix(s.hp); mix(s.f); mix(s.meter); mix(s.breath); mix(s.st.length); } mix(this.timer); return h >>> 0; }
 }
 function segDist(a: number[], b: number[], p: number[]) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = p[0] - a[0], wy = p[1] - a[1], wz = p[2] - a[2], l = ux * ux + uy * uy + uz * uz, t = l > 0 ? Math.min(1, Math.max(0, (wx * ux + wy * uy + wz * uz) / l)) : 0, x = wx - ux * t, y = wy - uy * t, z = wz - uz * t; return Math.sqrt(x * x + y * y + z * z); }

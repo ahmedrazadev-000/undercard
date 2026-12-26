@@ -16,3 +16,17 @@ export const GUIDE: Record<string, G> = {
 };
 export const POWERS: MoveId[] = ['special1', 'special2', 'ultimate'];
 export const powersOf = (f: FighterDef) => POWERS.map((id, i) => ({ id, name: f.moves[id].name, cost: f.moves[id].cost ?? 0, text: GUIDE[f.id].powers[i] }));
+/** One honest hint per opponent. Each was checked by playing hundreds of matches with that plan (tests/players/plans.ts). */
+export const BEAT: Record<string, string> = {
+  zaryab: 'He swings first and swings a lot. Block, then hit back while he recovers. Sweeps catch him too.',
+  aya: 'She hides behind her guard. Block her attack, then walk in and throw her.',
+  dorian: 'Do not trade punches with a boxer. Block until his string ends, then answer.',
+  seoyeon: 'Her kicks are fast but leave her open. Block or sidestep, then strike.',
+  matteo: 'He grabs people who only block. Throw him first, and break his throws with both punches.',
+  camille: 'She steps around you and goes for the legs. Crouch block the low kicks and wait for the big one.',
+  vikram: 'He is heavy on his feet. Block his punch, then sweep or throw him.',
+  thiago: 'He attacks low. Watch his legs, crouch block, and answer when the spin ends.',
+  lin: 'She waits for you to punch. Do not feed her counter. Block, or throw her.',
+  nadia: 'She wants distance. Get close, block once, and throw.',
+  ahmed: 'He remembers what you do. Never use the same attack three times, and save your energy for the end.',
+};

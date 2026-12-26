@@ -1,4 +1,4 @@
-import { BOSS, ROSTER } from '../characters/roster'; import type { Move } from '../combat/types';
+import { BOSS, ROSTER } from '../characters/roster'; import type { Move } from '../combat/types'; import { bossLevel, ladder, type AiLevel } from '../ai/ai';
 /** One climb: nine invited fighters, then the one who was not on the card. */
 export interface Run { me: string; order: string[]; i: number; level: number; retries: number }
 export interface ArcadeSave { run: Run | null; cleared: string[]; bossSeen: boolean; bossBeaten: boolean }
@@ -11,8 +11,8 @@ const HOME: Record<string, string> = { zaryab: 'lahore', aya: 'lahore', nadia: '
 export function newRun(me: string, level: number, rnd = Math.random): Run { const rival = RIVAL[me], rest = ROSTER.map(f => f.id).filter(id => id !== me && id !== rival); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } if (rival !== me) rest.push(rival); return { me, order: [...rest, BOSS.id], i: 0, level, retries: 0 }; }
 export const foe = (r: Run) => r.order[r.i];
 export const isBoss = (r: Run) => foe(r) === BOSS.id;
-/** The climb gets harder every three fights, up to the best level. */
-export const levelNow = (r: Run) => Math.min(3, r.level + Math.floor(r.i / 3) * (r.level === 0 ? .5 : 1) | 0);
+/** Every fight is a step harder than the last one. */
+export const levelNow = (r: Run): AiLevel => isBoss(r) ? bossLevel(r.level) : ladder(r.level, r.i);
 export const arenaNow = (r: Run) => HOME[foe(r)];
 /** The boss may use one power from each fighter you beat on the way up. */
 export const borrowed = (r: Run): Move[] => ROSTER.filter(f => r.order.slice(0, r.i).includes(f.id)).flatMap(f => [f.moves.special2, f.moves.special1].filter(m => m.spawn).slice(0, 1));

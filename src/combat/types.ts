@@ -40,12 +40,12 @@ export interface FighterState {
   st: StateId; f: number; move: MoveId | null; contact: number; dur: number; hitKind: 'high' | 'mid'; crouching: boolean; sideDir: number; jumpDir: number;
   hp: number; meter: number; cd1: number; cd2: number; burn: number; slow: number; shock: number; heavy: number; haste: number; armored: boolean; grab: MoveId; rage: number; rageUsed: boolean; ultUsed: boolean;
   combo: number; comboDamage: number; juggle: number; invuln: number; wins: number;
-  prev: InputBits; buf: number; bufMove: MoveId | null; tapF: number; tapB: number; hist: number; clipT: number;
+  prev: InputBits; buf: number; bufMove: MoveId | null; tapF: number; tapB: number; hist: number; clipT: number; /** The last few attacks thrown, newest first, and how predictable the current one is (0 = fresh). */ recent: MoveId[]; stale: number; /** 100 is fresh, 0 is gasping. Swinging costs breath, everything else gives it back. */ breath: number;
 }
 export interface Projectile { kind: SpawnKind; owner: 0 | 1; x: number; z: number; dx: number; dz: number; f: number; life: number; hit: boolean; r: number }
 export type FightEvent =
   | { t: 'whoosh'; p: 0 | 1; move: MoveId } | { t: 'hit'; p: 0 | 1; x: number; y: number; z: number; dmg: number; heavy: boolean; counter: boolean; move: MoveId; element: boolean; combo: number }
-  | { t: 'block'; p: 0 | 1; x: number; y: number; z: number; heavy: boolean } | { t: 'throwEscape' } | { t: 'cast'; p: 0 | 1; move: MoveId } | { t: 'super'; p: 0 | 1 }
+  | { t: 'block'; p: 0 | 1; x: number; y: number; z: number; heavy: boolean } | { t: 'throwEscape' } | { t: 'stale'; p: 0 | 1 } | { t: 'winded'; p: 0 | 1 } | { t: 'cast'; p: 0 | 1; move: MoveId } | { t: 'super'; p: 0 | 1 }
   | { t: 'spawn'; kind: Projectile['kind']; x: number; z: number } | { t: 'burst'; kind: Projectile['kind']; x: number; z: number } | { t: 'land'; p: 0 | 1; hard: boolean } | { t: 'step'; p: 0 | 1 } | { t: 'jump'; p: 0 | 1 }
   | { t: 'wall'; p: 0 | 1 } | { t: 'blink'; p: 0 | 1; x: number; z: number } | { t: 'parry'; p: 0 | 1 } | { t: 'armor'; p: 0 | 1 } | { t: 'phase'; n: number } | { t: 'rise'; p: 0 | 1 } | { t: 'rage'; p: 0 | 1 } | { t: 'round'; n: number } | { t: 'fight' } | { t: 'ko'; winner: 0 | 1 | -1; perfect: boolean; timeout: boolean } | { t: 'match'; winner: 0 | 1 };
 export type Phase = 'intro' | 'fight' | 'roundEnd' | 'matchEnd';
