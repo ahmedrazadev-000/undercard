@@ -74,12 +74,61 @@ S["zapCast"] = [mix((zap(.55, .22, 60) * .8, 0), (whoosh(.4, 1500, 6000, .7) * .
 S["strike"] = [room(sat(mix((rip(1.0), 0), (zap(.6, .14, 160) * .8, .01), (thump(1.4, 70, 26, .45, 5) * 1.4, .03), (lp(N(1.3), 340) * env(1.3, .03, .35) * 1.2, .05)), 2.4), .45, .4, 1.1) for _ in range(3)]
 S["thunder"] = [lp(room(mix((lp(N(4.5), 190) * env(4.5, .25, 1.1) * (1 + .7 * lp(N(4.5), 5) / .02), 0), (thump(2.2, 48, 24, .8, 3) * .6, .1)), .9, .9, 1.6), 420) for _ in range(2)]
 rn = N(10.6); S["rain"] = [loop(bp(rn, 1400, 9000) * .55 + lp(N(10.6), 900) * .30 + pops(10.6, 420, 1800, 7000, .0016) * .9)]
-gain = dict(uiMove=.5, rain=.55, thunder=.9, uiBack=.6, step=.45, wind=.6, murmur=.6, whooshLight=.55, whooshHeavy=.75, land=.7, jump=.6, block=.75)
+# ---------- bone and flesh ----------
+# The way fight films do it: a snapped stick of celery (many tiny breaks, each ringing for a few thousandths of a second), a handful of wet gravel, a whip crack on top and a deep body thud underneath.
+def snap(n, span, lo, hi, first=1.0):
+    """A bone going: one main break, then smaller splinters that come faster and weaker."""
+    y = np.zeros(int((span + .06) * SR)); at = np.r_[0, np.sort(u(.004, 1) ** 1.35 * 0 + rng.uniform(.006, span, n - 1))]
+    for k, a0 in enumerate(at):
+        d = .035; t = T(d); amp = first if k == 0 else u(.22, .75) * (1 - .55 * a0 / span); f = np.exp(u(np.log(lo), np.log(hi))); dry = N(d) * np.exp(-t / u(.0006, .0016)); ring = sum(np.sin(2 * np.pi * f * m * t + u(0, 6)) * np.exp(-t / (u(.002, .0052) / m ** .5)) * g for m, g in ((1, 1), (1.62, .7), (2.71, .5))); g = (hp(dry, 900) * 1.2 + ring * .8) * amp; i = int(a0 * SR); y[i:i + len(g)] += g
+    return y / np.abs(y).max()
+def squelch(d, r): t = T(d); gr = lp(np.abs(N(d)), 70); gr = np.clip(gr / gr.mean() - .75, 0, 2); return bp(N(d), 260, 1500) * gr * env(d, .004, r) + bp(N(d), 1800, 4200) * gr * env(d, .003, r * .6) * .35
+def whip(): return hp(N(.02), 3000) * env(.02, .0002, .0022)
+def bone(level, kick=False):
+    """0 a jab, 1 a hard blow, 2 the kind that ends a round."""
+    n, span = ((5, .038), (11, .085), (20, .17))[level]; f = u(135, 165) * (.86 if kick else 1); d = (.24, .42, .75)[level]
+    parts = [(thump(d, f * 1.5, f * .42, (.040, .078, .15)[level], 34) * (1.0, 1.1, 1.25)[level], 0), (whip() * (1.0, 1.3, 1.6)[level], 0), (bp(N(.06), 900, 4200) * env(.06, .0005, .010) * .8, .0005), (squelch((.10, .20, .38)[level], (.025, .05, .10)[level]) * (.5, .9, 1.2)[level], .010)]
+    if level: parts += [(thump(.5, 80, 36, .14, 12) * .8, .004)]
+    if level == 2: parts += [(thump(1.3, 62, 25, .42, 6) * 1.2, .0)]
+    # The break sits on top of the finished thud, not inside it, so it stays sharp on small laptop speakers.
+    br = [(snap(n, span, 1100, 4200) * (.95, 1.15, 1.2)[level], .003)]
+    if level: br += [(snap(7, .055, 550, 1700) * .75, .010)]
+    if level == 2: br += [(snap(16, .13, 700, 3200) * 1.0, .115), (snap(9, .08, 1500, 5200) * .7, .27)]
+    crack = np.tanh(mix(*br) * 2.6) * (.62, .72, .78)[level]
+    return room(mix((sat(mix(*parts), (1.7, 2.2, 2.6)[level]) * (.55, .62, .66)[level], 0), (crack, 0)), (.08, .13, .30)[level], (.12, .18, .28)[level], (.22, .35, .8)[level])
+S["punchLight"] = [bone(0) for _ in range(7)]; S["punchHeavy"] = [bone(1) for _ in range(7)]; S["kickLight"] = [bone(0, 1) for _ in range(6)]; S["kickHeavy"] = [bone(1, 1) for _ in range(7)]; S["counter"] = [room(sat(mix((bone(1), 0), (np.tanh(snap(16, .13, 900, 3600) * 2.4) * .8, .03)), 1.3), .2, .25) for _ in range(3)]; S["finish"] = [bone(2) for _ in range(3)]
+# ---------- the knock-out ----------
+def ko_call():
+    import sherpa_onnx as so; from scipy.signal import resample; D = sys.argv[2].rstrip("/") + "/"; tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(model=D + "model.onnx", voices=D + "voices.bin", tokens=D + "tokens.txt", data_dir=D + "espeak-ng-data", dict_dir=D + "dict", lexicon=D + "lexicon-us-en.txt", lang="en-us"), num_threads=2)))
+    def say(txt, sid, sp, pitch): a = tts.generate(txt, sid=sid, speed=sp); x = np.array(a.samples, float); x = resample(x, int(len(x) * SR / a.sample_rate * pitch)); on = np.where(np.abs(x) > .04 * np.abs(x).max())[0]; return x[max(0, on[0] - 300):on[-1] + 2500] / np.abs(x).max()
+    def shout(txt, sp): # one voice, doubled lower and slightly late, then pushed hard
+        a, b, c = say(txt, 16, sp, 1.12), say(txt, 14, sp, 1.20), say(txt, 16, sp, 1.12 * 1.5); v = mix((a, 0), (b * .8, .012), (lp(c, 700) * .55, .0)); return sat(hp(v, 70), 3.2)
+    k, o = shout("Kay!", .95), shout("Oh!", .62); k = k[:int(.60 * SR)]; k *= np.minimum(1, np.linspace(5, 0, len(k))); return k, o
+kk, oo = ko_call(); gap = .80; big = lambda g: mix((thump(1.5, 72, 25, .5, 6) * 1.5 * g, 0), (lp(N(.4), 500) * env(.4, .001, .08) * g, 0), (hp(N(.05), 2500) * env(.05, .0003, .006) * g, 0)); suck = (lambda w: w * np.linspace(0, 1, len(w)) ** 3)(bp(N(.42), 300, 5000)) * .7
+S["ko"] = [room(sat(mix((suck, 0), (big(.45), .42), (kk * 1.5, .43), (big(.75), .42 + gap), (oo * 1.7, .43 + gap), (bell(98, 2.4) * .22, .42 + gap)), 1.25), .55, .34, 1.6)]
+print("KO: K", round(len(kk) / SR, 2), "O", round(len(oo) / SR, 2), "gap", round(gap, 2))
+# ---------- places ----------
+for x in ("rain", "thunder"): S.pop(x)
+def birds(d=11.0):
+    y = lp(N(d), 700) * .05
+    for _ in range(26):
+        f = u(2300, 5200); n = rng.integers(2, 7); at = u(0, d - 1.2); g = u(.05, .4); rate = u(.07, .15); sl = u(-900, 900)
+        for k in range(n): q = u(.04, .09); t = T(q); c = np.sin(2 * np.pi * (f * t + sl * t * t * 4 + 60 * np.sin(2 * np.pi * u(18, 34) * t) / 30)) * np.sin(np.pi * t / q) ** 1.5 * g; i = int((at + k * rate) * SR); y[i:i + len(c)] += c[:max(0, len(y) - i)]
+    return loop(room(y, .5, .5, 1.2)[:int(d * SR)], 1)
+def waves(d=13.0): t = T(d); s = np.clip(np.sin(2 * np.pi * t / 6.0) * .5 + .5, 0, 1) ** 2.2; s2 = np.clip(np.sin(2 * np.pi * t / 4.0 + 1) * .5 + .5, 0, 1) ** 3; return loop(lp(N(d), 380) * (.5 + s) + bp(N(d), 700, 5200) * s * .30 + bp(N(d), 2000, 8000) * s2 * .10, 1)
+def lava(d=9.0): return loop(lp(N(d), 95) * 2.4 + bp(N(d), 60, 260) * .5 * (1 + lp(N(d), 2) * 12) + pops(d, 9, 160, 900, .02) * 1.6 + pops(d, 16, 900, 4200, .003) * .5, 1)
+def traffic(d=11.0):
+    y = lp(N(d), 210) * 1.1 + bp(N(d), 300, 900) * .05
+    for _ in range(7): at, q = u(0, d - 3), u(1.6, 3); t = T(q); c = bp(N(q), 180, u(700, 1300)) * np.sin(np.pi * t / q) ** 2 * u(.1, .3); i = int(at * SR); y[i:i + len(c)] += c
+    for f0, at in ((392, 2.2), (330, 7.4)): t = T(.5); c = lp(np.sign(np.sin(2 * np.pi * f0 * t)) + np.sign(np.sin(2 * np.pi * f0 * 1.26 * t)), 900) * np.sin(np.pi * t / .5) ** .4 * .025; i = int(at * SR); y[i:i + len(c)] += c
+    return loop(room(y, .6, .4, 1.2)[:int(d * SR)], 1)
+S["birds"], S["waves"], S["lava"], S["traffic"] = [birds()], [waves()], [lava()], [traffic()]
+gain = dict(finish=1.0, ko=1.0, birds=.5, waves=.6, lava=.6, traffic=.5, uiMove=.5, uiBack=.6, step=.45, wind=.6, murmur=.6, whooshLight=.55, whooshHeavy=.75, land=.7, jump=.6, block=.75)
 out, idx, t = [np.zeros(int(.05 * SR))], {}, .05
 for k, vs in S.items():
     for x in vs: x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * .92 * gain.get(k, 1); n = min(300, len(x) // 8); 
     for x in vs:
-        x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * .92 * gain.get(k, 1); lp_ = k in ("wind", "murmur", "rain"); n = min(400, len(x) // 8)
+        x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * .92 * gain.get(k, 1); lp_ = k in ("wind", "murmur", "birds", "waves", "lava", "traffic"); n = min(400, len(x) // 8)
         if not lp_: x[-n:] *= np.linspace(1, 0, n)
         idx.setdefault(k, []).append([round(t, 4), round(len(x) / SR, 4)]); pad = np.zeros(int(.08 * SR)); out += [x, pad]; t += (len(x) + len(pad)) / SR
 y = np.concatenate(out); subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "112k", f"{OUT}/sfx.mp3"], input=y.astype("<f4").tobytes(), check=True); json.dump(idx, open(f"{OUT}/sfx.json", "w"), separators=(",", ":")); print("sfx", round(t, 1), "s", sum(map(len, idx.values())), "sounds in", len(idx), "groups")

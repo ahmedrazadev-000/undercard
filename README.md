@@ -1,6 +1,6 @@
 # Undercard
 
-A 3D fighting game that runs in desktop Chrome. Zaryab Malik (fire, kickboxing) against Aya Morikawa (ice, karate) on a Lahore rooftop.
+A 3D fighting game that runs in desktop Chrome. Zaryab Malik (fire, kickboxing) against Aya Morikawa (ice, karate) and eight others, in seven places from a rooftop to a volcano.
 
 ## Play it locally
 

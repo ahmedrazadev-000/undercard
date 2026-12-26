@@ -186,12 +186,12 @@ export class FightSim {
     const dmg = Math.max(1, Math.round(m.damage * d.attack / od.defense * scale * (counter ? 1.2 : 1) * (s.rage > 0 ? 1.15 : 1) * (1 - s.stale * .17)));
     o.hp = Math.max(0, o.hp - dmg); o.combo++; o.comboDamage += dmg; this.gain(p, dmg * .13); this.gain((1 - p) as 0 | 1, dmg * .09);
     const rem = s.st === 'attack' ? m.startup + m.active + m.recovery - s.f : 18; const wasAir = o.y > 0 || o.st === 'air', dead = o.hp <= 0; const lying = o.st === 'down';
-    this.push(o, s, m.push * (1 + s.stale * .25)); if (m.effect === 'burn') o.burn = 240; if (m.effect === 'slow') o.slow = 240; if (m.effect === 'shock') o.shock = 70; if (m.effect === 'heavy') o.heavy = 180;
+    this.push(o, s, m.push * (1 + s.stale * .25) * (dead ? 1.35 : 1)); if (m.effect === 'burn') o.burn = 240; if (m.effect === 'slow') o.slow = 240; if (m.effect === 'shock') o.shock = 70; if (m.effect === 'heavy') o.heavy = 180;
     if (this.opt.boss && p === 0) { const k = o.hp / od.health, n2 = k < .25 ? 3 : k < .6 ? 2 : 1; if (o.hp <= 0 && !this.rose && s.wins === WINS_NEEDED - 1 && m.height !== 'throw') { this.rose = true; o.hp = Math.round(od.health * .2); o.invuln = 90; this.events.push({ t: 'rise', p: 1 }); } if (n2 > this.bossPhase && o.hp > 0) { this.bossPhase = n2; if (n2 === 3) { o.rage = 6000; o.meter = 100; } this.events.push({ t: 'phase', n: n2 }); } }
     if (m.launch && !lying) { this.set(o, 'air'); o.vy = m.launch; o.y = Math.max(o.y, .02); o.juggle++; }
-    else if (wasAir || m.knockdown || dead) { this.set(o, 'air'); o.vy = wasAir ? Math.max(1.6, 3.9 - o.juggle * .7) : dead ? 3.4 : 2.7; o.y = Math.max(o.y, .02); o.juggle++; }
+    else if (wasAir || m.knockdown || dead) { this.set(o, 'air'); o.vy = wasAir ? Math.max(1.6, 3.9 - o.juggle * .7) : dead ? 4.6 : 2.7; o.y = Math.max(o.y, .02); o.juggle++; }
     else { const k = Math.max(.6, 1 - n * .06); this.set(o, 'hitstun', Math.max(9, Math.round((rem + m.hitAdv - s.stale * 5 + (counter ? 6 : 0) + (m.effect === 'shock' ? 10 : 0)) * k))); o.hitKind = y > 1.25 ? 'high' : 'mid'; }
-    if (stop) this.hitstop = dead ? 14 : m.heavy ? 9 : 5; this.events.push({ t: 'hit', p: (1 - p) as 0 | 1, x, y, z, dmg, heavy: !!m.heavy || counter, counter, move: m.id, element: !!m.cost, combo: o.combo });
+    if (stop) this.hitstop = dead ? 7 : m.heavy ? 9 : 5; this.events.push({ t: 'hit', p: (1 - p) as 0 | 1, x, y, z, dmg, heavy: !!m.heavy || counter, counter, move: m.id, element: !!m.cost, combo: o.combo });
   }
 
   private spawnProjectile(p: 0 | 1, m: Move) {
