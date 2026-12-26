@@ -1,14 +1,16 @@
 /** Two small full-window shaders for the painted menus. Neither draws the 3D scene, so they stay smooth on a laptop. */
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-const N = 'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+17.;a*=.5;}return s;}';
+const N = 'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*1.07*n(p);p=p*2.03+17.;a*=.5;}return s;}';
 abstract class Stage {
-  protected gl: WebGLRenderingContext | null; protected u: Record<string, WebGLUniformLocation | null> = {}; private raf = 0; protected t = 0; private last = 0; private prog: WebGLProgram | null = null;
+  protected gl: WebGLRenderingContext | null; protected u: Record<string, WebGLUniformLocation | null> = {}; private raf = 0; protected t = 0; private last = 0; private lag = 0; private prog: WebGLProgram | null = null;
   constructor(protected cv: HTMLCanvasElement, fs: string, protected maxScale: number) {
     const gl = this.gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return; const mk = (t: number, s: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
     const p = this.prog = gl.createProgram()!; gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;' + N + fs)); gl.linkProgram(p); gl.useProgram(p); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); this.raf = requestAnimationFrame(this.loop);
   }
   protected loc(n: string) { return this.u[n] ??= this.gl!.getUniformLocation(this.prog!, n); }
-  private loop = (now: number) => { this.raf = requestAnimationFrame(this.loop); const dt = Math.min(.1, (now - (this.last || now)) / 1000); this.last = now; this.t += dt; this.frame(dt); };
+  private loop = (now: number) => { this.raf = requestAnimationFrame(this.loop); const dt = Math.min(.1, (now - (this.last || now)) / 1000); this.last = now; this.t += dt;
+    // A slow graphics chip gets a slightly smaller canvas instead of a stutter.
+    this.lag = dt > 1 / 34 ? this.lag + dt : Math.max(0, this.lag - dt); if (this.lag > 1.2 && this.maxScale > .7) { this.lag = 0; this.maxScale *= .85; } this.frame(dt); };
   protected fit() { const gl = this.gl!, k = Math.min(this.maxScale, devicePixelRatio || 1), w = Math.round(this.cv.clientWidth * k), h = Math.round(this.cv.clientHeight * k); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } gl.viewport(0, 0, w, h); gl.uniform2f(this.loc('R'), w, h); gl.uniform1f(this.loc('T'), this.t); }
   protected abstract frame(dt: number): void;
   /** Tests step the picture themselves. */ step(dt: number) { this.t += dt; this.frame(dt); }
@@ -24,7 +26,7 @@ export class FaceStage extends Stage {
       vec3 lin(vec3 c){return c*c;}
       void main(){vec2 q=v;float asp=R.x/R.y;
         // the painting is 2240 x 1050; it always covers the window, with room at both sides to slide
-        float z=max(asp/A,1.)*1.0; float push=1.+.018*sin(T*.11); vec2 c=vec2((q.x-.5)*asp/A/z/push+.5,(q.y-.5)/z/push+.515);
+        float z=max(asp/A,1.)*1.05; float push=1.+.018*sin(T*.11); vec2 c=vec2((q.x-.5)*asp/A/z/push+.5,(q.y-.5)/z/push+.518);
         c.x+=mix(.205,-.205,S)*min(1.,asp/1.6)+.004*sin(T*.17); c.y+=.004*sin(T*.13+1.);
         // breathing lifts the shoulders and jaw a little more than the brow; a slow turn moves the near parts further than the far ones
         float dep=1.-smoothstep(.0,.30,length((c-vec2(.497,.47))*vec2(1.35,1.))); c.y+=.0028*sin(T*1.25)*(1.-smoothstep(.2,.75,c.y)); c.x+=(.0050*sin(T*.31)+G.x*.0016)*dep; c.y+=.0024*sin(T*.23)*dep;
