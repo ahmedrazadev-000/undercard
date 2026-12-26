@@ -5,8 +5,8 @@ export type Limb = 'handL' | 'handR' | 'footL' | 'footR';
 export type Height = 'high' | 'mid' | 'low' | 'throw';
 export type MoveId = 'lp' | 'rp' | 'lk' | 'rk' | 'low' | 'upper' | 'throw' | 'airPunch' | 'airKick' | 'special1' | 'special2' | 'ultimate';
 
-export type Element = 'fire' | 'ice' | 'shock' | 'bolt';
-export type SpawnKind = 'fireball' | 'trap' | 'firestorm' | 'icewave' | 'quake' | 'flurry' | 'bolts';
+export type Element = 'fire' | 'ice' | 'shock' | 'bolt' | 'stone' | 'shadow' | 'metal' | 'wind' | 'gravity' | 'sand' | 'gold';
+export type SpawnKind = 'fireball' | 'trap' | 'firestorm' | 'icewave' | 'quake' | 'flurry' | 'bolts' | 'shade' | 'pull' | 'orbit' | 'colosso' | 'wall' | 'well' | 'zero' | 'storm';
 export interface Move {
   id: MoveId; name: string; clip: string; input: string;
   startup: number; active: number; recovery: number;          // frames at 60 Hz
@@ -15,7 +15,12 @@ export interface Move {
   push: number; lunge: number;                                 // m/s knock-back on the victim; metres travelled during startup
   launch?: number; knockdown?: boolean; heavy?: boolean;
   cost?: number; cooldown?: number; chip?: number;
-  effect?: 'burn' | 'slow' | 'shock'; spawn?: SpawnKind;
+  effect?: 'burn' | 'slow' | 'shock' | 'heavy'; spawn?: SpawnKind;
+  hits?: number[];                                             // flurry ultimates: frames after start-up on which each blow lands
+  armor?: [number, number];                                    // absorbs one blow between these frames
+  parry?: [number, number];                                    // turns an incoming strike back on its owner between these frames
+  blink?: number;                                              // frame on which the fighter reappears behind the opponent
+  haste?: number;                                              // frames of faster footwork granted when the move comes out
   cancel?: MoveId[];                                           // allowed follow-ups after contact
 }
 export interface FighterDef {
@@ -33,7 +38,7 @@ export type StateId = 'idle' | 'walkF' | 'walkB' | 'side' | 'dashF' | 'dashB' | 
 export interface FighterState {
   x: number; z: number; y: number; vx: number; vz: number; vy: number; fx: number; fz: number;
   st: StateId; f: number; move: MoveId | null; contact: number; dur: number; hitKind: 'high' | 'mid'; crouching: boolean; sideDir: number; jumpDir: number;
-  hp: number; meter: number; cd1: number; cd2: number; burn: number; slow: number; shock: number; rage: number; rageUsed: boolean; ultUsed: boolean;
+  hp: number; meter: number; cd1: number; cd2: number; burn: number; slow: number; shock: number; heavy: number; haste: number; armored: boolean; grab: MoveId; rage: number; rageUsed: boolean; ultUsed: boolean;
   combo: number; comboDamage: number; juggle: number; invuln: number; wins: number;
   prev: InputBits; buf: number; bufMove: MoveId | null; tapF: number; tapB: number; hist: number; clipT: number;
 }
@@ -42,5 +47,5 @@ export type FightEvent =
   | { t: 'whoosh'; p: 0 | 1; move: MoveId } | { t: 'hit'; p: 0 | 1; x: number; y: number; z: number; dmg: number; heavy: boolean; counter: boolean; move: MoveId; element: boolean; combo: number }
   | { t: 'block'; p: 0 | 1; x: number; y: number; z: number; heavy: boolean } | { t: 'throwEscape' } | { t: 'cast'; p: 0 | 1; move: MoveId } | { t: 'super'; p: 0 | 1 }
   | { t: 'spawn'; kind: Projectile['kind']; x: number; z: number } | { t: 'burst'; kind: Projectile['kind']; x: number; z: number } | { t: 'land'; p: 0 | 1; hard: boolean } | { t: 'step'; p: 0 | 1 } | { t: 'jump'; p: 0 | 1 }
-  | { t: 'wall'; p: 0 | 1 } | { t: 'rage'; p: 0 | 1 } | { t: 'round'; n: number } | { t: 'fight' } | { t: 'ko'; winner: 0 | 1 | -1; perfect: boolean; timeout: boolean } | { t: 'match'; winner: 0 | 1 };
+  | { t: 'wall'; p: 0 | 1 } | { t: 'blink'; p: 0 | 1; x: number; z: number } | { t: 'parry'; p: 0 | 1 } | { t: 'armor'; p: 0 | 1 } | { t: 'phase'; n: number } | { t: 'rise'; p: 0 | 1 } | { t: 'rage'; p: 0 | 1 } | { t: 'round'; n: number } | { t: 'fight' } | { t: 'ko'; winner: 0 | 1 | -1; perfect: boolean; timeout: boolean } | { t: 'match'; winner: 0 | 1 };
 export type Phase = 'intro' | 'fight' | 'roundEnd' | 'matchEnd';

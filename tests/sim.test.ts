@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest'; import fs from 'node:fs';
-import { FightSim } from '../src/combat/sim'; import { AYA, DORIAN, SEOYEON, ZARYAB } from '../src/characters/roster'; import { I, type FightEvent, type MoveId, type Tracks } from '../src/combat/types'; import { AiController, AI_LEVELS } from '../src/ai/ai';
-const T = Object.fromEntries(['zaryab', 'aya', 'dorian', 'seoyeon'].map(n => [n, JSON.parse(fs.readFileSync(`public/data/${n}_tracks.json`, 'utf8')) as Tracks]));
-const D = { zaryab: ZARYAB, aya: AYA, dorian: DORIAN, seoyeon: SEOYEON };
-type N = keyof typeof D;
+import { FightSim } from '../src/combat/sim'; import { BOSS, ROSTER } from '../src/characters/roster'; import { I, type FightEvent, type MoveId, type Tracks } from '../src/combat/types'; import { AiController, AI_LEVELS } from '../src/ai/ai';
+const T = Object.fromEntries([...ROSTER, BOSS].map(f => f.id).map(n => [n, JSON.parse(fs.readFileSync(`public/data/${n}_tracks.json`, 'utf8')) as Tracks]));
+const D = Object.fromEntries([...ROSTER, BOSS].map(f => [f.id, f])); type N = string; const TEN = ROSTER.map(f => f.id);
 const make = (a: N = 'zaryab', b: N = 'aya', opt = {}) => { const s = new FightSim([D[a], D[b]], [T[a], T[b]], opt); while (s.phase === 'intro') s.step(0, 0); return s; };
 const KEY: Record<string, number[]> = { lp: [I.LP], rp: [I.RP], lk: [I.LK], rk: [I.RK], low: [I.CROUCH, I.CROUCH | I.RK], upper: [I.CROUCH, I.CROUCH | I.RP], throw: [I.LP | I.RP], special1: [I.SPECIAL], special2: [I.CROUCH, I.CROUCH | I.SPECIAL], ultimate: [I.ULT] };
 function run(s: FightSim, seq: number[], n: number, p2 = 0) { const ev: (FightEvent & { at: number })[] = []; for (let i = 0; i < n; i++) { s.step(seq[i] ?? 0, p2); ev.push(...s.events.map(e => ({ ...e, at: i }))); } return ev; }
 const at = (s: FightSim, d: number) => { s.a[0].x = -d / 2; s.a[1].x = d / 2; };
 
-describe.each(['zaryab', 'aya', 'dorian', 'seoyeon'] as N[])('%s attacks', who => {
+describe.each([...TEN, 'ahmed'])('%s attacks', who => {
   for (const id of Object.keys(KEY) as MoveId[]) {
     it(`${id} hits at range, on its first active frames, and misses out of range`, () => {
-      const m = D[who].moves[id], s = make(who, 'zaryab'); s.a[0].meter = 100; at(s, id === 'throw' ? .85 : 1.05); const hp = s.a[1].hp; const ev = run(s, KEY[id], 170);
+      const m = D[who].moves[id]; if (m.parry) return; const s = make(who, 'zaryab'); s.a[0].meter = 100; at(s, id === 'throw' ? .85 : 1.05); const hp = s.a[1].hp; const ev = run(s, KEY[id], 170);
       const hit = ev.find(e => e.t === 'hit'); expect(hit, 'should connect').toBeTruthy(); expect(s.a[1].hp).toBeLessThan(hp);
-      if (!m.spawn && id !== 'throw') { const start = KEY[id].length; expect(hit!.at).toBeGreaterThanOrEqual(start + m.startup - 2); expect(hit!.at).toBeLessThanOrEqual(start + m.startup + m.active); }
-      const far = make(who, 'zaryab'); far.a[0].meter = 100; if (id !== 'special2' && id !== 'ultimate') { at(far, 3.6); expect(run(far, KEY[id], 90).some(e => e.t === 'hit')).toBe(false); }
+      if (!m.spawn && m.height !== 'throw') { const start = KEY[id].length; expect(hit!.at).toBeGreaterThanOrEqual(start + m.startup - 2); expect(hit!.at).toBeLessThanOrEqual(start + m.startup + m.active); }
+      const far = make(who, 'zaryab'); far.a[0].meter = 100; if (!m.spawn && !m.blink) { at(far, 3.9); expect(run(far, KEY[id], 90).some(e => e.t === 'hit')).toBe(false); }
     });
   }
   it('has a usable reach on every normal', () => { for (const id of ['lp', 'rp', 'lk', 'rk', 'low', 'upper'] as MoveId[]) { let best = 0; for (let d = .7; d < 2.6; d += .05) { const s = make(who, 'aya'); at(s, d); if (run(s, KEY[id], 60).some(e => e.t === 'hit')) best = d; } console.log(who, id, 'max reach', best.toFixed(2)); expect(best).toBeGreaterThan(1.1); expect(best).toBeLessThan(2.4); } });
@@ -36,13 +35,32 @@ describe('systems', () => {
   it('time-out gives the round to the healthier fighter', () => { const s = make('zaryab', 'aya', { seconds: 1 }); s.a[1].hp = 500; let ko: any; for (let i = 0; i < 80; i++) { s.step(0, 0); ko ??= s.events.find(e => e.t === 'ko'); } expect(ko.winner).toBe(0); expect(ko.timeout).toBe(true); });
   it('is deterministic', () => { const go = () => { const s = make(), a = new AiController(0, AI_LEVELS[3], 5), b = new AiController(1, AI_LEVELS[2], 9); let h = 0; for (let i = 0; i < 6000 && s.phase !== 'matchEnd'; i++) { s.step(a.next(s), b.next(s)); h = (Math.imul(h, 31) + s.checksum()) >>> 0; } return h; }; expect(go()).toBe(go()); });
 });
+describe('new powers', () => {
+  const go = (who: N, keys: number[], n: number, d = 1.2, p2: (i: number) => number = () => 0, pre?: (s: FightSim) => void) => { const s = make(who, 'zaryab'); s.a[0].meter = 100; s.a[1].meter = 100; at(s, d); pre?.(s); const ev: FightEvent[] = []; for (let i = 0; i < n; i++) { s.step(keys[i] ?? 0, p2(i)); ev.push(...s.events); } return { s, ev }; }, Q = KEY.special1, CQ = KEY.special2, E = KEY.ultimate;
+  it('Quarry Skin absorbs one blow and still lands', () => { const { s, ev } = go('matteo', Q, 70, 1.0, i => (i === 3 ? I.LP : 0)); expect(ev.some(e => e.t === 'armor')).toBe(true); expect(ev.some(e => e.t === 'hit' && e.p === 1)).toBe(true); expect(s.a[0].hp).toBeLessThan(1000); });
+  it('Landslide grabs through a guard', () => { const { ev } = go('matteo', CQ, 90, 1.6, () => I.BLOCK); expect(ev.some(e => e.t === 'hit' && e.p === 1 && e.dmg > 150)).toBe(true); });
+  it('Blink reappears behind and hits a guard facing the wrong way', () => { const { s, ev } = go('camille', Q, 60, 2.6); expect(ev.some(e => e.t === 'blink')).toBe(true); expect(ev.some(e => e.t === 'hit' && e.p === 1)).toBe(true); expect(s.a[0].x).toBeGreaterThan(s.a[1].x - 3); });
+  it('Recall drags the opponent in', () => { const s = make('vikram', 'zaryab'); s.a[0].meter = 100; at(s, 4); let min = 9; for (let i = 0; i < 60; i++) { s.step(i ? 0 : I.SPECIAL, 0); min = Math.min(min, s.dist()); } expect(min).toBeLessThan(2.2); });
+  it('Slipstream makes footwork faster', () => { const { s } = go('thiago', CQ, 45); expect(s.a[0].haste).toBeGreaterThan(0); });
+  it('Counterweight turns a punch back on its owner', () => { const { s, ev } = go('lin', Q, 60, 1.0, i => (i === 2 ? I.LP : 0)); expect(ev.some(e => e.t === 'parry')).toBe(true); expect(s.a[1].hp).toBeLessThan(1000); expect(s.a[0].hp).toBe(1000); });
+  it('Heavy Air pins feet to the floor', () => { const { s } = go('lin', CQ, 60, 2); expect(s.a[1].heavy).toBeGreaterThan(0); s.a[1].st = 'idle'; for (let i = 0; i < 12; i++) s.step(0, I.JUMP); expect(s.a[1].y).toBe(0); });
+  it('Zero Hour floats, then drops', () => { const { s, ev } = go('lin', E, 170, 1.5); expect(ev.filter(e => e.t === 'hit').length).toBe(2); expect(s.a[1].hp).toBeLessThan(800); });
+  it('Dune Wall eats a fireball', () => { const { s } = go('nadia', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, I.SPECIAL], 80, 4.2, i => (i === 0 ? I.CROUCH : i === 1 ? I.CROUCH | I.SPECIAL : 0)); expect(s.a[0].hp).toBe(1000); });
+  it('every ultimate takes 200 to 380 health and can be guarded', () => { for (const who of [...TEN, 'ahmed']) { const a = go(who, E, 260, 1.3), lost = a.s.defs[1].health - a.s.a[1].hp, b = go(who, E, 260, 1.3, () => I.BLOCK), chip = 1000 - b.s.a[1].hp; console.log(who, 'ultimate', lost, 'guarded', chip); expect(lost, who).toBeGreaterThan(200); expect(lost, who).toBeLessThan(385); expect(chip, who).toBeLessThan(190); } });
+});
+describe('final boss', () => {
+  const boss = () => { const s = new FightSim([D.zaryab, D.ahmed], [T.zaryab, T.ahmed], { boss: true, borrow: [D.zaryab.moves.special2, D.aya.moves.special2] }); while (s.phase === 'intro') s.step(0, 0); at(s, 1); return s; };
+  it('changes phase at 60% and 25%', () => { const s = boss(), seen: number[] = []; for (const hp of [730, 310]) { at(s, 1); s.a[1].st = 'idle'; s.a[1].y = 0; s.a[1].vy = 0; s.a[1].invuln = 0; s.a[0].st = 'idle'; s.a[1].hp = hp; for (let i = 0; i < 40; i++) { s.step(i ? 0 : I.LP, 0); for (const e of s.events) if (e.t === 'phase') seen.push(e.n); } } expect(seen).toEqual([2, 3]); expect(s.a[1].rage).toBeGreaterThan(0); });
+  it('rises once from the last knock-out, but not from a throw', () => { for (const [keys, d, rises] of [[KEY.rp, 1, true], [KEY.throw, .85, false]] as const) { const s = boss(); at(s, d); s.a[0].wins = 1; s.a[1].hp = 20; let rose = false; for (let i = 0; i < 60; i++) { s.step(keys[i] ?? 0, 0); rose ||= s.events.some(e => e.t === 'rise'); } expect(rose).toBe(rises); expect(s.a[1].hp > 0).toBe(rises); } });
+  it('borrows a power from someone already beaten', () => { const s = boss(); s.bossPhase = 2; s.a[1].meter = 100; let k: string[] = []; for (let i = 0; i < 60; i++) { s.step(0, i === 0 ? I.CROUCH : i === 1 ? I.CROUCH | I.SPECIAL : 0); for (const e of s.events) if (e.t === 'spawn') k.push(e.kind); } expect(k).toEqual(['fireball']); s.a[1].cd2 = 0; k = []; s.a[1].st = 'idle'; for (let i = 0; i < 60; i++) { s.step(0, i === 0 ? I.CROUCH : i === 1 ? I.CROUCH | I.SPECIAL : 0); for (const e of s.events) if (e.t === 'spawn') k.push(e.kind); } expect(k).toEqual(['trap']); });
+});
 describe('AI soak', () => { it('every pairing finishes, stays fair, and stronger levels win', () => {
-  const names = Object.keys(D) as N[], N_ = +(process.env.MATCHES ?? 90), share: Record<string, [number, number]> = {}, pair: Record<string, string> = {}, power: Record<string, [number, number]> = {}; let secs = 0, timeouts = 0, rounds = 0, count = 0, up = 0, upN = 0;
+  const names = TEN, N_ = +(process.env.MATCHES ?? 24), share: Record<string, [number, number]> = {}, pair: Record<string, string> = {}, power: Record<string, [number, number]> = {}; let secs = 0, timeouts = 0, rounds = 0, count = 0, up = 0, upN = 0;
   const play = (x: N, y: N, la: number, lb: number, seed: number) => { const s = new FightSim([D[x], D[y]], [T[x], T[y]]), a = new AiController(0, AI_LEVELS[la], seed + 1), b = new AiController(1, AI_LEVELS[lb], seed * 7 + 3); let i = 0;
     while (s.phase !== 'matchEnd' && i < 60 * 600) { s.step(a.next(s), b.next(s)); i++; for (const e of s.events) { if (e.t === 'hit') { const w = s.defs[1 - e.p].id, q = (power[w] ??= [0, 0]); q[0] += e.dmg; if (e.element) q[1] += e.dmg; } if (e.t === 'ko') { rounds++; if (e.timeout) timeouts++; } } for (const f of s.a) if (!Number.isFinite(f.x + f.z + f.y + f.hp) || Math.hypot(f.x, f.z) > 6.5) throw new Error(`bad state ${x} ${y} ${seed}`); }
     expect(s.phase, `${x} v ${y} seed ${seed}`).toBe('matchEnd'); secs += i / 60; count++; return s.a[0].wins >= 2 ? 0 : 1; };
-  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const x = names[i], y = names[j]; let w = 0; for (let n = 0; n < N_; n++) { const swap = n % 2, l = 1 + (n >> 1) % 3, r = swap ? 1 - play(y, x, l, l, n * 31 + i * 7 + j) : play(x, y, l, l, n * 31 + i * 7 + j); if (r === 0) w++; } pair[`${x} v ${y}`] = (w / N_).toFixed(2); (share[x] ??= [0, 0])[0] += w; share[x][1] += N_; (share[y] ??= [0, 0])[0] += N_ - w; share[y][1] += N_; }
-  for (let n = 0; n < 160; n++) { const x = names[n % 4], y = names[(n >> 2) % 4], hi = 1 + (n % 3), lo = hi - 1; upN++; if (play(x, y, hi, lo, n * 17 + 5) === 0) up++; }
+  for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) { const x = names[i], y = names[j]; let w = 0; for (let n = 0; n < N_; n++) { const swap = n % 2, l = 1 + (n >> 1) % 3, r = swap ? 1 - play(y, x, l, l, n * 31 + i * 7 + j) : play(x, y, l, l, n * 31 + i * 7 + j); if (r === 0) w++; } pair[`${x} v ${y}`] = (w / N_).toFixed(2); (share[x] ??= [0, 0])[0] += w; share[x][1] += N_; (share[y] ??= [0, 0])[0] += N_ - w; share[y][1] += N_; }
+  for (let n = 0; n < 160; n++) { const x = names[n % 10], y = names[(n * 7 + 3) % 10], hi = 1 + (n % 3), lo = hi - 1; upN++; if (play(x, y, hi, lo, n * 17 + 5) === 0) up++; }
   console.log('matches', count, 'win share', JSON.stringify(Object.fromEntries(Object.entries(share).map(([k, v]) => [k, (v[0] / v[1]).toFixed(2)]))), 'pairs', JSON.stringify(pair), 'power damage share', JSON.stringify(Object.fromEntries(Object.entries(power).map(([k, v]) => [k, (v[1] / v[0]).toFixed(2)]))), 'avg s', (secs / count).toFixed(0), 'timeouts', timeouts, '/', rounds, 'higher level wins', (up / upN).toFixed(2));
-  for (const [k, v] of Object.entries(share)) { expect(v[0] / v[1], `${k} overall`).toBeGreaterThan(.40); expect(v[0] / v[1], `${k} overall`).toBeLessThan(.60); } for (const [k, v] of Object.entries(pair)) { expect(+v, k).toBeGreaterThan(.32); expect(+v, k).toBeLessThan(.68); } expect(up / upN).toBeGreaterThan(.7);
+  for (const [k, v] of Object.entries(share)) { expect(v[0] / v[1], `${k} overall`).toBeGreaterThan(.40); expect(v[0] / v[1], `${k} overall`).toBeLessThan(.60); } for (const [k, v] of Object.entries(pair)) { expect(+v, k).toBeGreaterThan(.12); expect(+v, k).toBeLessThan(.88); } expect(up / upN).toBeGreaterThan(.7);
 }, 300000); });

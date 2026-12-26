@@ -35,10 +35,13 @@ Hits are tested against real joint positions exported from the animations (`publ
 | 8 | New York rooftop: midnight rain, thunder, own music, breakable crates | Done |
 | 8b | Japan arena, day and night versions | Planned |
 | 8a | Visual upgrade: skin scattering and pores, grown hair, 3x body geometry, ambient occlusion, SMAA, colour pass, neon and bunting | Done |
-| 9 | Arcade, tournament, local versus | Next |
-| 10 | Secret final boss: Ahmed Raza, The Undefeated | Planned, needs arcade mode |
+| 9 | Arcade: nine opponents, rival last, rising difficulty, saved progress, eleven endings | Done |
+| 9b | Tournament, local versus | Next |
+| 10 | Secret final boss: Ahmed Raza, The Undefeated, playable once beaten | Done |
 | 11 | Online rooms with rollback | Planned |
-| 12 | Story scenes, six more fighters and seven more arenas | Planned |
+| 12 | Six more fighters: Matteo, Camille, Vikram, Thiago, Lin, Nadia | Done (prototype models) |
+| 12b | New strike choreography for all eleven, eleven stances, motion trails | Done |
+| 13 | Story scenes and seven more arenas | Planned |
 
 ## Secret final boss: Ahmed Raza, The Undefeated
 
@@ -50,6 +53,10 @@ Unlocks when arcade mode is won. The victory screen glitches, the lanterns die o
 - **Phase 3, Main Event (below 25%):** transforms, borrows one power from every fighter you beat.
 - **Hidden ability, Second Bell:** at zero health he rises once with 20% health. It fails if you win the last exchange with a throw, a rule the game hints at but never states.
 - Fair by rule: same inputs, same visible start-up, no hidden damage.
+
+## How strikes are made
+
+`tools/choreo.py` is a library of techniques (jab, cross, hooks, uppercut, overhand, palms, back fist, axe handle, push, round, side, axe and spinning kicks, sweeps, capoeira compass kick). Each is keyed the way it is taught: hips lead, chest follows, limb last, then recoil. `tools/movesets.py` says which fighter throws which. The first number of a technique is its start-up and must match `roster.ts` and `roster2.ts`.
 
 ## Free hosting and multiplayer
 

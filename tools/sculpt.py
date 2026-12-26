@@ -9,9 +9,16 @@ BUILDS = {
     "zaryab": dict(shoulder=.034, arm=.17, fore=.17, neck=.17, delt=.030, bi=.020, tri=.022, brach=.013, trap=.034, pec=.028, lat=.034, back=.020, abs=.0075, obl=.008, waist=-.004, glute=.014, quad=.026, ham=.018, calf=.021, thigh=.10, shin=.06, hand=.07, hip=.0),
     "aya":    dict(shoulder=.020, arm=.13, fore=.13, neck=.09, delt=.019, bi=.013, tri=.013, brach=.009, trap=.018, pec=.006, lat=.021, back=.011, abs=.0060, obl=.006, waist=-.003, glute=.013, quad=.024, ham=.015, calf=.016, thigh=.10, shin=.05, hand=.03, hip=.0),
     "dorian": dict(shoulder=.052, arm=.25, fore=.24, neck=.27, delt=.040, bi=.026, tri=.030, brach=.017, trap=.048, pec=.036, lat=.044, back=.028, abs=.0068, obl=.012, waist=.008, glute=.016, quad=.024, ham=.017, calf=.018, thigh=.12, shin=.07, hand=.14, hip=.0),
+    "matteo": dict(shoulder=.074, arm=.36, fore=.36, neck=.36, delt=.046, bi=.030, tri=.034, brach=.022, trap=.064, pec=.044, lat=.058, back=.036, abs=.0030, obl=.026, waist=.034, glute=.022, quad=.032, ham=.022, calf=.024, thigh=.24, shin=.16, hand=.20, hip=.0),
+    "vikram": dict(shoulder=.044, arm=.22, fore=.22, neck=.21, delt=.034, bi=.024, tri=.026, brach=.016, trap=.040, pec=.036, lat=.036, back=.024, abs=.0060, obl=.010, waist=.004, glute=.014, quad=.024, ham=.017, calf=.018, thigh=.12, shin=.08, hand=.10, hip=.0),
+    "thiago": dict(shoulder=.030, arm=.14, fore=.13, neck=.12, delt=.033, bi=.022, tri=.022, brach=.012, trap=.026, pec=.024, lat=.034, back=.020, abs=.0092, obl=.006, waist=-.010, glute=.012, quad=.020, ham=.017, calf=.022, thigh=.05, shin=.05, hand=.05, hip=.0),
+    "ahmed": dict(shoulder=.060, arm=.27, fore=.25, neck=.25, delt=.046, bi=.032, tri=.034, brach=.019, trap=.048, pec=.042, lat=.050, back=.030, abs=.0098, obl=.010, waist=-.002, glute=.018, quad=.032, ham=.022, calf=.024, thigh=.15, shin=.08, hand=.12, hip=.0),
+    "camille": dict(shoulder=.014, arm=.07, fore=.07, neck=.03, delt=.017, bi=.009, tri=.010, brach=.006, trap=.010, pec=.003, lat=.014, back=.009, abs=.0050, obl=.003, waist=-.008, glute=.004, quad=.009, ham=.008, calf=.016, thigh=-.03, shin=.04, hand=.01, hip=.0),
+    "lin": dict(shoulder=.014, arm=.09, fore=.12, neck=.05, delt=.015, bi=.009, tri=.010, brach=.009, trap=.013, pec=.003, lat=.018, back=.013, abs=.0030, obl=.004, waist=-.003, glute=.006, quad=.012, ham=.010, calf=.016, thigh=.02, shin=.06, hand=.02, hip=.0),
+    "nadia": dict(shoulder=.022, arm=.13, fore=.14, neck=.07, delt=.022, bi=.013, tri=.014, brach=.011, trap=.019, pec=.005, lat=.025, back=.015, abs=.0072, obl=.005, waist=-.004, glute=.008, quad=.015, ham=.012, calf=.017, thigh=.04, shin=.06, hand=.04, hip=.0),
     "seoyeon": dict(shoulder=.012, arm=.08, fore=.09, neck=.05, delt=.014, bi=.008, tri=.009, brach=.006, trap=.011, pec=.003, lat=.014, back=.009, abs=.0066, obl=.004, waist=-.006, glute=.018, quad=.031, ham=.021, calf=.021, thigh=.13, shin=.06, hand=.02, hip=.0),
 }
-SCALE = dict(dorian=1.045, seoyeon=.985).get(WHO, 1.0)
+SCALE = dict(dorian=1.045, seoyeon=.985, matteo=1.085, camille=1.03, vikram=1.02, thiago=.985, lin=1.01, nadia=1.035, ahmed=1.05).get(WHO, 1.0)
 DONOR = sys.argv[5] if len(sys.argv) > 5 else None
 B = BUILDS[WHO]
 d = open(SRC, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; g = json.loads(d[20:20 + n]); bin_ = d[28 + n:]
@@ -39,10 +46,11 @@ J0 = {a: W0[k][:3, 3].copy() for k, a in enumerate(jn)}
 
 # ---------- graft another face onto this head. Rocketbox heads share one UV layout, so matching texture points are matching features ----------
 j1 = {k: v.copy() for k, v in J0.items()}
-FACE_ONLY = WHO == "seoyeon"
+FACE_ONLY = WHO in ("seoyeon", "camille", "lin", "nadia")
 def smooth(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def face_weight(uv):
     if FACE_ONLY: return 1 - smooth(np.hypot((uv[:, 0] - .5) / .165, (uv[:, 1] - .305) / .200), .72, 1.0)      # features only, keeps this head's own hair
+    if WHO == "vikram": return (1 - smooth(uv[:, 1], .40, .52)) * smooth(uv[:, 1], .16, .27) * (1 - smooth(np.abs(uv[:, 0] - .5), .20, .27))      # his donor wears a cap: keep this skull
     return 1 - smooth(uv[:, 1], .40, .52)                                                                     # whole skull, fades out down the neck
 def graft(path):
     d = open(path, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; G = json.loads(d[20:20 + n]); B2 = d[28 + n:]; NN = G["nodes"]; pp = {c: i for i, x in enumerate(NN) for c in x.get("children", [])}; sk = G["skins"][0]
@@ -176,11 +184,31 @@ def shoes(top):
             fade = 1 - sm(P[idv][:, 1], top - .02, top + .01); V[:, 1] = np.maximum(V[:, 1], .001); q["P"][idv] = P[idv] * (1 - fade[:, None]) + V * fade[:, None]
 if WHO == "dorian": shoes(.27)
 if WHO == "seoyeon": shoes(.13)
-if WHO in ("zaryab", "dorian"):   # loose fight shorts: a real cloth layer standing off the thigh
+if WHO in ("matteo", "vikram", "ahmed", "camille"): shoes(.30)
+if WHO in ("lin", "nadia"): shoes(.12)
+PANTS = dict(vikram=(.012, .022, .020, .008), thiago=(.040, .030, .017, .006), ahmed=(.010, .017, .020, .008), lin=(.034, .028, .014, .006), nadia=(.014, .026, .014, .006))      # cloth standing off the leg at ankle, shin, thigh, hip
+if WHO in PANTS:
     for q in prims:
         if "body" not in q["mat"]: continue
-        UVv = q["UV"][:, 1]; UVu = q["UV"][:, 0]; col = (UVu < .305) | (UVu > .695); s = col * sm(UVv, .036, .046) * (1 - sm(UVv, .232, .238)); flare = np.interp(UVv, [.04, .10, .235], [.004, .014, .030] if WHO == 'zaryab' else [.007, .022, .046]); x = q["P"][:, 0]; Lg = np.where(x > 0, jt["L Thigh"][0], jt["R Thigh"][0]); r = q["P"] - np.c_[Lg, q["P"][:, 1], np.full(len(x), jt["L Thigh"][2])]; inn = (np.sign(x) * r[:, 0] < 0) * .75; q["P"] = q["P"] + (s * flare * (1 - inn))[:, None] * L2(np.c_[r[:, 0], 0 * x, r[:, 2]] + 1e-9)
+        a0, a1, a2, a3 = PANTS[WHO]; x, y, z = q["P"].T; hy = jt["L Thigh"][1]; an = jt["L Foot"][1]; lw = np.clip(wsum(q, ["L Thigh", "R Thigh", "L Calf", "R Calf"]) * 1.4, 0, 1) * sm(y, an - .02, an + .015); lw = np.maximum(lw, wsum(q, ["Pelvis"]) * (1 - sm(y, hy + .02, hy + .10)))
+        off = np.interp(y, [an, an + .16, (an + hy) / 2 + .10, hy], [a0, a1, a2, a3]); s_ = np.where(x > 0, 1, -1); kx = np.interp(y, [an, jt["L Calf"][1], hy], [jt["L Foot"][0], jt["L Calf"][0], jt["L Thigh"][0]]) * s_; kz = np.interp(y, [an, jt["L Calf"][1], hy], [jt["L Foot"][2], jt["L Calf"][2], jt["L Thigh"][2]]); rx, rz = x - kx, z - kz; th = np.arctan2(rz, rx * s_); inner = np.clip(-np.cos(th), 0, 1)
+        fold = .22 * np.sin(y * 46 + 2.2 * np.sin(th * 2 + y * 9)) * np.exp(-((y - an - .06) / .10) ** 2) + .16 * np.sin(y * 38 + th * 2) * np.exp(-((y - jt["L Calf"][1]) / .09) ** 2) + .14 * np.sin(th * 5 + y * 6) * sm(y, an + .1, an + .3)
+        q["P"] = q["P"] + (lw * off * (1 + fold) * (1 - .72 * inner * sm(y, jt["L Calf"][1] - .1, hy)))[:, None] * L2(np.c_[rx, 0 * x, rz] + 1e-9)
+if WHO == "vikram":      # alloy right arm: hard plates instead of muscle
+    for q in prims:
+        if "body" not in q["mat"]: continue
+        for a, b, lo, hi in (("R UpperArm", "R Forearm", .10, 1.0), ("R Forearm", "R Hand", .0, .97)):
+            A0, A1 = jt[a], jt[b]; ax_ = A1 - A0; Ln = np.linalg.norm(ax_); ax_ = ax_ / Ln; rr = q["P"] - A0; t = rr @ ax_ / Ln; w = wsum(q, [a]) * sm(t, lo, lo + .04); rad = rr - (t * Ln)[:, None] * ax_; d_ = np.linalg.norm(rad, axis=1); plate = (t * (4 if "Upper" in a else 5)) % 1; tgt = np.interp(t, [0, .25, .7, 1], [.072, .074, .066, .058] if "Upper" in a else [.064, .070, .058, .046]) + .006 * (plate > .10) - .006 * (plate <= .10); q["P"] = q["P"] + (np.clip(w, 0, 1) * (tgt - d_))[:, None] * L2(rad + 1e-9) * .85
+if WHO in ("zaryab", "dorian", "matteo"):   # loose fight shorts: a real cloth layer standing off the thigh
+    for q in prims:
+        if "body" not in q["mat"]: continue
+        UVv = q["UV"][:, 1]; UVu = q["UV"][:, 0]; col = (UVu < .305) | (UVu > .695); s = col * sm(UVv, .036, .046) * (1 - sm(UVv, .232, .238)); flare = np.interp(UVv, [.04, .10, .235], [.004, .014, .030] if WHO == 'zaryab' else ([.007, .022, .046] if WHO == 'dorian' else [.006, .010, .012])); x = q["P"][:, 0]; Lg = np.where(x > 0, jt["L Thigh"][0], jt["R Thigh"][0]); r = q["P"] - np.c_[Lg, q["P"][:, 1], np.full(len(x), jt["L Thigh"][2])]; inn = (np.sign(x) * r[:, 0] < 0) * .75; q["P"] = q["P"] + (s * flare * (1 - inn))[:, None] * L2(np.c_[r[:, 0], 0 * x, r[:, 2]] + 1e-9)
 
+# head and body share an open border at the neck: make every shared point one point again, in place and in bone weights, so no gap opens when the head turns
+hq, bq = next(q for q in prims if "head" in q["mat"]), next(q for q in prims if "body" in q["mat"]); from scipy.spatial import cKDTree as KD
+dd, ii = KD(bq["R0"]).query(hq["R0"]); m_ = (dd < 4e-4) & (hq["UV"][:, 1] > .40); near = np.where(m_)[0]; print(WHO, "neck border", len(near), "points, widest gap was", round(float(np.linalg.norm(hq["P"][near] - bq["P"][ii[near]], axis=1).max() * 1000), 1), "mm"); mid = bq["P"][ii[near]]; mv = mid - hq["P"][near]; w4 = bq["W"][ii[near]]
+if len(near):
+    d2, i2 = KD(hq["P"][near]).query(hq["P"]); f2 = np.exp(-(d2 / .03) ** 2)[:, None] * (hq["UV"][:, 1:2] > .40); hq["P"] = hq["P"] + mv[i2] * f2; hq["P"][near] = mid; hq["W"] = hq["W"] * (1 - f2) + w4[i2] * f2; hq["W"][near] = w4
 # ---------- rebuild smooth normals across UV seams ----------
 key = np.round(np.concatenate([q["R0"] for q in prims if "R0" in q]) * 20000).astype(np.int64); _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); acc_n = np.zeros((inv.max() + 1, 3)); o = 0
 for q in prims:

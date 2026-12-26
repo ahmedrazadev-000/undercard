@@ -3,6 +3,8 @@ import sys, json, struct, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rig import *
 from bvh import Bvh
+from choreo import Choreo, react_keys, ginga
+from movesets import movesets
 glb, who, CMU, RBX, out_glb, out_json = sys.argv[1:7]
 rig = Rig(glb); K = rig.leg / 0.7957; cache = {}
 def src(clip):
@@ -20,23 +22,28 @@ def guard(p, lead, rear, poleL=(.45, -1, .1), poleR=(-.55, -1, -.1)):
     p.ik(ARM["L"], chest + np.asarray(lead) * K, poleL, keep_end=False)
     p.ik(ARM["R"], head + np.asarray(rear) * K, poleR, keep_end=False)
     return p
+# depth of the crouch, half stance length, hip yaw, chest untwist, forward lean of hips and back, lead hand (from chest), rear hand (from head), elbow width, foot yaw lead/rear, heel lift, finger curl
+STYLE = dict(
+    zaryab=(.085, .25, -34, 10, 4, 10, (.03, .155, .34), (-.085, -.10, .17), .42, 6, -50, 22, 1),
+    aya=(.150, .33, -42, 6, 0, 3, (.05, .02, .40), (-.03, -.36, .15), .45, 2, -62, 0, 1),
+    dorian=(.095, .235, -28, 6, 8, 17, (.065, .20, .23), (-.085, -.045, .15), .30, 8, -46, 26, 1),
+    seoyeon=(.060, .24, -62, 14, 0, 2, (.07, -.03, .32), (-.02, -.26, .18), .50, -8, -74, 24, 1),
+    matteo=(.170, .27, -16, 4, 10, 20, (.17, -.02, .36), (-.20, -.27, .30), 1.1, 16, -34, 8, .22),
+    camille=(.070, .27, -56, 12, -4, 2, (.05, -.16, .30), (-.05, -.40, .14), .55, -4, -70, 26, .8),
+    vikram=(.090, .25, -30, 8, 4, 8, (.02, .10, .35), (-.12, -.16, .22), .42, 4, -44, 14, 1),
+    thiago=(.190, .29, -24, 6, 10, 16, (.16, .08, .28), (-.22, -.32, .10), .9, 10, -40, 20, .3),
+    lin=(.130, .28, -40, 10, 0, 2, (.04, .10, .46), (-.02, -.34, .30), .55, 4, -58, 0, .06),
+    nadia=(.120, .28, -36, 10, 2, 6, (.18, .04, .34), (-.16, -.24, .26), .8, 6, -52, 10, .18),
+    ahmed=(.100, .27, -30, 8, 2, 7, (.07, .06, .33), (-.10, -.20, .20), .5, 6, -48, 14, 1))[who]
 def make_stance():
-    f, wide, crouch = dict(zaryab=(1003, .27, .045), aya=(1003, .235, .02), dorian=(1003, .235, .060), seoyeon=(1003, .205, .005))[who]
-    b = src("14_03"); d = b.p("LeftFoot")[f] - b.p("RightFoot")[f]; d[1] = 0
-    a = np.radians(dict(zaryab=-20, aya=-14, dorian=-12, seoyeon=-38)[who]); d = Rot.from_euler("y", a).apply(d)      # feet sit slightly off the line
-    p = retarget(rig, b, f, f + 1, d)
-    p.root[:, [0, 2]] = 0; p.root[:, 1] = rig.P0("Pelvis")[1] - crouch - .045
-    R, P = p.world(); toe = {s: P[0, rig.idx[s + " Toe0"]] - P[0, rig.idx[s + " Foot"]] for s in "LR"}
-    lf, rf = N3(.075, rig.ankle, wide) * [K, 1, K], N3(-.115, rig.ankle + .035, -wide) * [K, 1, K]
-    lean = dict(zaryab=1, aya=1, dorian=1.9, seoyeon=.3)[who]
-    for bone, a in (("Spine", .10), ("Spine1", .08), ("Spine2", .06)): p.rotate(bone, (a * lean, 0, 0))
-    p.ik(LEG["L"], lf, (.12, 0, 1), end_R=foot_R("L", 8)); p.ik(LEG["R"], rf, (-.55, 0, 1), end_R=foot_R("R", -52, 20))
-    if who == "zaryab": guard(p, (.02, .17, .36), (-.11, -.075, .17))
-    elif who == "aya": guard(p, (.05, .10, .40), (-.08, -.12, .19))
-    elif who == "dorian": guard(p, (.045, .22, .27), (-.085, -.035, .155), (.35, -1, .25), (-.40, -1, .15))      # peek-a-boo: both fists high and tight
-    else: guard(p, (.12, .02, .34), (-.10, -.20, .20))                                                            # taekwondo: side-on, hands loose
-    # level the gaze at the opponent
-    return aim_head(p)
+    cr, half, yaw, untw, tip, bend, lead, rear, el, fl, fr, heel, curl = STYLE
+    q = rig.q[None].copy(); make_fists(rig, q, curl); p = Pose(rig, q, rig.bindP[None, rig.idx["Bip01"]].copy()); p.root[:, [0, 2]] = 0; p.root[:, 1] -= cr * K
+    B = Rot.from_euler("yx", [yaw, tip], degrees=True); p.rotate("Bip01", B.as_rotvec()); f = B.apply(N3(1, 0, 0)); f[1] = 0; f /= np.linalg.norm(f)
+    for bone, w in (("Spine", .3), ("Spine1", .36), ("Spine2", .34)): p.rotate(bone, np.radians(bend * w) * f + np.radians(untw * w) * N3(0, 1, 0))
+    lf, rf = N3(.075, rig.ankle, half) * [K, 1, K], N3(-.115, rig.ankle + np.radians(heel) * .11, -half) * [K, 1, K]
+    p.ik(LEG["L"], lf, (.22, 0, 1), end_R=foot_R("L", fl)); p.ik(LEG["R"], rf, (-.60, 0, 1), end_R=foot_R("R", fr, heel))
+    for s, sg in (("L", 1), ("R", -1)): p.rotate(s + " Clavicle", np.radians(sg * 5) * N3(0, 0, 1) + np.radians(-sg * 8) * N3(0, 1, 0))      # shoulders rolled up and forward
+    guard(p, lead, rear, (el, -1, .1), (-el - .08, -1, -.1)); return aim_head(p)
 def foot_R(s, yaw, heel=0):
     return Rot.from_euler("yx", [yaw, heel], degrees=True).as_matrix() @ rig.bindR[rig.idx[s + " Foot"]]
 def aim_head(p, w=1.0, pitch=4):
@@ -136,7 +143,7 @@ def from_rocketbox(name, s=None, e=None, inplace=True):
     g, binary = load_glb(f"{RBX}/{name}.glb"); an = max(g["animations"], key=lambda a: len(a["channels"])); N = g["nodes"]; tracks = {}
     for c in an["channels"]:
         nm = N[c["target"]["node"]]["name"].replace("Bip01 ", ""); tracks[(nm, c["target"]["path"])] = accessor(g, binary, an["samplers"][c["sampler"]]["output"])
-    n = max(len(v) for v in tracks.values()); full = lambda v: v if len(v) == n else np.repeat(v[:1], n, 0); q = np.tile(rig.q, (n, 1, 1)); make_fists(rig, q)
+    n = max(len(v) for v in tracks.values()); full = lambda v: v if len(v) == n else np.repeat(v[:1], n, 0); q = np.tile(rig.q, (n, 1, 1)); make_fists(rig, q, STYLE[-1])
     for nm in SHORT:
         if nm != "Pelvis" and (nm, "rotation") in tracks: q[:, rig.idx[nm]] = full(tracks[(nm, "rotation")])
     # root carries the pelvis; undo the clip's own constant pelvis offset
@@ -157,7 +164,7 @@ def add(name, p, loop=False, impact=None, limb=None, **kw):
 def add_strike(name, limb, *a, **k):
     p, i = strike(*a, limb, **k); i = peak(p, i, limb); add(name, p, impact=i, limb=limb)
 
-WALK = dict(zaryab=(1.95, 1.6), aya=(1.8, 1.55), dorian=(1.75, 1.45), seoyeon=(2.15, 1.8))[who]; MALE = who in ("zaryab", "dorian")
+WALK = dict(zaryab=(1.95, 1.6), aya=(1.8, 1.55), dorian=(1.75, 1.45), seoyeon=(2.15, 1.8), matteo=(1.5, 1.25), camille=(2.1, 1.8), vikram=(1.75, 1.45), thiago=(2.0, 1.7), lin=(1.9, 1.65), nadia=(1.85, 1.6), ahmed=(1.95, 1.65))[who]; MALE = who not in ("aya", "seoyeon", "camille", "lin", "nadia")
 add("idle", idle(), True); add("walkF", step(30, WALK[0], 1), True, speed=WALK[0]); add("walkB", step(30, WALK[1], -1), True, speed=WALK[1])
 add("run", from_rocketbox("a_m_run_neutral" if MALE else "a_f_run_neutral"), True)
 add("jump", jump(), takeoff=6, land=35); add("block", block(), True); add("blockHit", block(18, True)); add("hitHigh", react("high", 28)); add("hitMid", react("mid", 30))
@@ -174,22 +181,11 @@ Z = {}
 add("crouch", (lambda p: p)(pose_seq(30, [(0, dict(root=(0, -.33, -.04), spine=(.42, 0), L=(0, -.30, -.02), R=(0, -.29, .06))), (15, dict(root=(0, -.335, -.04), spine=(.43, 0), L=(0, -.305, -.02), R=(0, -.295, .06))), (29, dict(root=(0, -.33, -.04), spine=(.42, 0), L=(0, -.30, -.02), R=(0, -.29, .06)))])), True)
 add("throw", pose_seq(44, [(0, Z), (7, dict(root=(0, -.04, -.03), L=(0, -.05, -.12), R=(0, -.1, -.05))), (12, dict(root=(0, -.05, .22), spine=(.18, .15), step=.20, L=(.04, .02, .34), R=(.04, -.02, .52))), (18, dict(root=(0, -.08, .18), spine=(.2, .2), step=.20, L=(.02, -.05, .24), R=(.02, -.08, .40))), (27, dict(root=(0, -.10, .02), spine=(.35, 1.0), step=.10, L=(.30, -.42, .10), R=(.35, -.35, .20))), (43, Z)]), impact=12, limb="RP")
 if who == "zaryab":
-    add_strike("lp", "LP", "14_03", 1006, 1020, 1034, guard_w=.75, reach=.10)
-    add_strike("rp", "RP", "14_03", 2024, 2041, 2062, guard_w=.65, lead_in=4, lead_out=12, reach=.14)
-    add_strike("lk", "LK", "141_14", 162, 179, 200, guard_w=.8, lead_out=10)
-    add_strike("rk", "RK", "135_07", 32, 61, 98, guard_w=.6, lead_in=7, lead_out=20)
-    add_strike("low", "RK", "74_03", 92, 113, 140, guard_w=.85, lead_out=14)
-    add_strike("upper", "RP", "14_03", 700, 717, 742, guard_w=.6, lead_in=4, lead_out=14, reach=.16)
-    add_strike("special1", "RP", "14_03", 1222, 1245, 1272, guard_w=.6, lead_in=4, lead_out=14, reach=.34)
     add("special2", pose_seq(52, [(0, Z), (13, dict(root=(0, -.07, -.12), spine=(.05, -.75), L=(-.18, -.30, -.30), R=(-.12, -.34, -.20))), (19, dict(root=(0, -.06, .16), spine=(.12, .55), step=.16, L=(-.06, -.06, .20), R=(.10, -.02, .62))), (30, dict(root=(0, -.06, .15), spine=(.12, .5), step=.16, L=(-.06, -.07, .18), R=(.10, -.03, .58))), (51, Z)]), impact=19, limb="RP")
     add("ultimate", pose_seq(110, [(0, Z), (18, dict(root=(0, -.22, -.05), spine=(.55, 0), L=(-.05, -.60, .02), R=(.05, -.62, .20))), (34, dict(root=(0, -.24, -.05), spine=(.60, 0), L=(-.05, -.62, .02), R=(.05, -.64, .20))), (44, dict(root=(0, .02, .04), spine=(-.30, 0), L=(.38, .42, -.16), R=(-.42, .40, -.02))), (84, dict(root=(0, .01, .04), spine=(-.26, 0), L=(.40, .38, -.14), R=(-.44, .36, 0))), (109, Z)]), impact=44)
 elif who == "dorian":
-    add_strike("lp", "LP", "14_01", 486, 498, 512, guard_w=.7, reach=.12)
-    add_strike("rp", "RP", "14_02", 380, 397, 418, guard_w=.6, lead_in=4, lead_out=12, reach=.16)
     add("lk", pose_seq(42, [(0, Z), (9, dict(root=(.02, -.10, .02), spine=(.16, -.75), L=(.18, -.36, -.22), R=(0, .02, 0))), (15, dict(root=(0, -.13, .16), spine=(.20, .80), step=.14, L=(-.14, -.50, .50), R=(.02, .03, -.02))), (20, dict(root=(0, -.12, .15), spine=(.18, .95), step=.14, L=(-.24, -.46, .42), R=(.02, .03, -.02))), (41, Z)]), impact=15, limb="LP")
-    add_strike("rk", "RP", "14_02", 880, 899, 926, guard_w=.6, lead_in=5, lead_out=14, reach=.26)
     add("low", pose_seq(44, [(0, Z), (9, dict(root=(0, -.24, -.02), spine=(.34, -.35), L=(0, -.16, -.04), R=(-.04, -.34, -.10))), (15, dict(root=(0, -.33, .20), spine=(.52, .55), step=.22, L=(0, -.24, -.02), R=(.10, -.66, .62))), (22, dict(root=(0, -.33, .20), spine=(.52, .50), step=.22, L=(0, -.24, -.02), R=(.10, -.66, .60))), (43, Z)]), impact=15, limb="RP")
-    add_strike("upper", "RP", "14_03", 1770, 1786, 1808, guard_w=.6, lead_in=4, lead_out=12, reach=.20)
     add("special1", pose_seq(52, [(0, Z), (15, dict(root=(0, -.14, -.12), spine=(.10, -.85), L=(.02, -.02, .04), R=(-.10, -.16, -.34))), (20, dict(root=(0, -.10, .34), spine=(.16, .75), step=.36, L=(-.02, -.02, -.12), R=(.10, -.02, .78))), (30, dict(root=(0, -.10, .33), spine=(.16, .68), step=.36, L=(-.02, -.02, -.12), R=(.10, -.02, .75))), (51, Z)]), impact=20, limb="RP")
     add("special2", pose_seq(58, [(0, Z), (13, dict(root=(0, .02, -.03), spine=(-.28, 0), L=(.02, .34, -.12), R=(-.02, .42, -.02))), (22, dict(root=(0, -.46, .12), spine=(.95, 0), step=.10, L=(-.06, -1.02, .12), R=(.02, -.98, .26))), (36, dict(root=(0, -.45, .12), spine=(.92, 0), step=.10, L=(-.06, -1.01, .12), R=(.02, -.97, .26))), (57, Z)]), impact=22, limb="RP")
     P12 = [(0, Z), (16, dict(root=(0, -.12, -.10), spine=(.10, 0), L=(0, .02, -.08), R=(0, .02, -.06))), (38, dict(root=(0, -.13, -.12), spine=(.12, -.5), L=(0, .03, -.10), R=(-.04, -.02, -.22)))]
@@ -198,22 +194,9 @@ elif who == "dorian":
     P12 += [(101, dict(root=(0, -.26, .10), spine=(.30, -.9), step=.24, L=(0, .02, -.06), R=(-.06, -.62, -.10))), (107, dict(root=(0, .03, .26), spine=(-.18, .75), step=.26, L=(0, -.04, -.10), R=(.10, .26, .46))), (118, dict(root=(0, .02, .25), spine=(-.18, .72), step=.26, L=(0, -.04, -.10), R=(.10, .28, .44))), (139, Z)]
     add("ultimate", pose_seq(140, P12), impact=44, limb="LP")
 elif who == "seoyeon":
-    add_strike("lp", "LP", "143_23", 294, 305, 320, guard_w=.7, reach=.10)
-    add_strike("rp", "RP", "143_23", 334, 348, 366, guard_w=.7, lead_in=4, lead_out=11, reach=.16)
-    add_strike("lk", "LK", "144_10", 200, 219, 244, guard_w=.7, lead_in=6, lead_out=12, reach=.12)
-    add_strike("rk", "RK", "144_05", 380, 402, 432, guard_w=.6, lead_in=6, lead_out=16, reach=.16)
-    add_strike("low", "LK", "143_24", 74, 91, 114, guard_w=.85, lead_out=12)
-    add_strike("upper", "RK", "144_06", 440, 461, 488, guard_w=.6, lead_in=6, lead_out=14, reach=.14)
     add("special1", pose_seq(44, [(0, Z), (9, dict(root=(0, -.20, -.14), spine=(.35, -.5), L=(0, -.16, -.10), R=(-.05, -.20, -.18))), (15, dict(root=(0, -.12, .36), spine=(.12, .75), step=.36, L=(-.04, -.12, -.20), R=(.12, .02, .70))), (24, dict(root=(0, -.12, .35), spine=(.12, .70), step=.36, L=(-.04, -.12, -.20), R=(.12, .02, .68))), (43, Z)]), impact=15, limb="RP")
-    add_strike("special2", "RK", "135_01", 1864, 1883, 1908, guard_w=.6, lead_in=6, lead_out=14, reach=.20)
     add("ultimate", pose_seq(110, [(0, Z), (18, dict(root=(0, -.22, -.04), spine=(.45, 0), L=(-.06, -.44, .02), R=(.04, -.40, .10))), (34, dict(root=(0, -.24, -.04), spine=(.50, 0), L=(-.06, -.46, .02), R=(.04, -.42, .10))), (44, dict(root=(0, .05, .06), spine=(-.22, .35), step=.06, L=(.16, -.10, -.24), R=(.02, .78, .02))), (92, dict(root=(0, .04, .06), spine=(-.20, .32), step=.06, L=(.16, -.10, -.24), R=(.02, .76, .02))), (109, Z)]), impact=44)
 else:
-    add_strike("lp", "LP", "141_14", 66, 79, 93, guard_w=.75, reach=.08)
-    add_strike("rp", "RP", "141_14", 40, 57, 72, guard_w=.7, lead_in=4, lead_out=11, reach=.14)
-    add_strike("lk", "LK", "135_04", 266, 291, 318, guard_w=.8, lead_in=7, lead_out=14)
-    add_strike("rk", "RK", "135_11", 146, 173, 206, guard_w=.6, lead_in=8, lead_out=18, reach=.12)
-    add_strike("low", "RK", "74_04", 66, 84, 108, guard_w=.85, lead_out=14)
-    add_strike("upper", "RP", "14_03", 1770, 1786, 1808, guard_w=.6, lead_in=4, lead_out=12, reach=.14)
     add("special1", pose_seq(46, [(0, Z), (11, dict(root=(0, -.08, -.14), spine=(.05, -.65), L=(0, -.02, -.02), R=(-.06, -.32, -.24))), (17, dict(root=(0, -.10, .30), spine=(.16, .60), step=.32, L=(-.04, -.26, -.16), R=(.09, -.10, .74))), (25, dict(root=(0, -.10, .29), spine=(.16, .55), step=.32, L=(-.04, -.26, -.16), R=(.09, -.10, .72))), (45, Z)]), impact=17, limb="RP")
     add("special2", pose_seq(56, [(0, Z), (10, dict(root=(0, .01, -.02), spine=(-.20, -.3), L=(0, -.05, 0), R=(-.08, .34, -.10))), (20, dict(root=(0, -.42, .10), spine=(.85, .35), step=.12, L=(.06, -.42, -.14), R=(.10, -1.02, .30))), (34, dict(root=(0, -.42, .10), spine=(.85, .35), step=.12, L=(.06, -.42, -.14), R=(.10, -1.02, .30))), (55, Z)]), impact=20, limb="RP")
     add("ultimate", pose_seq(110, [(0, Z), (22, dict(root=(0, -.03, -.06), spine=(0, -.5), L=(-.10, -.20, -.22), R=(-.10, -.34, -.16))), (40, dict(root=(0, -.03, -.08), spine=(0, -.6), L=(-.12, -.22, -.24), R=(-.10, -.36, -.20))), (46, dict(root=(0, -.12, .26), spine=(.15, .6), step=.28, L=(-.06, -.30, -.18), R=(.08, -.08, .72))), (86, dict(root=(0, -.12, .26), spine=(.15, .58), step=.28, L=(-.06, -.30, -.18), R=(.08, -.08, .71))), (109, Z)]), impact=46, limb="RP")
@@ -230,7 +213,7 @@ def hammer(n=30):
     tuck = clips["jump"].sample([17.0]); p = Pose(rig, np.repeat(tuck.q, n, 0), np.repeat(tuck.root, n, 0)); f = np.arange(n); up = smooth(np.interp(f, [0, 4, 8, n], [0, 1, 0, 0])); dn = smooth(np.interp(f, [4, 8, 17, n - 1], [0, 1, 1, 0])); p.rotate("Spine1", np.stack([dn * .55 - up * .35, dn * .35, 0 * f], 1)); sh = p.pos("R UpperArm")
     for s, x in (("R", .10), ("L", -.10)): h = p.pos(f"{s} Hand"); a = p.pos(f"{s} UpperArm"); tg = a + (N3(x, .42, .05) * up[:, None] + N3(x, -.30, .46) * dn[:, None]) * K; w = np.clip(up + dn, 0, 1)[:, None]; p.ik(ARM[s], h * (1 - w) + tg * w, (-.7 if s == "R" else .7, .3, 0), keep_end=False)
     return aim_head(p, .8, 14)
-if who == "dorian": add("airKick", hammer(), impact=8, limb="RP")
+if who in ("dorian", "matteo"): add("airKick", hammer(), impact=8, limb="RP")
 else: add("airKick", air_kick(), impact=8, limb="RK")
 add("airPunch", air_punch(), impact=7, limb="RP")
 def knockdown():
@@ -243,7 +226,11 @@ def getup():
     p = p.sample(np.concatenate([np.linspace(0, 100, 12, endpoint=False), np.linspace(100, len(p) - 1, 62)])); t = np.arange(len(p)); lie = clips["knockdown"].sample([len(clips["knockdown"]) - 1.0])
     lie.root[:, [0, 2]] = p.root[:1, [0, 2]] * 0; p.root[:, [0, 2]] *= .6; p.blend(lie, 1 - smooth(t / 14)); p.blend(STANCE, smooth((t - (len(p) - 16)) / 15)); return p
 add("knockdown", knockdown()); add("getup", getup())
-v = from_rocketbox(dict(zaryab="a_m_cheer_03", aya="a_f_cheer_03", dorian="a_m_cheer_04", seoyeon="a_f_cheer_05")[who], inplace=False); v.blend(STANCE, 1 - smooth(np.arange(len(v)) / 14)); add("victory", v)
+CH = Choreo(rig, STANCE, K)
+for name, (limb, (n, keys, i)) in movesets(who).items(): add(name, CH.play(n, keys), impact=i, limb=limb)
+for nm, kd in (("hitHigh", "high"), ("hitMid", "mid")): n, keys, _ = react_keys(kd); add(nm, CH.play(n, keys, lead=(0, 1)))
+if who == "thiago": n, keys, _ = ginga(); add("idle", CH.play(n, keys, lead=(0, 2)), True)
+v = from_rocketbox(dict(zaryab="a_m_cheer_03", aya="a_f_cheer_03", dorian="a_m_cheer_04", seoyeon="a_f_cheer_05", matteo="a_m_cheer_01", camille="a_f_cheer_01", vikram="a_m_cheer_02", thiago="a_m_cheer_05", lin="a_f_cheer_02", nadia="a_f_cheer_04", ahmed="a_m_cheer_03")[who], inplace=False); v.blend(STANCE, 1 - smooth(np.arange(len(v)) / 14)); add("victory", v)
 
 # ---------- write tracks (root-relative, x = forward, y = up, z = toward fighter's left) ----------
 PTS = dict(head="Head", chest="Spine2", hips="Pelvis", handL="L Finger2", handR="R Finger2", elbowL="L Forearm", elbowR="R Forearm", kneeL="L Calf", kneeR="R Calf", footL="L Foot", footR="R Foot")
@@ -265,7 +252,7 @@ print(who, {k: (m["frames"], m.get("speed")) for k, m in meta.items()})
 json.dump(dict(height=round(float(rig.P0("Head")[1] + .2), 3), clips=tracks), open(out_json, "w"), separators=(",", ":"))
 
 # ---------- append animations to the GLB ----------
-g, binary = load_glb(glb); buf = bytearray(binary); by = {x["name"].replace("Bip01 ", ""): i for i, x in enumerate(g["nodes"])}; fists = make_fists(rig, rig.q.copy())
+g, binary = load_glb(glb); buf = bytearray(binary); by = {x["name"].replace("Bip01 ", ""): i for i, x in enumerate(g["nodes"])}; fists = make_fists(rig, rig.q.copy(), STYLE[-1])
 for n, j in rig.idx.items():
     if "Finger" in n: g["nodes"][by[n]]["rotation"] = fists[j].tolist()
 def acc(a, typ, mm=False):

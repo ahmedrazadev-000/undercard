@@ -1,4 +1,4 @@
-import type { FighterDef, Move, MoveId } from '../combat/types';
+import type { FighterDef, Move, MoveId } from '../combat/types'; import { AHMED, CAMILLE, LIN, MATTEO, NADIA, THIAGO, VIKRAM } from './roster2';
 
 const NORMALS: MoveId[] = ['special1', 'special2', 'ultimate'];
 type M = Omit<Move, 'id'>;
@@ -30,7 +30,7 @@ export const AYA: FighterDef = {
   id: 'aya', name: 'Aya Morikawa', short: 'AYA', country: 'Japan', age: 26, style: 'Karate', element: 'ice', accent: '#7fd4f5', glow: 0x6fd0ff,
   tagline: 'She waits. That is the frightening part.',
   bio: 'Heir to the engineering firm that drew the Meridian. She found the drawings, read the warnings, and walked out into the cold.',
-  health: 1000, attack: 0.92, defense: .98, walkF: 1.8, walkB: 1.55, dash: 6.0, stats: { speed: 6, power: 6, defence: 8, reach: 8 },
+  health: 1000, attack: 0.97, defense: 1.0, walkF: 1.8, walkB: 1.55, dash: 6.0, stats: { speed: 6, power: 6, defence: 8, reach: 8 },
   moves: set({
     lp: { name: 'Snap punch', input: 'J', clip: 'lp', startup: 10, active: 2, recovery: 13, damage: 38, height: 'high', limb: 'handL', radius: .14, hitAdv: 8, blockAdv: 2, push: 1.5, lunge: .34, cancel: ['rp', 'lk', 'low', 'upper', ...NORMALS] },
     rp: { name: 'Reverse punch', input: 'K', clip: 'rp', startup: 13, active: 3, recovery: 20, damage: 66, height: 'mid', limb: 'handR', radius: .15, hitAdv: 6, blockAdv: -6, push: 2.4, lunge: .40, cancel: ['lk', 'rk', 'low', ...NORMALS] },
@@ -50,7 +50,7 @@ export const DORIAN: FighterDef = {
   id: 'dorian', name: 'Dorian Kade', short: 'DORIAN', country: 'USA', age: 31, style: 'Boxing', element: 'shock', accent: '#f0c060', glow: 0xffc766,
   tagline: 'Twelve rounds. He has never needed all of them.',
   bio: 'Lost his licence for refusing to lose on purpose. When the Meridian surged under New York it left the punch in his hands and took the referee out of the room.',
-  health: 1000, attack: 1.13, defense: 1.09, walkF: 1.75, walkB: 1.45, dash: 5.6, stats: { speed: 5, power: 9, defence: 7, reach: 5 },
+  health: 1000, attack: 1.16, defense: 1.10, walkF: 1.75, walkB: 1.45, dash: 5.6, stats: { speed: 5, power: 9, defence: 7, reach: 5 },
   moves: set({
     lp: { name: 'Stiff jab', input: 'J', clip: 'lp', startup: 10, active: 2, recovery: 13, damage: 42, height: 'high', limb: 'handL', radius: .13, hitAdv: 8, blockAdv: 2, push: 1.5, lunge: .16, cancel: ['rp', 'lk', 'low', 'upper', ...NORMALS] },
     rp: { name: 'Straight right', input: 'K', clip: 'rp', startup: 14, active: 3, recovery: 21, damage: 76, height: 'high', limb: 'handR', radius: .14, hitAdv: 7, blockAdv: -5, push: 2.2, lunge: .24, cancel: ['lk', 'rk', 'low', ...NORMALS] },
@@ -87,5 +87,6 @@ export const SEOYEON: FighterDef = {
     ultimate: { name: 'Skybreaker', input: 'E', clip: 'ultimate', startup: 44, active: 4, recovery: 64, damage: 290, height: 'mid', radius: .72, hitAdv: 0, blockAdv: -10, push: 4, lunge: 0, cost: 100, chip: 40, spawn: 'bolts', launch: 7, heavy: true },
   }),
 };
-export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON];
-export const fighterById = (id: string) => ROSTER.find(f => f.id === id) ?? ZARYAB;
+/** The ten who were invited. The boss is kept apart: he is met, not chosen, until he has been beaten once. */
+export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON, MATTEO, CAMILLE, VIKRAM, THIAGO, LIN, NADIA], BOSS = AHMED;
+export const fighterById = (id: string) => (id === BOSS.id ? BOSS : ROSTER.find(f => f.id === id)) ?? ZARYAB;

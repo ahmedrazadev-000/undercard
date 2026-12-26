@@ -7,3 +7,4 @@ case "$WHO" in *dorian*|*seoyeon*) (cd tools; python3 paint_wave2.py "$P" "$W/te
 python3 tools/bleed.py "$W" $WHO
 for w in $WHO; do python3 tools/build_anims.py "$W/${w}_body.glb" $w "$C" "$W" "$W/${w}_anim.glb" public/data/${w}_tracks.json; done
 node tools/pack_fighters.mjs "$W" $WHO
+# The seven later fighters use paint_wave3.py: sculpt.py <base> <id> <body> <detail> <donor>, then paint_wave3.py <Professions> <tex> <work> <donor dir> <ids>, bleed.py, build_anims.py, pack_fighters.mjs.
