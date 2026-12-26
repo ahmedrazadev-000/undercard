@@ -66,9 +66,28 @@ Unlocks when arcade mode is won. The victory screen glitches, the lanterns die o
 ## Known gaps
 
 - Models are resculpted prototypes, below MetaHuman quality.
-- Lines are synthetic speech; grunts are the weakest part of the audio.
+- Lines are synthetic speech. Shouts and grunts are real CC0 recordings.
 - Hair is layered strands, not a full simulation; long hair does not swing.
 - Frame rate has been estimated from workload, not measured on a graphics card.
 
 ## Measured speed (26 Dec 2026)
 Intel UHD 620 laptop, on battery at 32%, 1280x585 window: about 25 fps before, about 40 fps after (Low, chosen automatically), about 26 to 30 fps on Medium. Not yet measured plugged in or on a separate graphics card. Remaining cost is split between the arena, the fighters and fixed per-frame work, not resolution.
+
+## Close-range fix (27 Dec 2026)
+
+Measured before changing anything, with every pair of fighters at 0.2 to 1.25 m:
+
+1. **Bodies overlapped.** They were allowed to stand 0.68 m apart, but each guard leans the head 0.2 to 0.35 m forward, so heads shared the same space and fists finished behind the opponent. Up to 15% of special moves and 11% of jabs missed at touching distance. Each fighter now has a body radius (0.45 to 0.53 m) and the push apart is eased; against the ring edge one gives way for both.
+2. **Presses were thrown away.** A press was kept for 8 frames, and those frames ran out even while the picture was frozen by a hit. A press now waits for the end of the current move or stun (up to half a second) and the freeze does not count.
+3. **Two quick punches became a failed throw.** K pressed while J was still down asked for a throw, however late. Now only presses within 3 frames of each other are a throw.
+4. **Gaps in the body.** Hits were tested against seven separate balls, with holes at the neck, waist and thighs. They are capsules now. High strikes aim at the real head height (at most 24 cm down, 14 cm up), and reach was not increased.
+5. **Picture size changes** happened in the middle of exchanges. They now wait for a pause.
+
+After: 0 misses in 9,680 normal attacks at 0 to 1 m (upper 3 of 1,936, special 2 6 of 1,936). `tests/close.test.ts` keeps it that way.
+
+## Sharpness settings
+
+- Head and body colour 2048 x 2048, normals 1024 to 2048, material maps 1024. WebP quality 95 (was 88) with sharp chroma. Mipmaps on, trilinear, anisotropic 16.
+- Hair strands: `tools/strands.py`, 2048 x 2048 per fighter, long fibres along the comb direction. Replaces square noise cells.
+- Hair, lashes and brows use alpha to coverage. Close-ups: 4x MSAA and at least 92% of the screen's own pixels, less only if the computer drops under 27 fps. Fights on Low: 2x MSAA and FSR 1.0 or cubic enlargement.
+- Portraits: path traced in Blender at 1200 x 1470, never enlarged from smaller pictures.

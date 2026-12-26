@@ -1,0 +1,78 @@
+"""Path-traced portraits of the game's own fighters (Blender Cycles). Same bodies, same textures; hair is grown strand by strand from the game's groom maps.
+usage: python portrait.py <work dir> <fighter> <clip> <frame> <preset json> <out.png>"""
+import sys, json, math, bpy, numpy as np; from mathutils import Vector, Matrix, Euler
+W, WHO, CLIP, FRAME, PRE, OUT = sys.argv[1:7]; FRAME = float(FRAME); P = json.loads(PRE); T = f"{W}/tex/{WHO}"
+C = bpy.context; bpy.ops.wm.read_factory_settings(use_empty=True); S = C.scene; bpy.ops.import_scene.gltf(filepath=f"{W}/{WHO}_anim.glb"); arm = next(o for o in S.objects if o.type == "ARMATURE"); M = {("head" if "head" in o.name.lower() or (o.data.materials and "head" in o.data.materials[0].name) else "hair" if "opacity" in (o.data.materials[0].name if o.data.materials else "") or "hair" in o.name else "body"): o for o in S.objects if o.type == "MESH" and o.parent == arm}
+act = next(a for a in bpy.data.actions if a.name.split("_")[0].split(".")[0] == CLIP or a.name == CLIP); arm.animation_data_create(); [setattr(t, "mute", True) for t in arm.animation_data.nla_tracks]; arm.animation_data.action = act
+if hasattr(arm.animation_data, "action_slot") and act.slots: arm.animation_data.action_slot = act.slots[0]
+fps = S.render.fps / S.render.fps_base; S.frame_set(int(FRAME / 60 * fps), subframe=(FRAME / 60 * fps) % 1)
+# ---------- materials ----------
+def img(n, data=True): i = bpy.data.images.load(f"{T}_{n}.png", check_existing=True); i.colorspace_settings.name = "Non-Color" if data else "sRGB"; return i
+def mat(part):
+    m = bpy.data.materials.new(part); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; b = N["Principled BSDF"]; uv = N.new("ShaderNodeUVMap")
+    def tex(n, data=True): t = N.new("ShaderNodeTexImage"); t.image = img(n, data); t.interpolation = "Cubic"; L.new(uv.outputs[0], t.inputs[0]); return t
+    def math_(op, a, bb): x = N.new("ShaderNodeMath"); x.operation = op; x.use_clamp = True; (L.new(a, x.inputs[0]) if hasattr(a, "links") else setattr(x.inputs[0], "default_value", a)); (L.new(bb, x.inputs[1]) if hasattr(bb, "links") else setattr(x.inputs[1], "default_value", bb)); return x.outputs[0]
+    col, o = tex(part, False), tex(part + "_orm"); sep = N.new("ShaderNodeSeparateColor"); L.new(o.outputs[0], sep.inputs[0]); skin, rough, metal = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+    nm = N.new("ShaderNodeNormalMap"); nm.inputs[0].default_value = P.get("normal", 1.25); L.new(tex(part + "_n").outputs[0], nm.inputs[1]); geo = N.new("ShaderNodeTexCoord"); obj = geo.outputs["Object"]
+    vo = N.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 540; L.new(obj, vo.inputs["Vector"]); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 260; no.inputs["Detail"].default_value = 6; L.new(obj, no.inputs["Vector"]); no2 = N.new("ShaderNodeTexNoise"); no2.inputs["Scale"].default_value = 34; no2.inputs["Detail"].default_value = 4; L.new(obj, no2.inputs["Vector"])
+    h = math_("ADD", math_("MULTIPLY", vo.outputs["Distance"], .55), math_("MULTIPLY", no.outputs[0], .75)); bp = N.new("ShaderNodeBump"); bp.inputs["Distance"].default_value = .0011 * P.get("pores", 1); L.new(math_("MULTIPLY", skin, .9), bp.inputs["Strength"]); L.new(h, bp.inputs["Height"]); base_n = nm.outputs[0]
+    if part == "head" and P.get("wrinkle"): wt = tex("wrinkle"); wb = N.new("ShaderNodeBump"); wb.inputs["Distance"].default_value = .0030 * P["wrinkle"]; wb.inputs["Strength"].default_value = 1; L.new(wt.outputs[0], wb.inputs["Height"]); L.new(base_n, wb.inputs["Normal"]); base_n = wb.outputs[0]
+    if P.get("detail"):      # the same pore map the game uses, so a painting shows the same skin
+        mp = N.new("ShaderNodeMapping"); k = 15 if part == "head" else 22; mp.inputs["Scale"].default_value = (k, k, 1); L.new(uv.outputs[0], mp.inputs["Vector"]); pt = N.new("ShaderNodeTexImage"); pt.image = bpy.data.images.load(f"{W}/tex/skin_detail.png", check_existing=True); pt.image.colorspace_settings.name = "Non-Color"; pt.interpolation = "Cubic"; L.new(mp.outputs[0], pt.inputs[0]); ps = N.new("ShaderNodeSeparateColor"); L.new(pt.outputs[0], ps.inputs[0])
+        pb = N.new("ShaderNodeBump"); pb.inputs["Distance"].default_value = .0016 * P["detail"]; L.new(skin, pb.inputs["Strength"]); L.new(ps.outputs[2], pb.inputs["Height"]); L.new(base_n, pb.inputs["Normal"]); base_n = pb.outputs[0]
+        cr = N.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].color = (.60, .40, .34, 1); cr.color_ramp.elements[0].position = .15; cr.color_ramp.elements[1].color = (1.04, 1.03, 1.02, 1); cr.color_ramp.elements[1].position = .85; L.new(ps.outputs[2], cr.inputs[0]); dm = N.new("ShaderNodeMix"); dm.data_type = "RGBA"; dm.blend_type = "MULTIPLY"; L.new(math_("MULTIPLY", skin, .75), dm.inputs[0]); L.new(col.outputs[0], dm.inputs[6]); L.new(cr.outputs[0], dm.inputs[7]); skin_col = dm.outputs[2]
+    else: skin_col = col.outputs[0]
+    L.new(base_n, bp.inputs["Normal"]); L.new(bp.outputs[0], b.inputs["Normal"])
+    hs = N.new("ShaderNodeMix"); hs.data_type = "RGBA"; hs.blend_type = "MULTIPLY"; hs.inputs[0].default_value = .55; L.new(skin_col, hs.inputs[6]); rmp = N.new("ShaderNodeValToRGB"); rmp.color_ramp.elements[0].position = .35; rmp.color_ramp.elements[0].color = (.62, .42, .38, 1); rmp.color_ramp.elements[1].position = .62; rmp.color_ramp.elements[1].color = (1.05, 1.02, 1.0, 1); L.new(no2.outputs[0], rmp.inputs[0]); mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(skin, mx.inputs[0]); mx.inputs[6].default_value = (1, 1, 1, 1); L.new(rmp.outputs[0], mx.inputs[7]); L.new(mx.outputs[2], hs.inputs[7]); L.new(hs.outputs[2], b.inputs["Base Color"])
+    L.new(metal, b.inputs["Metallic"]); L.new(math_("MULTIPLY", skin, .16), b.inputs["Subsurface Weight"]); b.inputs["Subsurface Radius"].default_value = (1, .32, .18); b.inputs["Subsurface Scale"].default_value = P.get("sss", .010)
+    r2 = math_("SUBTRACT", rough, math_("MULTIPLY", skin, P.get("wet", .10))); L.new(math_("ADD", r2, math_("MULTIPLY", math_("SUBTRACT", no.outputs[0], .5), .18)), b.inputs["Roughness"]); b.inputs["Specular IOR Level"].default_value = P.get("spec", .38)
+    if WHO == "ahmed" and part == "body": hot = N.new("ShaderNodeSeparateColor"); L.new(col.outputs[0], hot.inputs[0]); e = math_("MULTIPLY", metal, math_("GREATER_THAN", hot.outputs[0], .62)); L.new(col.outputs[0], b.inputs["Emission Color"]); x = N.new("ShaderNodeMath"); x.operation = "MULTIPLY"; L.new(e, x.inputs[0]); x.inputs[1].default_value = P.get("gold", 3.0); L.new(x.outputs[0], b.inputs["Emission Strength"])
+    return m
+for part, o in M.items():
+    if part == "hair":
+        m = bpy.data.materials.new("cards"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(f"{T}_hair.png"); mlt = nt.nodes.new("ShaderNodeMix"); mlt.data_type = "RGBA"; mlt.blend_type = "MULTIPLY"; mlt.inputs[0].default_value = 1; mlt.inputs[7].default_value = (.22, .20, .22, 1); nt.links.new(t.outputs[0], mlt.inputs[6]); nt.links.new(mlt.outputs[2], b.inputs["Base Color"]); nt.links.new(t.outputs[1], b.inputs["Alpha"]); b.inputs["Roughness"].default_value = .38; o.data.materials.clear(); o.data.materials.append(m); continue
+    o.data.materials.clear(); o.data.materials.append(mat(part)); [setattr(p, "use_smooth", True) for p in o.data.polygons]
+    if part == "head":
+        for k, v in P.get("face", {}).items():
+            for kb in o.data.shape_keys.key_blocks:
+                if kb.name.lower().endswith(k.lower()) or k.lower() in kb.name.lower(): kb.slider_max = 2; kb.value = v
+    sd = o.modifiers.new("sub", "SUBSURF") if P.get("sub", 1) else None
+    if sd: sd.levels = sd.render_levels = P.get("sub", 1)
+if P.get("bones"):
+    for b, r in P["bones"].items(): pb = arm.pose.bones["Bip01 " + b]; pb.rotation_mode = "QUATERNION"; pb.rotation_quaternion = pb.rotation_quaternion @ Euler([math.radians(a) for a in r]).to_quaternion()
+    arm.animation_data.action = None
+C.view_layer.update(); dg = C.evaluated_depsgraph_get()
+# ---------- hair ----------
+def png(n): i = img(n); a = np.empty(i.size[0] * i.size[1] * 4, "f4"); i.pixels.foreach_get(a); return a.reshape(i.size[1], i.size[0], 4)      # bottom row first, like Blender's own UVs
+def grow(count, seed=3):
+    head = M["head"]; ev = head.evaluated_get(dg); me = ev.to_mesh(); me.calc_loop_triangles(); n = len(me.vertices); V = np.empty(n * 3, "f4"); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3); mw = np.array(head.matrix_world); V = V @ mw[:3, :3].T + mw[:3, 3]; Nn = np.empty(n * 3, "f4"); me.vertices.foreach_get("normal", Nn); Nn = Nn.reshape(-1, 3) @ mw[:3, :3].T; Nn /= np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-9
+    F = np.empty(len(me.loop_triangles) * 3, "i4"); me.loop_triangles.foreach_get("vertices", F); F = F.reshape(-1, 3); LT = np.empty(len(F) * 3, "i4"); me.loop_triangles.foreach_get("loops", LT); LT = LT.reshape(-1, 3); U = np.empty(len(me.loops) * 2, "f4"); me.uv_layers.active.data.foreach_get("uv", U); U = U.reshape(-1, 2)[LT]; g, c = png("groom"), png("comb"); sz = g.shape[0]
+    look = lambda a, uv: a[np.clip((uv[..., 1] * sz).astype(int), 0, sz - 1), np.clip((uv[..., 0] * sz).astype(int), 0, sz - 1)]; tri = V[F]; area = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1); d = look(g, U.mean(1))[:, 0]; v_ = 1 - U.mean(1)[:, 1]; u_ = U.mean(1)[:, 0]; scalp = (v_ < .20) | ((np.abs(u_ - .5) > .2) & (v_ < .5)); w = area * np.where(d > .10, d, 0) * np.where(scalp, 1, 1.5); r = np.random.default_rng(seed); k = r.choice(len(F), count, p=w / w.sum()); a, b = r.random((2, count)); f = a + b > 1; a[f], b[f] = 1 - a[f], 1 - b[f]; bc = np.stack([1 - a - b, a, b], 1)
+    P0 = np.einsum("ij,ijk->ik", bc, tri[k]); N0 = np.einsum("ij,ijk->ik", bc, Nn[F[k]]); uv = np.einsum("ij,ijk->ik", bc, U[k]); G, Cm = look(g, uv), look(c, uv); keep = G[:, 0] > r.random(count) * .5; P0, N0, uv, G, Cm, k = P0[keep], N0[keep], uv[keep], G[keep], Cm[keep], k[keep]; n = len(P0)
+    # which way the comb points on the skin
+    e1, e2 = tri[k, 1] - tri[k, 0], tri[k, 2] - tri[k, 0]; du1, du2 = U[k, 1] - U[k, 0], U[k, 2] - U[k, 0]; du1, du2 = du1 * [1, -1], du2 * [1, -1]; det = du1[:, 0] * du2[:, 1] - du2[:, 0] * du1[:, 1]; det = np.where(np.abs(det) < 1e-9, 1e-9, det); cx, cy = Cm[:, 0] * 2 - 1, Cm[:, 1] * 2 - 1; D = ((cx * du2[:, 1] - cy * du2[:, 0]) / det)[:, None] * e1 + ((-cx * du1[:, 1] + cy * du1[:, 0]) / det)[:, None] * e2; D /= np.linalg.norm(D, axis=1, keepdims=True) + 1e-9
+    top = ((1 - uv[:, 1]) < .34) & (((1 - uv[:, 1]) < .165) | (np.abs(uv[:, 0] - .5) > .17)); hb = arm.matrix_world @ arm.pose.bones["Bip01 Head"].matrix; fw = np.array(P["fwd"]); x_ = np.cross([0, 0, 1], fw)
+    if WHO in ("ahmed", "zaryab", "vikram"): rel = P0 - np.array(hb.translation); F2 = np.outer(rel @ x_ * 8, x_) * 1.0 - fw - .5 * np.array([0, 0, 1]); D = np.where(top[:, None], F2, D)
+    D -= N0 * (D * N0).sum(1, keepdims=True); D /= np.linalg.norm(D, axis=1, keepdims=True) + 1e-9; brow = (np.abs((1 - uv[:, 1]) - .245) < .035) & (np.abs(uv[:, 0] - .5) < .13); L = G[:, 1] * .021 * np.where(brow, 1.25, 1.35) * r.uniform(.55, 1.15, n) * P.get("hairlen", 1); K = 6; t = np.linspace(0, 1, K); lean = np.where(top, .85, .75)[:, None]; J = r.normal(0, .16, (n, 3)); pts = np.stack([P0 - N0 * .0004 + (N0 * (u * .62 - u * u * .30) + (D * lean + J) * (u * .5 + u * u * .65) + np.array([0, 0, -1]) * u * u * .12) * L[:, None] for u in t], 1)
+    hc = bpy.data.hair_curves.new("strands"); hc.add_curves([K] * n); hc.points.foreach_set("position", pts.reshape(-1).astype("f4")); rad = np.tile(np.array([1, .95, .85, .7, .45, .12]), n) * np.repeat(np.where(brow, .00006, np.where(top, .00007, .00008)), K); hc.points.foreach_set("radius", rad.astype("f4")); ob = bpy.data.objects.new("strands", hc); S.collection.objects.link(ob)
+    m = bpy.data.materials.new("strand"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); h = nt.nodes.new("ShaderNodeBsdfHairPrincipled"); h.parametrization = "MELANIN"; h.inputs["Melanin"].default_value = P.get("melanin", .93); h.inputs["Melanin Redness"].default_value = .5; h.inputs["Roughness"].default_value = .28; h.inputs["Radial Roughness"].default_value = .4; h.inputs["Random Color"].default_value = .25; h.inputs["Random Roughness"].default_value = .3; nt.links.new(h.outputs[0], o.inputs[0]); hc.materials.append(m); ev.to_mesh_clear(); print("strands", n, "span", pts.min((0, 1)).round(3), pts.max((0, 1)).round(3), "len", float(np.median(L)).__round__(4), "head at", np.array(hb.translation).round(3), "curves", len(hc.curves), "pts", len(hc.points)); hc.update_tag(); return ob
+# ---------- stage ----------
+hb = arm.matrix_world @ arm.pose.bones["Bip01 Head"].matrix; H = hb.translation.copy(); fwd = Vector(P["fwd"]); right = Vector((0, 0, 1)).cross(fwd); at = lambda v: H + right * v[0] + Vector((0, 0, 1)) * v[1] + fwd * v[2]
+strands = grow(P.get("strands", 60000)) if P.get("strands", 60000) else None
+cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); S.collection.objects.link(co); S.camera = co; co.location = at(P["cam"]); tg = at(P["look"]); co.rotation_euler = (tg - co.location).to_track_quat("-Z", "Y").to_euler(); co.rotation_euler.rotate_axis("Z", math.radians(P.get("roll", 0))); cam.lens = P["lens"]; cam.shift_x, cam.shift_y = P.get("shift", (0, 0))
+if P.get("fstop"): cam.dof.use_dof = True; cam.dof.focus_distance = (at(P.get("focus", [.03, .06, .10])) - co.location).length; cam.dof.aperture_fstop = P["fstop"]
+LS = []
+for pos, tgt, col, power, size in P["lights"]: l = bpy.data.lights.new("l", "AREA"); l.energy = power; l.color = col; l.size = size; o = bpy.data.objects.new("l", l); o.location = at(pos); o.rotation_euler = (at(tgt) - o.location).to_track_quat("-Z", "Y").to_euler(); S.collection.objects.link(o); LS.append(o)
+w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (*P.get("world", (.01, .014, .02)), 1); w.node_tree.nodes["Background"].inputs[1].default_value = 1
+R = S.render; R.engine = "CYCLES"; S.cycles.device = "CPU"; S.cycles.samples = P["spp"]; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = .02; S.cycles.use_denoising = True; S.cycles.denoiser = "OPENIMAGEDENOISE"; S.cycles.max_bounces = 6; S.cycles.transparent_max_bounces = 6; S.cycles.sample_clamp_indirect = 4; R.resolution_x, R.resolution_y = P["size"]; R.film_transparent = P.get("clear", True); R.image_settings.file_format = "PNG"; R.image_settings.color_mode = "RGBA"; R.image_settings.color_depth = "8"; S.view_settings.view_transform = "AgX"; S.view_settings.look = P.get("looks", "AgX - Medium High Contrast"); S.view_settings.exposure = P.get("exposure", 0); R.threads_mode = "AUTO"; R.use_persistent_data = True
+def face(d):
+    ks = M["head"].data.shape_keys.key_blocks
+    for k, v in d.items():
+        if k in ks: ks[k].slider_max = 2; ks[k].value = v
+if "jobs" in P:      # several pictures of one pose: each light on its own, and small patches round the eyes for a blink
+    for j in P["jobs"]:
+        for i, o in enumerate(LS): o.hide_render = i not in j["on"]
+        face({**P.get("face", {}), **j.get("face", {})}); b = j.get("border"); R.use_border = R.use_crop_to_border = bool(b)
+        if b: R.border_min_x, R.border_min_y, R.border_max_x, R.border_max_y = b
+        R.filepath = OUT + j["name"]; bpy.ops.render.render(write_still=True)
+else: R.filepath = OUT; bpy.ops.render.render(write_still=True)

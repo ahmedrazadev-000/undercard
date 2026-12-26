@@ -1,9 +1,14 @@
 import { I, type FightEvent, type FighterDef, type FighterState, type InputBits, type Move, type MoveId, type Phase, type Projectile, type Tracks } from './types';
 import { joint, pose } from './tracks';
 
-export const ARENA_R = 6.4, BODY_R = .34, GRAV = 17, BUFFER = 8, ROUND_SECONDS = 60, WINS_NEEDED = 2;
+export const ARENA_R = 6.4, BODY_R = .45, GRAV = 17, BUFFER = 8, ROUND_SECONDS = 60, WINS_NEEDED = 2;
+/** How far a high strike bends down or up to meet the head in front of it, in metres. The picture uses the same numbers. */
+export const AIM_DOWN = .24, AIM_UP = .14;
 const DT = 1 / 60, FREE = new Set(['idle', 'walkF', 'walkB', 'side', 'crouch', 'block', 'run', 'dashF', 'dashB']);
-const HURT: [string, number, 'head' | 'body' | 'legs'][] = [['head', .16, 'head'], ['chest', .24, 'body'], ['hips', .21, 'body'], ['kneeL', .14, 'legs'], ['kneeR', .14, 'legs'], ['footL', .12, 'legs'], ['footR', .12, 'legs']];
+/** The body as a chain of capsules, so there are no gaps at the neck, the waist or the thighs for a blow to slip through. */
+const HURT: [string, string, number][] = [['head', 'head', .16], ['head', 'chest', .13], ['chest', 'chest', .24], ['chest', 'hips', .20], ['hips', 'hips', .21], ['hips', 'kneeL', .12], ['hips', 'kneeR', .12], ['kneeL', 'footL', .10], ['kneeR', 'footR', .10], ['kneeL', 'kneeL', .14], ['kneeR', 'kneeR', .14], ['footL', 'footL', .12], ['footR', 'footR', .12]];
+/** Presses made while a fighter is busy wait this long for the first free moment. */
+const PATIENCE = 30;
 
 const LIFE: Record<Projectile['kind'], number> = { fireball: 100, trap: 330, firestorm: 52, icewave: 50, quake: 42, flurry: 100, bolts: 66, shade: 80, pull: 26, orbit: 56, colosso: 60, wall: 26, well: 70, zero: 60, storm: 62 };
 const SPECIAL2 = new Set(['fireball', 'trap', 'quake', 'shade', 'pull', 'wall', 'well']);
@@ -26,9 +31,9 @@ export class FightSim {
   }
   private spawn(p: 0 | 1, keep?: FighterState): FighterState {
     const s = p ? 1 : -1;
-    return { x: s * 1.25, z: 0, y: 0, vx: 0, vz: 0, vy: 0, fx: -s, fz: 0, st: 'idle', f: 0, move: null, contact: 0, dur: 0, hitKind: 'high', crouching: false, sideDir: 0, jumpDir: 0,
+    return { x: s * 1.25, z: 0, y: 0, vx: 0, vz: 0, vy: 0, fx: -s, fz: 0, st: 'idle', f: 0, move: null, contact: 0, dur: 0, hitKind: 'high', spin: false, crouching: false, sideDir: 0, jumpDir: 0,
       hp: this.defs[p].health, meter: this.opt.infiniteMeter ? 100 : keep?.meter ?? 0, cd1: 0, cd2: 0, burn: 0, slow: 0, shock: 0, heavy: 0, haste: 0, armored: false, grab: 'throw', rage: 0, rageUsed: keep?.rageUsed ?? false, ultUsed: false, combo: 0, comboDamage: 0, juggle: 0, invuln: 0, wins: keep?.wins ?? 0,
-      prev: 0, buf: 0, bufMove: null, tapF: 0, tapB: 0, hist: 0, clipT: p * 21, recent: [], stale: 0, breath: 100 };
+      prev: 0, buf: 0, bufMove: null, tapF: 0, tapB: 0, lpT: 0, rpT: 0, clipT: p * 21, recent: [], stale: 0, breath: 100 };
   }
   resetPositions() { this.a = [this.spawn(0, this.a[0]), this.spawn(1, this.a[1])]; this.projectiles = []; }
   private set(s: FighterState, st: FighterState['st'], dur = 0) { if (s.st !== st) s.clipT = 0; s.st = st; s.f = 0; s.dur = dur; if (st !== 'attack') s.move = null; s.contact = 0; }
@@ -53,16 +58,24 @@ export class FightSim {
 
   private read(p: 0 | 1, b: InputBits) {
     const s = this.a[p], press = b & ~s.prev; s.prev = b;
-    if (s.buf > 0) s.buf--; else s.bufMove = null; if (s.tapF > 0) s.tapF--; if (s.tapB > 0) s.tapB--; if (s.hist > 0) s.hist--;
-    const put = (m: MoveId) => { s.bufMove = m; s.buf = BUFFER; }, low = !!(b & I.CROUCH), air = s.y > 0 || (s.st === 'jump');
+    if (this.hitstop <= 0 && this.superFreeze <= 0) { if (s.buf > 0) s.buf--; else s.bufMove = null; } if (s.tapF > 0) s.tapF--; if (s.tapB > 0) s.tapB--; if (s.lpT > 0) s.lpT--; if (s.rpT > 0) s.rpT--;
+    const put = (m: MoveId) => { s.bufMove = m; s.buf = this.patience(p); }, low = !!(b & I.CROUCH), air = s.y > 0 || (s.st === 'jump');
     const lp = press & I.LP, rp = press & I.RP;
+    if (lp) s.lpT = 4; if (rp) s.rpT = 4;
     if (press & I.ULT) put('ultimate'); else if (press & I.SPECIAL) put(low ? 'special2' : 'special1');
-    else if ((lp && (b & I.RP)) || (rp && (b & I.LP))) { put('throw'); s.hist = 14; }
+    else if ((lp && s.rpT > 0) || (rp && s.lpT > 0)) { put('throw'); s.lpT = s.rpT = 0; }   // only a real double press: rolling from one punch to the next must stay two punches
     else if (lp || rp) put(air ? 'airPunch' : low && rp ? 'upper' : lp ? 'lp' : 'rp');
     else if (press & (I.LK | I.RK)) put(air ? 'airKick' : low ? 'low' : press & I.LK ? 'lk' : 'rk');
     if (press & I.F) { if (s.tapF > 0) s.tapF = -1; else s.tapF = 14; } if (press & I.B) { if (s.tapB > 0) s.tapB = -1; else s.tapB = 14; }
     if (press & I.DASH) { if (b & I.B) s.tapB = -1; else s.tapF = -1; }
   }
+  /** How long a press made now is worth keeping: until the current move or stun is over, if that is soon. */
+  private patience(p: 0 | 1) {
+    const s = this.a[p]; let left = 0; if (s.st === 'attack' && s.move) { const m = this.defs[p].moves[s.move]; left = m.startup + m.active + m.recovery - s.f; /* early in a long move: keep it until the blow lands, when it can still turn into a combination */ if (left > PATIENCE) left = m.startup + m.active + 1 - s.f; } else if (s.st === 'throwing') left = 36 - s.f; else if (s.st === 'getup' || s.st === 'hitstun' || s.st === 'blockstun' || s.st === 'frozen' || s.st === 'rage') left = s.dur - s.f; else if (s.st === 'jump' && s.dur > 0) left = s.dur + 8 - s.f;
+    return left > 0 && left <= PATIENCE ? Math.max(BUFFER, left + 2) : BUFFER;
+  }
+  /** The closest these two can stand. */
+  get gap() { return (this.defs[0].body ?? BODY_R) + (this.defs[1].body ?? BODY_R); }
   private slowK(s: FighterState) { return s.slow > 0 ? .7 : 1; }
 
   private canStart(p: 0 | 1, m: Move): boolean {
@@ -73,13 +86,16 @@ export class FightSim {
     if (p === 1 && this.opt.boss && id === 'special2' && this.bossPhase > 1 && this.opt.borrow?.length) { const b = this.opt.borrow[this.borrowed++ % this.opt.borrow.length], d = this.defs[1]; this.defs[1] = { ...d, moves: { ...d.moves, special2: { ...b, id: 'special2', clip: 'special2', limb: undefined, startup: 20, active: 2, recovery: 30, cost: 20, cooldown: 200 } } }; }
     const s = this.a[p], m = this.defs[p].moves[id]; s.armored = false; s.bufMove = null; s.buf = 0; const vy = s.vy, y = s.y, vx = s.vx, vz = s.vz;
     if (m.cost && !this.opt.infiniteMeter) s.meter -= m.cost; if (id === 'special1') s.cd1 = m.cooldown!; if (id === 'special2') s.cd2 = m.cooldown!;
-    this.set(s, 'attack'); s.move = id; s.crouching = false; if (y > 0) { s.vy = vy; s.vx = vx; s.vz = vz; } else { this.face(p); s.vx = s.vz = 0; }
+    this.set(s, 'attack'); s.move = id; s.crouching = false; if (y > 0) { s.vy = vy; s.vx = vx; s.vz = vz; } else { this.face(p, 9, true); s.vx = s.vz = 0; }
     // Using the same attack again and again makes it predictable: from the third time it hurts less, holds the opponent for less time and is easier to answer.
     const n = m.cost ? 0 : s.recent.filter(x => x === id).length; const was = s.breath; if (!m.cost && !this.opt.training) s.breath = Math.max(0, s.breath - (m.heavy ? 14 : 11)); s.stale = Math.max(0, Math.min(4, n - 1), !m.cost && s.breath <= 0 ? 3 : !m.cost && s.breath < 24 ? 2 : 0); if (was >= 24 && s.breath < 24) this.events.push({ t: 'winded', p }); s.recent = [id, ...s.recent].slice(0, 5); if (n === 3) this.events.push({ t: 'stale', p });
     if (id === 'ultimate') { s.ultUsed = true; this.superFreeze = 34; this.superBy = p; s.invuln = 40; this.events.push({ t: 'super', p }); } else if (m.cost) this.events.push({ t: 'cast', p, move: id }); else this.events.push({ t: 'whoosh', p, move: id });
   }
-  private face(p: 0 | 1, max = 9) {
-    const s = this.a[p], o = this.a[1 - p]; let dx = o.x - s.x, dz = o.z - s.z; const d = Math.sqrt(dx * dx + dz * dz); if (d < .05) return; dx /= d; dz /= d;
+  private face(p: 0 | 1, max = 9, aim = false) {
+    const s = this.a[p], o = this.a[1 - p]; let dx = o.x - s.x, dz = o.z - s.z;
+    // Blows are aimed at the body itself. Someone who sways, like a capoeirista, is not always above his own feet.
+    if (aim) { const q = pose(this.defs[1 - p], this.tracks[1 - p], o), c: [number, number, number] = [0, 0, 0]; joint(this.tracks[1 - p], o, q.clip, q.t, 'chest', p === 0, c); dx = c[0] - s.x; dz = c[2] - s.z; }
+    const d = Math.sqrt(dx * dx + dz * dz); if (d < .05) return; dx /= d; dz /= d;
     // limited turn rate keeps pivots smooth and makes sidestepping an attack possible
     let nx = s.fx + (dx - s.fx) * Math.min(1, max), nz = s.fz + (dz - s.fz) * Math.min(1, max); const n = Math.sqrt(nx * nx + nz * nz); if (n < .05) { nx = -dz; nz = dx; } else { nx /= n; nz /= n; } s.fx = nx; s.fz = nz;
   }
@@ -111,8 +127,8 @@ export class FightSim {
       case 'attack': {
         const m = def.moves[s.move!], total = m.startup + m.active + m.recovery;
         if (s.f <= 4 && s.bufMove === 'throw' && (m.id === 'lp' || m.id === 'rp')) return this.start(p, 'throw');   // two punches pressed a few frames apart still count as a throw
-        if (s.f < m.startup * .6 && s.y <= 0) this.face(p, .10);
-        if (s.y <= 0 && m.lunge && s.f <= m.startup) { const v = m.lunge / (m.startup * DT) * this.slowK(s), d = this.dist(); const k = d > BODY_R * 2 + .12 ? v : 0; s.vx = s.fx * k; s.vz = s.fz * k; }
+        if (s.f < m.startup * .6 && s.y <= 0) this.face(p, .10, true);
+        if (s.y <= 0 && m.lunge && s.f <= m.startup) { const v = m.lunge / (m.startup * DT) * this.slowK(s), d = this.dist(); const k = d > this.gap + .06 ? v : 0; s.vx = s.fx * k; s.vz = s.fz * k; }
         if (m.spawn && s.f === m.startup) this.spawnProjectile(p, m); if (m.haste && s.f === m.startup) s.haste = m.haste;
         if (m.blink && s.f === m.blink) { const o = this.a[1 - p], x = s.x, z = s.z; let nx = o.x - o.fx * .95, nz = o.z - o.fz * .95; const r = Math.sqrt(nx * nx + nz * nz); if (r > ARENA_R) { nx *= ARENA_R / r; nz *= ARENA_R / r; } s.x = nx; s.z = nz; s.vx = s.vz = 0; this.face(p); this.events.push({ t: 'blink', p, x, z }); }
         if (s.contact && s.f > s.contact + 1 && s.bufMove && m.cancel?.includes(s.bufMove) && this.canStart(p, def.moves[s.bufMove])) return this.start(p, s.bufMove);
@@ -148,13 +164,16 @@ export class FightSim {
   }
   private separate() {
     const [a, b] = this.a; if (Math.abs(a.y - b.y) > 1.15 || a.st === 'down' || b.st === 'down' || a.st === 'ko' || b.st === 'ko') return;
-    let dx = b.x - a.x, dz = b.z - a.z; let d = Math.sqrt(dx * dx + dz * dz); const min = BODY_R * 2; if (d >= min) return; if (d < 1e-4) { dx = a.fx; dz = a.fz; d = 1; } const q = (min - Math.min(d, min)) / 2; dx /= d; dz /= d;
-    a.x -= dx * q; a.z -= dz * q; b.x += dx * q; b.z += dz * q; for (const s of this.a) { const r = Math.sqrt(s.x * s.x + s.z * s.z); if (r > ARENA_R) { s.x *= ARENA_R / r; s.z *= ARENA_R / r; } }
+    let dx = b.x - a.x, dz = b.z - a.z; const d = Math.sqrt(dx * dx + dz * dz), min = this.gap * (a.st === 'air' || b.st === 'air' ? .72 : 1); if (d >= min) return; if (d < 1e-3) { dx = a.fx; dz = a.fz; } else { dx /= d; dz /= d; }
+    // Eased out over a few frames, so nobody is thrown sideways when landing on or getting up under the other.
+    const q = Math.min(min - d, .14) / 2; a.x -= dx * q; a.z -= dz * q; b.x += dx * q; b.z += dz * q;
+    // Against the edge of the ring only one of them has room, so that one gives way for both.
+    for (const [s, o, k] of [[a, b, 1], [b, a, -1]] as const) { const r = Math.sqrt(s.x * s.x + s.z * s.z); if (r > ARENA_R) { const x = s.x, z = s.z; s.x *= ARENA_R / r; s.z *= ARENA_R / r; const back = Math.abs((s.x - x) * dx + (s.z - z) * dz); o.x += dx * back * k; o.z += dz * back * k; } }
   }
 
   /** Swept test of the attacking hand or foot against the opponent's body volumes, only on active frames. */
   private strikes() {
-    const q0: [number, number, number] = [0, 0, 0], q1: [number, number, number] = [0, 0, 0], q2: [number, number, number] = [0, 0, 0], h: [number, number, number] = [0, 0, 0]; const found: [0 | 1, Move, number, number, number][] = [];
+    const q0: [number, number, number] = [0, 0, 0], q1: [number, number, number] = [0, 0, 0], q2: [number, number, number] = [0, 0, 0], h: [number, number, number] = [0, 0, 0], h2: [number, number, number] = [0, 0, 0]; const found: [0 | 1, Move, number, number, number][] = [];
     for (const p of [0, 1] as const) {
       const s = this.a[p], o = this.a[1 - p]; if (s.st !== 'attack' || s.contact) continue; const m = this.defs[p].moves[s.move!]; const air = m.id === 'airPunch' || m.id === 'airKick'; if (s.f < m.startup || s.f >= m.startup + m.active || (air && s.y <= 0)) continue;
       if (o.invuln > 0 || o.st === 'down' || o.st === 'getup' || o.st === 'ko') continue;
@@ -164,7 +183,9 @@ export class FightSim {
       joint(this.tracks[p], s, m.clip, t, m.limb.replace('hand', 'elbow').replace('foot', 'knee'), p === 1, q2); for (let i = 0; i < 3; i++) q2[i] += (q1[i] - q2[i]) * .1;
       if (o.st === 'crouch' || (o.st === 'block' && o.crouching)) if (m.height === 'high') continue;
       const op = pose(this.defs[1 - p], this.tracks[1 - p], o);
-      for (const [name, r] of HURT) { joint(this.tracks[1 - p], o, op.clip, op.t, name, p === 0, h); if (segDist(q0, q1, h) <= r + m.radius || segDist(q2, q1, h) <= r + m.radius * .6) { found.push([p, m, (q1[0] + h[0]) / 2, (q1[1] + h[1]) / 2, (q1[2] + h[2]) / 2]); break; } }
+      // A trained fighter punches at the head that is in front of him, tall or short. Ducking still works, because a crouch was ruled out above.
+      if (m.height === 'high' && o.st !== 'crouch') { joint(this.tracks[1 - p], o, op.clip, op.t, 'head', p === 0, h); const up = Math.max(-AIM_DOWN, Math.min(AIM_UP, h[1] - q1[1])); q0[1] += up; q1[1] += up; q2[1] += up; }
+      for (const [n0, n1, r] of HURT) { joint(this.tracks[1 - p], o, op.clip, op.t, n0, p === 0, h); joint(this.tracks[1 - p], o, op.clip, op.t, n1, p === 0, h2); const u = capDist(q0, q1, h, h2), v = capDist(q2, q1, h, h2); if (u[0] <= r + m.radius || v[0] <= r + m.radius * .6) { const t2 = u[0] - m.radius < v[0] - m.radius * .6 ? u : v; found.push([p, m, (t2[1] + t2[4]) / 2, (t2[2] + t2[5]) / 2, (t2[3] + t2[6]) / 2]); break; } }
     }
     for (const [p, m, x, y, z] of found) { const s = this.a[p]; s.contact = s.f; this.connect(p, m, x, y, z); }
   }
@@ -188,9 +209,10 @@ export class FightSim {
     const rem = s.st === 'attack' ? m.startup + m.active + m.recovery - s.f : 18; const wasAir = o.y > 0 || o.st === 'air', dead = o.hp <= 0; const lying = o.st === 'down';
     this.push(o, s, m.push * (1 + s.stale * .25) * (dead ? 1.35 : 1)); if (m.effect === 'burn') o.burn = 240; if (m.effect === 'slow') o.slow = 240; if (m.effect === 'shock') o.shock = 70; if (m.effect === 'heavy') o.heavy = 180;
     if (this.opt.boss && p === 0) { const k = o.hp / od.health, n2 = k < .25 ? 3 : k < .6 ? 2 : 1; if (o.hp <= 0 && !this.rose && s.wins === WINS_NEEDED - 1 && m.height !== 'throw') { this.rose = true; o.hp = Math.round(od.health * .2); o.invuln = 90; this.events.push({ t: 'rise', p: 1 }); } if (n2 > this.bossPhase && o.hp > 0) { this.bossPhase = n2; if (n2 === 3) { o.rage = 6000; o.meter = 100; } this.events.push({ t: 'phase', n: n2 }); } }
+    if (dead && o.hp <= 0) o.spin = !!m.limb?.startsWith('foot') || /hook|over/i.test(m.name) || m.id === 'rk';
     if (m.launch && !lying) { this.set(o, 'air'); o.vy = m.launch; o.y = Math.max(o.y, .02); o.juggle++; }
     else if (wasAir || m.knockdown || dead) { this.set(o, 'air'); o.vy = wasAir ? Math.max(1.6, 3.9 - o.juggle * .7) : dead ? 4.6 : 2.7; o.y = Math.max(o.y, .02); o.juggle++; }
-    else { const k = Math.max(.6, 1 - n * .06); this.set(o, 'hitstun', Math.max(9, Math.round((rem + m.hitAdv - s.stale * 5 + (counter ? 6 : 0) + (m.effect === 'shock' ? 10 : 0)) * k))); o.hitKind = y > 1.25 ? 'high' : 'mid'; }
+    else { const k = Math.max(.6, 1 - n * .06); this.set(o, 'hitstun', Math.max(9, Math.round((rem + m.hitAdv - s.stale * 5 + (counter ? 6 : 0) + (m.effect === 'shock' ? 10 : 0)) * k))); const big = !!m.heavy || counter; o.hitKind = m.height === 'low' ? 'low' : y > 1.25 ? (big ? 'heavy' : m.damage < 45 ? 'light' : 'high') : big ? 'body' : 'mid'; }
     if (stop) this.hitstop = dead ? 7 : m.heavy ? 9 : 5; this.events.push({ t: 'hit', p: (1 - p) as 0 | 1, x, y, z, dmg, heavy: !!m.heavy || counter, counter, move: m.id, element: !!m.cost, combo: o.combo });
   }
 
@@ -233,11 +255,18 @@ const H = m.hits ?? ROUNDS, n = H.indexOf(q.f), end = H[H.length - 1]; if (n >= 
     this.phase = 'roundEnd'; this.phaseT = 0; this.projectiles = []; this.events.push({ t: 'ko', winner: w, perfect: w >= 0 && this.a[w as 0 | 1].hp >= this.defs[w as 0 | 1].health, timeout: !ko });
   }
   private afterRound() {
-    this.phaseT++; const w = this.lastWinner; if (this.phaseT === 80 && w >= 0) { const s = this.a[w as 0 | 1]; if (s.y <= 0) { this.set(s, 'win'); s.vx = s.vz = 0; } }
+    this.phaseT++; const w = this.lastWinner; const last = this.a.some(s => s.wins >= WINS_NEEDED); if (this.phaseT === 80 && w >= 0 && !last) { const s = this.a[w as 0 | 1]; if (s.y <= 0) { this.set(s, 'win'); s.vx = s.vz = 0; } }
     if (this.phase === 'roundEnd' && this.phaseT > 250) { const m = this.a.findIndex(s => s.wins >= WINS_NEEDED); if (m >= 0) { this.phase = 'matchEnd'; this.phaseT = 0; this.events.push({ t: 'match', winner: m as 0 | 1 }); return; } this.round++; this.timer = (this.opt.seconds ?? ROUND_SECONDS) * 60; this.resetPositions(); this.phase = 'intro'; this.phaseT = 0; this.events.push({ t: 'round', n: this.round }); }
   }
   private trainingRules() { for (const p of [0, 1] as const) { const s = this.a[p]; if (this.opt.infiniteMeter) { s.meter = 100; s.cd1 = Math.min(s.cd1, 30); s.cd2 = Math.min(s.cd2, 30); } if (s.st === 'ko') { this.set(s, 'getup', 46); } if (FREE.has(s.st) && s.f > 40 && s.combo === 0) s.hp = this.defs[p].health; if (s.hp <= 0) s.hp = 1; } }
   /** Cheap fingerprint of the whole fight, used by tests and later by online play to detect a mismatch. */
   checksum() { let h = 2166136261; const mix = (v: number) => { h ^= Math.round(v * 1000) | 0; h = Math.imul(h, 16777619); }; for (const s of this.a) { mix(s.x); mix(s.z); mix(s.y); mix(s.hp); mix(s.f); mix(s.meter); mix(s.breath); mix(s.st.length); } mix(this.timer); return h >>> 0; }
 }
-function segDist(a: number[], b: number[], p: number[]) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = p[0] - a[0], wy = p[1] - a[1], wz = p[2] - a[2], l = ux * ux + uy * uy + uz * uz, t = l > 0 ? Math.min(1, Math.max(0, (wx * ux + wy * uy + wz * uz) / l)) : 0, x = wx - ux * t, y = wy - uy * t, z = wz - uz * t; return Math.sqrt(x * x + y * y + z * z); }
+/** Shortest distance between two segments, followed by the nearest point on each. */
+function capDist(p1: number[], q1: number[], p2: number[], q2: number[]): number[] {
+  const d1 = [q1[0] - p1[0], q1[1] - p1[1], q1[2] - p1[2]], d2 = [q2[0] - p2[0], q2[1] - p2[1], q2[2] - p2[2]], r = [p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2]], dot = (u: number[], v: number[]) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], c01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r); let s = 0, t = 0;
+  if (a < 1e-9) t = e < 1e-9 ? 0 : c01(f / e); else { const c = dot(d1, r); if (e < 1e-9) s = c01(-c / a); else { const b = dot(d1, d2), den = a * e - b * b; s = den > 1e-9 ? c01((b * f - c * e) / den) : 0; t = (b * s + f) / e; if (t < 0) { t = 0; s = c01(-c / a); } else if (t > 1) { t = 1; s = c01((b - c) / a); } } }
+  const x = [p1[0] + d1[0] * s, p1[1] + d1[1] * s, p1[2] + d1[2] * s], y = [p2[0] + d2[0] * t, p2[1] + d2[1] * t, p2[2] + d2[2] * t];
+  return [Math.sqrt((x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2), ...x, ...y];
+}

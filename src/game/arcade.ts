@@ -1,12 +1,12 @@
 import { BOSS, ROSTER } from '../characters/roster'; import type { Move } from '../combat/types'; import { bossLevel, ladder, type AiLevel } from '../ai/ai';
 /** One climb: nine invited fighters, then the one who was not on the card. */
-export interface Run { me: string; order: string[]; i: number; level: number; retries: number }
+export interface Run { /** Told as a story, with a prologue. */ story?: boolean; me: string; order: string[]; i: number; level: number; retries: number }
 export interface ArcadeSave { run: Run | null; cleared: string[]; bossSeen: boolean; bossBeaten: boolean }
 const KEY = 'undercard.arcade.v1', EMPTY: ArcadeSave = { run: null, cleared: [], bossSeen: false, bossBeaten: false };
 export const loadArcade = (): ArcadeSave => { try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...EMPTY }; } };
 export const saveArcade = (s: ArcadeSave) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window: the climb lasts for this visit */ } };
 export const RIVAL: Record<string, string> = { zaryab: 'aya', aya: 'zaryab', dorian: 'matteo', matteo: 'dorian', seoyeon: 'vikram', vikram: 'seoyeon', nadia: 'camille', camille: 'nadia', thiago: 'lin', lin: 'thiago', ahmed: 'zaryab' };
-const HOME: Record<string, string> = { zaryab: 'lahore', aya: 'snow', nadia: 'desert', lin: 'forest', thiago: 'beach', dorian: 'newyork', seoyeon: 'snow', camille: 'newyork', vikram: 'volcano', matteo: 'forest', ahmed: 'final' };
+export const HOME: Record<string, string> = { zaryab: 'lahore', aya: 'snow', nadia: 'desert', lin: 'forest', thiago: 'beach', dorian: 'newyork', seoyeon: 'snow', camille: 'newyork', vikram: 'volcano', matteo: 'forest', ahmed: 'final' };
 /** Everyone except you, in a fresh order each time. Your rival waits at the end. */
 export function newRun(me: string, level: number, rnd = Math.random): Run { const rival = RIVAL[me], rest = ROSTER.map(f => f.id).filter(id => id !== me && id !== rival); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } if (rival !== me) rest.push(rival); return { me, order: [...rest, BOSS.id], i: 0, level, retries: 0 }; }
 export const foe = (r: Run) => r.order[r.i];

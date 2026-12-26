@@ -27,6 +27,7 @@ export interface FighterDef {
   id: string; name: string; short: string; country: string; age: number; style: string; element: Element;
   tagline: string; bio: string; accent: string; glow: number;
   health: number; attack: number; defense: number; walkF: number; walkB: number; dash: number; stats: { speed: number; power: number; defence: number; reach: number };
+  /** Radius of the space this body fills on the floor. Two fighters never stand closer than the sum of theirs. */ body?: number;
   moves: Record<MoveId, Move>;
 }
 export interface Clip { frames: number; loop: boolean; impact?: number; limb?: string; speed?: number; takeoff?: number; land?: number; points: Record<string, number[]> }
@@ -37,10 +38,10 @@ export type StateId = 'idle' | 'walkF' | 'walkB' | 'side' | 'dashF' | 'dashB' | 
 
 export interface FighterState {
   x: number; z: number; y: number; vx: number; vz: number; vy: number; fx: number; fz: number;
-  st: StateId; f: number; move: MoveId | null; contact: number; dur: number; hitKind: 'high' | 'mid'; crouching: boolean; sideDir: number; jumpDir: number;
+  st: StateId; f: number; move: MoveId | null; contact: number; dur: number; /** How the last blow is taken: picks the reaction. */ hitKind: 'high' | 'mid' | 'light' | 'heavy' | 'body' | 'low'; /** Knocked out by a hook or a kick: turns while falling. */ spin: boolean; crouching: boolean; sideDir: number; jumpDir: number;
   hp: number; meter: number; cd1: number; cd2: number; burn: number; slow: number; shock: number; heavy: number; haste: number; armored: boolean; grab: MoveId; rage: number; rageUsed: boolean; ultUsed: boolean;
   combo: number; comboDamage: number; juggle: number; invuln: number; wins: number;
-  prev: InputBits; buf: number; bufMove: MoveId | null; tapF: number; tapB: number; hist: number; clipT: number; /** The last few attacks thrown, newest first, and how predictable the current one is (0 = fresh). */ recent: MoveId[]; stale: number; /** 100 is fresh, 0 is gasping. Swinging costs breath, everything else gives it back. */ breath: number;
+  prev: InputBits; buf: number; bufMove: MoveId | null; tapF: number; tapB: number; /** Frames left in which the other punch button still turns this one into a throw. */ lpT: number; rpT: number; clipT: number; /** The last few attacks thrown, newest first, and how predictable the current one is (0 = fresh). */ recent: MoveId[]; stale: number; /** 100 is fresh, 0 is gasping. Swinging costs breath, everything else gives it back. */ breath: number;
 }
 export interface Projectile { kind: SpawnKind; owner: 0 | 1; x: number; z: number; dx: number; dz: number; f: number; life: number; hit: boolean; r: number }
 export type FightEvent =

@@ -5,6 +5,7 @@ from rig import *
 from bvh import Bvh
 from choreo import Choreo, react_keys, ginga
 from movesets import movesets
+from gestures import gestures, reactions, footwork
 glb, who, CMU, RBX, out_glb, out_json = sys.argv[1:7]
 rig = Rig(glb); K = rig.leg / 0.7957; cache = {}
 def src(clip):
@@ -34,7 +35,7 @@ STYLE = dict(
     thiago=(.190, .29, -24, 6, 10, 16, (.16, .08, .28), (-.22, -.32, .10), .9, 10, -40, 20, .3),
     lin=(.130, .28, -40, 10, 0, 2, (.04, .10, .46), (-.02, -.34, .30), .55, 4, -58, 0, .06),
     nadia=(.120, .28, -36, 10, 2, 6, (.18, .04, .34), (-.16, -.24, .26), .8, 6, -52, 10, .18),
-    ahmed=(.100, .27, -30, 8, 2, 7, (.07, .06, .33), (-.10, -.20, .20), .5, 6, -48, 14, 1))[who]
+    ahmed=(.062, .245, -34, 12, 0, 1, (.10, -.17, .30), (-.13, -.42, .12), .7, 4, -52, 4, 1))[who]      # the boss stands almost upright, hands low: he is not worried
 def make_stance():
     cr, half, yaw, untw, tip, bend, lead, rear, el, fl, fr, heel, curl = STYLE
     q = rig.q[None].copy(); make_fists(rig, q, curl); p = Pose(rig, q, rig.bindP[None, rig.idx["Bip01"]].copy()); p.root[:, [0, 2]] = 0; p.root[:, 1] -= cr * K
@@ -63,7 +64,11 @@ def hands_to(p, off):
     return p.ik(ARM["L"], HANDS["L"] + off["L"], (.45, -1, .1), keep_end=False).ik(ARM["R"], HANDS["R"] + off["R"], (-.55, -1, -.1), keep_end=False)
 
 # ---------- procedural locomotion on the mocap stance (loops perfectly, feet never slide) ----------
-def idle(n=84):
+# rest: frames per loop, bounces per loop, sway, bounce, rock, twist, how far the hands drift. A brawler bounces, a soldier does not
+REST = dict(zaryab=(60, 2, .012, .017, .022, .06, .022), aya=(156, 1, .006, .004, .008, .022, .034), matteo=(132, 1, .032, .011, .012, .055, .018), camille=(60, 3, .012, .011, .020, .05, .024), vikram=(112, 1, .003, .004, .005, .014, .006), thiago=(84, 2, .02, .01, .02, .05, .03), lin=(168, 1, .015, .008, .013, .05, .055), nadia=(120, 1, .024, .008, .015, .06, .040), ahmed=(180, 1, .009, .005, .004, .022, .012), dorian=(84, 2, 0, 0, 0, 0, 0), seoyeon=(84, 2, 0, 0, 0, 0, 0))[who]
+# walk: frames per stride, bob, side sway, shoulder roll, lean, foot lift, hand swing
+GAIT = dict(zaryab=(28, .014, .010, .05, .05, .075, .020), aya=(34, .003, .004, .03, .01, .040, .012), dorian=(32, .016, .026, .08, .08, .060, .022), seoyeon=(24, .018, .008, .05, .04, .085, .024), matteo=(42, .022, .040, .11, .06, .070, .030), camille=(30, .008, .018, .08, .0, .060, .030), vikram=(30, .007, .004, .02, .04, .065, .008), thiago=(32, .026, .034, .12, .06, .080, .050), lin=(38, .003, .012, .06, .0, .035, .030), nadia=(32, .008, .020, .08, .02, .055, .030), ahmed=(44, .008, .022, .10, -.03, .050, .034))[who]
+def idle(n=REST[0]):
     p = hold(n); t = np.arange(n) / n * 2 * np.pi; z = np.zeros(n)
     if who == "dorian":      # rolling shoulders, weight side to side
         p.root += np.stack([np.sin(t) * .034, -.012 - .016 * np.cos(2 * t), np.cos(t) * .010], 1); p.rotate("Spine", np.stack([z, np.sin(t + .5) * .05, -np.sin(t) * .05], 1)); p.rotate("Spine1", np.stack([.02 - .02 * np.cos(2 * t), np.sin(t + .7) * .07, -np.sin(t + .3) * .05], 1)); plant(p); c = p.pos("Spine2") - SW[rig.idx["Spine2"]]
@@ -71,21 +76,20 @@ def idle(n=84):
     if who == "seoyeon":     # quick double bounce on the toes
         hop = np.abs(np.sin(2 * t)) * .030; sway = np.sin(t); p.root += np.stack([sway * .010, hop - .018, np.cos(t) * .026], 1); p.rotate("Spine1", np.stack([z, sway * .05, z], 1)); off = np.stack([z, np.maximum(0, np.abs(np.sin(2 * t)) - .35) * .030, z], 1); hl = np.maximum(0, np.abs(np.sin(2 * t)) - .2) * 14; plant(p, {"L": off, "R": off * .8}, {s: Rot.from_euler("x", hl[:, None], degrees=True).as_matrix() @ FROT[s] for s in "LR"})
         return aim_head(hands_to(p, {"L": np.stack([sway * .02, hop * .5 - .02 * np.sin(2 * t + .8), np.cos(t) * .02], 1), "R": np.stack([z, hop * .5 + .015 * np.sin(2 * t), np.cos(t + 1) * .02], 1)}), .9)
-    bob = np.sin(2 * t) * .010; p.root += np.stack([np.sin(t) * .008, bob - .006, np.cos(t) * .014], 1)
-    p.rotate("Spine1", np.stack([np.sin(2 * t + .6) * .018 + .01, np.sin(t + .4) * .045, z], 1)); plant(p)
-    hands_to(p, {"L": np.stack([np.sin(t + 1) * .012, np.sin(2 * t - .9) * .016, np.cos(t - .5) * .024], 1),
-                 "R": np.stack([np.sin(t + 2) * .008, np.sin(2 * t - 1.2) * .012, np.cos(t - .9) * .014], 1)}); return aim_head(p, .9)
+    _, c, sw_, vt, rk_, tw_, hd = REST; bob = np.sin(2 * c * t / (2 if c == 1 else 1)) * vt if c > 1 else np.sin(t) * vt; p.root += np.stack([np.sin(t) * sw_, bob - vt * .6, np.cos(t) * rk_], 1)
+    p.rotate("Spine1", np.stack([np.sin(max(1, c) * t + .6) * vt * 1.8 + .01, np.sin(t + .4) * tw_, z], 1)); plant(p)
+    hands_to(p, {"L": np.stack([np.sin(t + 1) * hd * .7, np.sin(c * t - .9) * hd * .9, np.cos(t - .5) * hd], 1), "R": np.stack([np.sin(t + 2) * hd * .5, np.sin(c * t - 1.2) * hd * .7, np.cos(t - .9) * hd * .7], 1)}); return aim_head(p, .9)
 def step(n, speed, direction):
     p = hold(n); u = np.arange(n) / n; T = n / 60; duty = .60; L = speed * T; off, rot = {}, {}
     for s, ph in (("L", 0.0), ("R", .52)):
         x = (u + ph) % 1; sw = np.clip((x - duty) / (1 - duty), 0, 1)
         z = np.where(x < duty, .5 - x / duty, -.5 + smooth(sw)) * L * duty * direction
-        off[s] = np.stack([0 * u, np.sin(np.pi * sw) * .075 * K, z], 1); heel = np.sin(np.pi * sw) * 16
+        off[s] = np.stack([0 * u, np.sin(np.pi * sw) * GAIT[5] * K, z], 1); heel = np.sin(np.pi * sw) * 16
         rot[s] = Rot.from_euler("x", heel[:, None], degrees=True).as_matrix() @ FROT[s]
-    t = 2 * np.pi * u; p.root += np.stack([np.sin(t) * .01, np.sin(2 * t + .4) * .013 - .012, 0 * u + .03 * direction], 1)
-    p.rotate("Spine", np.stack([0 * u + .05 * direction, np.sin(t) * .05, 0 * u], 1)); plant(p, off, rot)
+    t = 2 * np.pi * u; p.root += np.stack([np.sin(t) * GAIT[2], np.sin(2 * t + .4) * GAIT[1] - GAIT[1] * .9, 0 * u + .03 * direction], 1)
+    p.rotate("Spine", np.stack([0 * u + GAIT[4] * direction, np.sin(t) * GAIT[3], np.sin(t) * GAIT[2] * -1.4], 1)); plant(p, off, rot)
     d = p.pos("Spine2") - SW[rig.idx["Spine2"]]
-    hands_to(p, {"L": d + np.stack([0 * u, np.sin(2 * t - .6) * .014, np.sin(t) * .02], 1), "R": d + np.stack([0 * u, np.sin(2 * t - .8) * .012, -np.sin(t) * .015], 1)})
+    hands_to(p, {"L": d + np.stack([0 * u, np.sin(2 * t - .6) * GAIT[6] * .6, np.sin(t) * GAIT[6]], 1), "R": d + np.stack([0 * u, np.sin(2 * t - .8) * GAIT[6] * .6, -np.sin(t) * GAIT[6] * .8], 1)})
     return aim_head(p, .9)
 def jump(n=44):
     # 0-5 crouch, 6-34 airborne (root stays at standing height; the game adds altitude), 35-43 landing
@@ -165,7 +169,7 @@ def add_strike(name, limb, *a, **k):
     p, i = strike(*a, limb, **k); i = peak(p, i, limb); add(name, p, impact=i, limb=limb)
 
 WALK = dict(zaryab=(1.95, 1.6), aya=(1.8, 1.55), dorian=(1.75, 1.45), seoyeon=(2.15, 1.8), matteo=(1.5, 1.25), camille=(2.1, 1.8), vikram=(1.75, 1.45), thiago=(2.0, 1.7), lin=(1.9, 1.65), nadia=(1.85, 1.6), ahmed=(1.95, 1.65))[who]; MALE = who not in ("aya", "seoyeon", "camille", "lin", "nadia")
-add("idle", idle(), True); add("walkF", step(30, WALK[0], 1), True, speed=WALK[0]); add("walkB", step(30, WALK[1], -1), True, speed=WALK[1])
+add("idle", idle(), True); add("walkF", step(GAIT[0], WALK[0], 1), True, speed=WALK[0]); add("walkB", step(GAIT[0], WALK[1], -1), True, speed=WALK[1])
 add("run", from_rocketbox("a_m_run_neutral" if MALE else "a_f_run_neutral"), True)
 add("jump", jump(), takeoff=6, land=35); add("block", block(), True); add("blockHit", block(18, True)); add("hitHigh", react("high", 28)); add("hitMid", react("mid", 30))
 def pose_seq(n, keys):
@@ -227,10 +231,19 @@ def getup():
     lie.root[:, [0, 2]] = p.root[:1, [0, 2]] * 0; p.root[:, [0, 2]] *= .6; p.blend(lie, 1 - smooth(t / 14)); p.blend(STANCE, smooth((t - (len(p) - 16)) / 15)); return p
 add("knockdown", knockdown()); add("getup", getup())
 CH = Choreo(rig, STANCE, K)
-for name, (limb, (n, keys, i)) in movesets(who).items(): add(name, CH.play(n, keys), impact=i, limb=limb)
+def wind(name, keys, i):
+    """Heavy blows load up further before they go, and carry through further after. The moment of contact itself is untouched."""
+    k_ = 1.32 if name in ("rk", "upper", "special1", "special2") else 1.12; out = []
+    for f, d in keys: g_ = k_ if 0 < f < i * .8 else (1 + (k_ - 1) * .4 if i < f <= i + 6 else 1); out.append((f, {a: (tuple(np.asarray(v) * g_) if a == "P" else v * g_) if a in ("P", "yaw", "tw", "bend", "side") else v for a, v in d.items()}))
+    return out
+for name, (limb, (n, keys, i)) in movesets(who).items(): add(name, CH.play(n, keys if name == "ultimate" or i < 10 else wind(name, keys, i)), impact=i, limb=limb)
 for nm, kd in (("hitHigh", "high"), ("hitMid", "mid")): n, keys, _ = react_keys(kd); add(nm, CH.play(n, keys, lead=(0, 1)))
 if who == "thiago": n, keys, _ = ginga(); add("idle", CH.play(n, keys, lead=(0, 2)), True)
-v = from_rocketbox(dict(zaryab="a_m_cheer_03", aya="a_f_cheer_03", dorian="a_m_cheer_04", seoyeon="a_f_cheer_05", matteo="a_m_cheer_01", camille="a_f_cheer_01", vikram="a_m_cheer_02", thiago="a_m_cheer_05", lin="a_f_cheer_02", nadia="a_f_cheer_04", ahmed="a_m_cheer_03")[who], inplace=False); v.blend(STANCE, 1 - smooth(np.arange(len(v)) / 14)); add("victory", v)
+for nm, (n, keys) in {**reactions(), **footwork(), **gestures(who, STYLE)}.items(): add(nm, CH.play(n, keys, lead=(0, 1) if nm[:3] == "hit" else (1, 1)))
+def spun(p):
+    """A knock-out from a hook or a kick turns the body as it falls."""
+    n = len(p); a = smooth(np.arange(n) / 34) * np.radians(150); Y = Rot.from_euler("y", a[:, None]); q = Pose(rig, p.q.copy(), p.root.copy()); q.q[:, 0] = (Y * Rot.from_quat(q.q[:, 0])).as_quat(); c = np.array([0, 0, -.35]) * smooth(np.arange(n) / 34)[:, None]; q.root = Y.apply(q.root - c * [1, 0, 1]) + c; return q
+add("knockSpin", spun(clips["knockdown"]))
 
 # ---------- write tracks (root-relative, x = forward, y = up, z = toward fighter's left) ----------
 PTS = dict(head="Head", chest="Spine2", hips="Pelvis", handL="L Finger2", handR="R Finger2", elbowL="L Forearm", elbowR="R Forearm", kneeL="L Calf", kneeR="R Calf", footL="L Foot", footR="R Foot")
@@ -247,7 +260,7 @@ for name, p in clips.items():
         z = P[:, rig.idx["L Toe0"], 2]; y = P[:, rig.idx["L Toe0"], 1]; v = -np.gradient(z) * 60; m["speed"] = round(float(np.percentile(v[y < y.min() + .05], 60)), 2)
     if "limb" in m:
         k = {"P": "hand", "K": "foot"}[m["limb"][1]] + m["limb"][0]; i = m["impact"]; print(f"{who} {name:11s} n={m['frames']:3d} impact={i:3d} reach={d[k][i*3]:.2f} height={d[k][i*3+1]:.2f}")
-    tracks[name] = dict(m, points=d)
+    tracks[name] = dict(m, points={} if name in ('victory', 'taunt', 'transform') else d)
 print(who, {k: (m["frames"], m.get("speed")) for k, m in meta.items()})
 json.dump(dict(height=round(float(rig.P0("Head")[1] + .2), 3), clips=tracks), open(out_json, "w"), separators=(",", ":"))
 

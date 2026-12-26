@@ -1,0 +1,476 @@
+{
+ "zaryab": {
+  "intro": [
+   "This rooftop is my home. Go and fall somewhere else.",
+   "My brother is missing, and you are in my way.",
+   "Class is starting. Try to keep up."
+  ],
+  "counter": [
+   "Too slow!",
+   "I saw that coming!"
+  ],
+  "combo": [
+   "Feel that?",
+   "Come on, keep up!"
+  ],
+  "special1": [
+   "Burn!"
+  ],
+  "special2": [
+   "Now catch fire!"
+  ],
+  "ultimate": [
+   "Bring down the firestorm!"
+  ],
+  "rage": [
+   "Now you have made me angry!"
+  ],
+  "low": [
+   "Not here. Not on my roof.",
+   "The fire is still lit."
+  ],
+  "win": [
+   "Go home. Tell them the fire is still burning.",
+   "Class is over. You can sit down now."
+  ],
+  "lose": [
+   "Not yet. Not yet.",
+   "Brother, I am sorry."
+  ],
+  "tag": [
+   "The fire I carry is older than your fear."
+  ]
+ },
+ "aya": {
+  "intro": [
+   "I read the warnings. You should have read them too.",
+   "Breathe out. It will be over soon.",
+   "You are very loud. I will fix that."
+  ],
+  "counter": [
+   "Predictable.",
+   "There you are."
+  ],
+  "combo": [
+   "One. Two. Three.",
+   "Stay still, please."
+  ],
+  "special1": [
+   "Freeze where you stand!"
+  ],
+  "special2": [
+   "Watch your step."
+  ],
+  "ultimate": [
+   "Winter does not forgive!"
+  ],
+  "rage": [
+   "No more mercy!"
+  ],
+  "low": [
+   "Stay calm. Stay cold.",
+   "I have been colder than this."
+  ],
+  "win": [
+   "You should have listened.",
+   "It is quiet again. Thank you."
+  ],
+  "lose": [
+   "So this is what warmth is.",
+   "I misread it."
+  ],
+  "tag": [
+   "Stillness is the last thing you will hear."
+  ]
+ },
+ "dorian": {
+  "intro": [
+   "Twelve rounds. You will not need them all.",
+   "They took my licence. They did not take my hands.",
+   "Keep your chin down, kid. I am going to look for it."
+  ],
+  "counter": [
+   "Walked right into it.",
+   "Bad habit, kid."
+  ],
+  "combo": [
+   "Stay down!",
+   "Somebody start counting."
+  ],
+  "special1": [
+   "Lights out!"
+  ],
+  "special2": [
+   "Ring the bell!"
+  ],
+  "ultimate": [
+   "Twelve rounds! Right now!"
+  ],
+  "rage": [
+   "Alright! The gloves are off!"
+  ],
+  "low": [
+   "I have been down worse than this.",
+   "Not on points. Not tonight."
+  ],
+  "win": [
+   "Somebody wake the judges.",
+   "Good fight. Go home and put some ice on that."
+  ],
+  "lose": [
+   "Huh. Good shot, kid.",
+   "Do not count. Please."
+  ],
+  "tag": [
+   "They count to ten. You will not hear past three."
+  ]
+ },
+ "seoyeon": {
+  "intro": [
+   "Try to keep up. No, really. Try.",
+   "I will be finished before the thunder is.",
+   "You blinked. That was your chance."
+  ],
+  "counter": [
+   "You are too slow!",
+   "Really? That again?"
+  ],
+  "combo": [
+   "That was easy points.",
+   "Are you still counting?"
+  ],
+  "special1": [
+   "Behind you!"
+  ],
+  "special2": [
+   "Live wire!"
+  ],
+  "ultimate": [
+   "I am going to break the sky!"
+  ],
+  "rage": [
+   "Okay! Now I am awake!"
+  ],
+  "low": [
+   "Ow. That one actually hurt.",
+   "Fine. I will go faster."
+  ],
+  "win": [
+   "Wait, was that it?",
+   "That was fun. For me, I mean."
+  ],
+  "lose": [
+   "No way. No way.",
+   "I was not ready!"
+  ],
+  "tag": [
+   "By the time you see me, it is already over."
+  ]
+ },
+ "matteo": {
+  "intro": [
+   "I do not want to hurt you. Please, sit down.",
+   "My daughter is watching. So I will be quick.",
+   "I have moved mountains. You are not a mountain."
+  ],
+  "counter": [
+   "Too light.",
+   "No. Sit down."
+  ],
+  "combo": [
+   "Please, forgive me.",
+   "Stay on the floor. Please."
+  ],
+  "special1": [
+   "Hit me! Go on!"
+  ],
+  "special2": [
+   "Come here!"
+  ],
+  "ultimate": [
+   "The mountain is coming down!"
+  ],
+  "rage": [
+   "Now I am not gentle!"
+  ],
+  "low": [
+   "Good. That one I felt.",
+   "I have carried heavier than this."
+  ],
+  "win": [
+   "Somebody, please, help him up.",
+   "It is finished. I am sorry."
+  ],
+  "lose": [
+   "Tell her that I tried.",
+   "The mountain rests."
+  ],
+  "tag": [
+   "Mountains do not chase you. They fall."
+  ]
+ },
+ "camille": {
+  "intro": [
+   "You are looking the wrong way, darling.",
+   "I only came for the invitation. You are standing in front of it.",
+   "Do try to be interesting."
+  ],
+  "counter": [
+   "So obvious.",
+   "Oh, please."
+  ],
+  "combo": [
+   "Am I going too fast for you?",
+   "Hold still, darling."
+  ],
+  "special1": [
+   "Over here."
+  ],
+  "special2": [
+   "Say hello to my shadow."
+  ],
+  "ultimate": [
+   "Somebody turn out the lights!"
+  ],
+  "rage": [
+   "No more games!"
+  ],
+  "low": [
+   "How careless of me.",
+   "That was my good coat."
+  ],
+  "win": [
+   "You never saw me. Neither did they.",
+   "Goodnight, darling. Mind the glass."
+  ],
+  "lose": [
+   "Ah. You saw me.",
+   "She left without me."
+  ],
+  "tag": [
+   "You were beaten before you noticed me."
+  ]
+ },
+ "vikram": {
+  "intro": [
+   "Stand down, or be put down.",
+   "I built this arm out of a mistake. I will not make another.",
+   "You have three seconds to leave."
+  ],
+  "counter": [
+   "Correct your guard.",
+   "Predictable."
+  ],
+  "combo": [
+   "Target is failing.",
+   "Pressure. More pressure."
+  ],
+  "special1": [
+   "Get over here!"
+  ],
+  "special2": [
+   "Full charge!"
+  ],
+  "ultimate": [
+   "Iron orbit, now!"
+  ],
+  "rage": [
+   "Safety limits off!"
+  ],
+  "low": [
+   "Damage noted.",
+   "Come on. Hold together."
+  ],
+  "win": [
+   "Mission complete.",
+   "Stay down. That is an order."
+  ],
+  "lose": [
+   "Power is failing.",
+   "The arm goes first."
+  ],
+  "tag": [
+   "Discipline built this arm. Discipline breaks you."
+  ]
+ },
+ "thiago": {
+  "intro": [
+   "Do you hear the drum? Then dance with me!",
+   "Smile, my friend! They all came to see us!",
+   "Nobody has ever hit me on the beat."
+  ],
+  "counter": [
+   "Too stiff, my friend!",
+   "Listen to the drum!"
+  ],
+  "combo": [
+   "And one, and two!",
+   "You are dancing now!"
+  ],
+  "special1": [
+   "Up you go!"
+  ],
+  "special2": [
+   "Catch the wind!"
+  ],
+  "ultimate": [
+   "Now the whole street dances!"
+  ],
+  "rage": [
+   "Now the music gets loud!"
+  ],
+  "low": [
+   "Ha! Good rhythm!",
+   "I am still dancing."
+  ],
+  "win": [
+   "Thank you, thank you! Leave something in the hat!",
+   "What a show! Same time tomorrow?"
+  ],
+  "lose": [
+   "Oh, what a fall that was.",
+   "One more song. Please."
+  ],
+  "tag": [
+   "If you cannot dance, stay out of my circle!"
+  ]
+ },
+ "lin": {
+  "intro": [
+   "Your balance is poor. Shall we begin?",
+   "Breathe. Then fall.",
+   "I have one student left. You are not her."
+  ],
+  "counter": [
+   "You leaned.",
+   "Too far forward."
+  ],
+  "combo": [
+   "Again. Slower.",
+   "You see your mistake now."
+  ],
+  "special1": [
+   "That is your weight, not mine."
+  ],
+  "special2": [
+   "Kneel before the earth!"
+  ],
+  "ultimate": [
+   "The ground is calling you home!"
+  ],
+  "rage": [
+   "Then I will stop being patient."
+  ],
+  "low": [
+   "I lost my centre. Briefly.",
+   "Interesting. Do that again."
+  ],
+  "win": [
+   "Straighten your back when you leave.",
+   "You brought everything you needed to lose."
+  ],
+  "lose": [
+   "A good lesson.",
+   "I will sit for a while."
+  ],
+  "tag": [
+   "I only gave you back your own weight."
+  ]
+ },
+ "nadia": {
+  "intro": [
+   "The sand told me you were coming.",
+   "You are standing on somebody's grave.",
+   "Return what was taken, and walk away."
+  ],
+  "counter": [
+   "You step too loudly.",
+   "I saw your feet move."
+  ],
+  "combo": [
+   "The desert is swallowing you.",
+   "There is no way back."
+  ],
+  "special1": [
+   "You go no further!"
+  ],
+  "special2": [
+   "The ground is mine!"
+  ],
+  "ultimate": [
+   "Let the desert take you!"
+  ],
+  "rage": [
+   "You have woken the desert!"
+  ],
+  "low": [
+   "The desert is patient. So am I.",
+   "Not here. Not yet."
+  ],
+  "win": [
+   "The sand keeps what it takes.",
+   "Go. Tell the thief that I am close."
+  ],
+  "lose": [
+   "The sand shifts.",
+   "Grandfather, forgive me."
+  ],
+  "tag": [
+   "The desert keeps no list of those it buried."
+  ]
+ },
+ "ahmed": {
+  "intro": [
+   "Everyone you beat tonight was only the queue to reach me.",
+   "They were the undercard. I am the main event.",
+   "Kneel now, and I will let you remember your own name."
+  ],
+  "counter": [
+   "I saw that yesterday.",
+   "You already tried that."
+  ],
+  "combo": [
+   "Is this your best?",
+   "Look at me when you fall."
+  ],
+  "special1": [
+   "I will break you in half!"
+  ],
+  "special2": [
+   "That was your move. Now it is mine."
+  ],
+  "ultimate": [
+   "This is the main event!"
+  ],
+  "rage": [
+   "Good. Now I can stop pretending."
+  ],
+  "low": [
+   "You made me bleed. Be proud. It is the last thing you will do.",
+   "Interesting. Nobody gets this far."
+  ],
+  "win": [
+   "Undefeated. Still. Always.",
+   "You did not lose tonight. You lost the day you heard my name."
+  ],
+  "lose": [
+   "So this is what it feels like.",
+   "Remember this. I will."
+  ],
+  "tag": [
+   "Zero defeats. Zero mercy. Zero doubt."
+  ],
+  "phase2": [
+   "Enough. I have read every page of you."
+  ],
+  "phase3": [
+   "You wanted the champion! Here he is!"
+  ],
+  "rise": [
+   "Down? No. I decide when this ends."
+  ],
+  "entrance": [
+   "You climbed over nine bodies to stand here. Now look up."
+  ]
+ }
+}
