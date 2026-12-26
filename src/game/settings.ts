@@ -16,3 +16,7 @@ export const savedSettings = () => { try { return !!localStorage.getItem(KEY); }
 export const weakGpu = (name: string) => /swiftshader|llvmpipe|mali|adreno|powervr|intel(?!.*\barc\b)|radeon\(tm\) graphics|vega \d+ graphics/i.test(name);
 export function saveSettings(s: Settings) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window: settings last for this visit only */ } }
 export const keyName = (c: string) => c === 'Space' ? 'Space' : c.replace(/^Key|^Digit/, '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'R Shift').replace(/^Arrow/, '').replace('Numpad', 'Num ');
+const HEAVY = 'undercard.tooheavy.v1';
+/** Remembers that the chosen graphics level was too much here, so the next visit starts smooth. Choosing a level again clears it. */
+export const rememberHeavy = (v: boolean) => { try { v ? localStorage.setItem(HEAVY, '1') : localStorage.removeItem(HEAVY); } catch { /* private window */ } };
+export const wasHeavy = () => { try { return localStorage.getItem(HEAVY) === '1'; } catch { return false; } };
