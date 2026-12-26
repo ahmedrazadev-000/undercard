@@ -10,5 +10,8 @@ export interface Settings { quality: Quality; master: number; music: number; voi
 const KEY = 'undercard.settings.v1';
 export const DEFAULTS: Settings = { quality: 'medium', master: .8, music: .6, voice: .9, sfx: .9, shake: 1, fps: false, hitboxes: false, keys: { ...DEFAULT_KEYS } };
 export function loadSettings(): Settings { try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { ...DEFAULTS, ...s, keys: { ...DEFAULT_KEYS, ...s.keys } }; } catch { return { ...DEFAULTS, keys: { ...DEFAULT_KEYS } }; } }
+/** First visit only: built-in laptop and phone graphics start on Low. A choice made in Settings always wins. */
+export const savedSettings = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
+export const weakGpu = (name: string) => /swiftshader|llvmpipe|mali|adreno|powervr|intel(?!.*\barc\b)|radeon\(tm\) graphics|vega \d+ graphics/i.test(name);
 export function saveSettings(s: Settings) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window: settings last for this visit only */ } }
 export const keyName = (c: string) => c === 'Space' ? 'Space' : c.replace(/^Key|^Digit/, '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'R Shift').replace(/^Arrow/, '').replace('Numpad', 'Num ');
