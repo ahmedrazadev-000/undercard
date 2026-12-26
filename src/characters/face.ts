@@ -39,7 +39,7 @@ export class Face {
     const n = Math.sin(this.t * 1.7) * .5 + Math.sin(this.t * 2.9 + 1) * .5; this.add({ BrowDown: n * .06, MouthPress: n * .05 }, 1); const br = Math.max(0, Math.sin(this.breath)); this.add({ JawOpen: br * (.05 + .30 * energy), NoseSneer: br * .10 * energy, MouthPucker: Math.max(0, -Math.sin(this.breath)) * .25 * energy }, this.mood === 'ko' ? 0 : 1); if (this.talk > .02) this.add({ JawOpen: this.talk * .8, MouthLowerDown: this.talk * .4 }, 1);
     this.blinkT -= dt; if (this.blinkT < 0) { if (this.blinkT < -.13) this.blinkT = P.blink * (.5 + Math.random()); else if (this.mood !== 'win') this.add({ EyeBlink: 1.0 }, Math.sin(-this.blinkT / .13 * Math.PI)); }
     const fast = this.hold > 0; const st = fast ? 900 : 190, dp = fast ? 48 : 26; const steps = Math.max(1, Math.ceil(dt / .009)), h = dt / steps; for (let i = 0; i < this.cur.length; i++) { for (let k = 0; k < steps; k++) { this.vel[i] += ((this.goal[i] - this.cur[i]) * st - this.vel[i] * dp) * h; this.cur[i] += this.vel[i] * h; } if (this.cur[i] < 0) { this.cur[i] = 0; this.vel[i] = 0; } else if (this.cur[i] > 1.6) this.cur[i] = 1.6; }
-    for (const m of this.meshes) for (let i = 0; i < this.cur.length; i++) m.morphTargetInfluences![i] = this.cur[i];
+    for (const m of this.meshes) for (let i = 0; i < this.cur.length; i++) m.morphTargetInfluences![i] = this.cur[i] < .035 ? 0 : this.cur[i];
   }
   weight(name: string) { return this.cur[this.names[name]] ?? 0; }
 }
