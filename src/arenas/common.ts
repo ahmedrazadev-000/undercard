@@ -14,7 +14,7 @@ export interface Mood { key: [number, number]; rim: [number, number]; hemi: [num
 /** What every arena gives the engine and the effects: spectators, fires, steam, breakable props and its own light. */
 export abstract class ArenaBase {
   group = new T.Group(); braziers: T.Vector3[] = []; steam: T.Vector3[] = []; potSpots: [number, number, number][] = []; embers = true; prop: 'pot' | 'crate' = 'pot'; tint = new T.Color(1, 1, 1); frost = { value: 0 }; hype = .25; protected crowdU = { uTime: { value: 0 }, uCut: { value: 0 }, uHype: { value: .25 } }; protected t = 0; floor!: T.MeshStandardMaterial; onThunder: () => void = () => { };
-  abstract mood: Mood;
+  abstract mood: Mood; /** Average sky light on walls, used by the simple shading on Low. */ ambient: [number, number, number] = [.24, .20, .19];
   constructor(protected a: Assets) { }
   protected tex(n: string, q: Quality, rep = 1, srgb = false) { const t = this.a.textures[n].clone(); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = q === 'low' ? 2 : 8; if (srgb) t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t; }
   protected pbr(n: string, q: Quality, rep = 1, x: T.MeshStandardMaterialParameters = {}) { return new T.MeshStandardMaterial({ map: this.tex(n, q, rep, true), normalMap: this.tex(n + '_n', q, rep), roughnessMap: this.tex(n + '_orm', q, rep), roughness: 1, metalness: 0, ...x }); }

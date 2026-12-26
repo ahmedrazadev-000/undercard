@@ -1,0 +1,18 @@
+import type { FighterDef, MoveId } from '../combat/types';
+/** What each power does, in plain words. Shown while choosing a fighter and on the card before every match. */
+type G = { powers: [string, string, string]; plan: string };
+export const GUIDE: Record<string, G> = {
+  zaryab: { powers: ['A burning hook. The flames keep hurting after it lands.', 'Throws a fireball that knocks them off their feet.', 'A ring of fire erupts around him and launches them.'], plan: 'Stay close and keep swinging. His fire punishes anyone who only blocks.' },
+  aya: { powers: ['An open palm strike that slows them down.', 'Freezes the floor in front of her. Step on it and you are stuck.', 'A wall of ice crosses the whole ring.'], plan: 'Lay ice first, then let them walk into it.' },
+  dorian: { powers: ['A body blow with a shockwave. Safe even when it is blocked.', 'Hits the floor. The shockwave runs along the ground, so jump or crouch block.', 'Twelve punches without a breath.'], plan: 'Walk them to the edge and never let them out.' },
+  seoyeon: { powers: ['Dashes across the ring in a flash and strikes.', 'An electric kick that stuns them long enough for a free combo.', 'Calls lightning down where they stand.'], plan: 'Hit from far away, then leave before they answer.' },
+  matteo: { powers: ['Turns his skin to stone. He takes the hit and swings through it.', 'Runs in and throws them. Blocking does not help.', 'Leaps up and lands like a mountain.'], plan: 'Slow, but two good grabs win a round.' },
+  camille: { powers: ['Vanishes, then strikes from behind.', 'Her shadow attacks on its own while she closes in.', 'The lights go out. Five hits come from the dark.'], plan: 'Never be where they are looking.' },
+  vikram: { powers: ['His metal arm drags them to him from a distance.', 'A full power steel punch that sends them flying.', 'Scrap metal circles him and tears through them.'], plan: 'Pull them in with one power, finish with the other.' },
+  thiago: { powers: ['A rising kick on a gust of wind. Follow up in the air.', 'A fast kick that also makes him quicker for four seconds.', 'Three spinning kicks inside a tornado.'], plan: 'Keep moving. Speed is his best weapon.' },
+  lin: { powers: ['A counter. If they hit her now, they are the one who falls.', 'Makes gravity heavy around them. They slow down and cannot jump.', 'Lifts them off the ground, then drops them.'], plan: 'Wait for the attack, then turn it around.' },
+  nadia: { powers: ['Raises a wall of sand that knocks them back.', 'Turns the floor to quicksand and holds their feet.', 'A sandstorm that covers the ring.'], plan: 'Control the ground and make them come to you.' },
+  ahmed: { powers: ['Splits the ground with one punch.', 'A golden blast that knocks them down.', 'Golden lightning ends the show.'], plan: 'He has no weak side. Neither do you, once you have him.' },
+};
+export const POWERS: MoveId[] = ['special1', 'special2', 'ultimate'];
+export const powersOf = (f: FighterDef) => POWERS.map((id, i) => ({ id, name: f.moves[id].name, cost: f.moves[id].cost ?? 0, text: GUIDE[f.id].powers[i] }));

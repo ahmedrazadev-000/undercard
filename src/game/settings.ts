@@ -6,9 +6,10 @@ export const ACTIONS: { id: Action; label: string }[] = [
   { id: 'BLOCK', label: 'Block' }, { id: 'JUMP', label: 'Jump' }, { id: 'DASH', label: 'Dash' }, { id: 'CROUCH', label: 'Crouch' }, { id: 'SPECIAL', label: 'Special power' }, { id: 'ULT', label: 'Ultimate' }, { id: 'RAGE', label: 'Rage' }];
 export const DEFAULT_KEYS: Record<Action, string> = { F: 'KeyW', B: 'KeyS', L: 'KeyA', R: 'KeyD', LP: 'KeyJ', RP: 'KeyK', LK: 'KeyU', RK: 'KeyI', BLOCK: 'KeyL', JUMP: 'Space', DASH: 'ShiftLeft', CROUCH: 'KeyC', SPECIAL: 'KeyQ', ULT: 'KeyE', RAGE: 'KeyR' };
 export const BIT: Record<Action, number> = { F: I.F, B: I.B, L: I.L, R: I.R, LP: I.LP, RP: I.RP, LK: I.LK, RK: I.RK, BLOCK: I.BLOCK, JUMP: I.JUMP, DASH: I.DASH, CROUCH: I.CROUCH, SPECIAL: I.SPECIAL, ULT: I.ULT, RAGE: I.RAGE };
-export interface Settings { quality: Quality; master: number; music: number; voice: number; sfx: number; shake: number; fps: boolean; hitboxes: boolean; keys: Record<Action, string> }
+export type Resolution = 'auto' | 'native' | '4k';
+export interface Settings { quality: Quality; res: Resolution; hints: boolean; master: number; music: number; voice: number; sfx: number; shake: number; fps: boolean; hitboxes: boolean; keys: Record<Action, string> }
 const KEY = 'undercard.settings.v1';
-export const DEFAULTS: Settings = { quality: 'medium', master: .8, music: .6, voice: .9, sfx: .9, shake: 1, fps: false, hitboxes: false, keys: { ...DEFAULT_KEYS } };
+export const DEFAULTS: Settings = { quality: 'medium', res: 'auto', hints: true, master: .8, music: .6, voice: .9, sfx: .9, shake: 1, fps: false, hitboxes: false, keys: { ...DEFAULT_KEYS } };
 export function loadSettings(): Settings { try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { ...DEFAULTS, ...s, keys: { ...DEFAULT_KEYS, ...s.keys } }; } catch { return { ...DEFAULTS, keys: { ...DEFAULT_KEYS } }; } }
 /** First visit only: built-in laptop and phone graphics start on Low. A choice made in Settings always wins. */
 export const savedSettings = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };

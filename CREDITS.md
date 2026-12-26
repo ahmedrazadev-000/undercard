@@ -13,3 +13,5 @@
 | Three.js, React, Zustand, Rapier | npm | MIT, MIT, MIT, Apache 2.0 |
 
 Skin lighting, strand hair, colour grading, music, sound effects, textures of the arena, outfits, characters, story, strike choreography and code are original.
+
+- Upscaling and sharpening: AMD FidelityFX Super Resolution 1.0 (MIT licence), rewritten for WebGL2 in `src/render/present.ts`.
