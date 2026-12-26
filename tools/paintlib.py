@@ -28,8 +28,13 @@ def normal(src, dst, extra=None):
     n = F(src); cv2.imwrite(f"{OUT}/{dst}.png", (n * 255).astype(np.uint8))
 
 DET = sys.argv[3]
+def grow(p, m, n=6):
+    """Carries positions a few texels past the texture islands, so their edges are not blended with emptiness."""
+    p, have = p.astype(np.float32) * m[..., None], m.astype(np.uint8); k = np.ones((3, 3), np.float32)
+    for _ in range(n): w = cv2.filter2D(have.astype(np.float32), -1, k); q = cv2.filter2D(p, -1, k) / np.maximum(w, 1e-6)[..., None]; new = (have == 0) & (w > 0); p[new] = q[new]; have[new] = 1
+    return p
 def detail(who):
-    z = np.load(f"{DET}/{who}_detail.npz"); h, m, p = z["h"], z["mask"] > 0, z["pos"]; h = cv2.GaussianBlur(h, (0, 0), 1.2); m = cv2.erode(m.astype(np.uint8), np.ones((3, 3))).astype(np.float32)
+    z = np.load(f"{DET}/{who}_detail.npz"); h, m, p = z["h"], z["mask"] > 0, z["pos"]; p = grow(p, m); h = cv2.GaussianBlur(h, (0, 0), 1.2); m = cv2.erode(m.astype(np.uint8), np.ones((3, 3))).astype(np.float32)
     du = np.linalg.norm(np.gradient(cv2.GaussianBlur(p, (0, 0), 2), axis=1), axis=2) + 4e-4; dv = np.linalg.norm(np.gradient(cv2.GaussianBlur(p, (0, 0), 2), axis=0), axis=2) + 4e-4; gx = np.clip(np.gradient(h, axis=1) / du, -.9, .9) * m; gy = np.clip(np.gradient(h, axis=0) / dv, -.9, .9) * m
     cav = np.clip(1 + (h - cv2.GaussianBlur(h, (0, 0), 14)) / .0040 * .42, .60, 1.12) * m + (1 - m); up = lambda x: cv2.resize(x.astype(np.float32), (S, S), interpolation=cv2.INTER_CUBIC); return dict(nx=-gx, ny=gy, cav=up(cav), pos=up(p), m=up(m))
 def shade(base, d, mask, k=1.0): c = 1 + (d["cav"] - 1) * mask * k; return base * np.stack([c ** 1.35, c ** 1.15, c], -1)

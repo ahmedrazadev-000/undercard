@@ -18,5 +18,6 @@ for who in sys.argv[2:]:
         for suf in ("", "_n", "_orm"):
             fn = f"{W}/tex/{who}_{part}{suf}.png"; im = cv2.imread(fn); S = im.shape[0]; mask = np.zeros((S, S), np.uint8)
             for t in np.round(uv[F] * S * 16).astype(np.int32): cv2.fillConvexPoly(mask, t, 1, cv2.LINE_8, 4)
+            if who == "dorian" and part == "head": dark = cv2.imread(f"{W}/tex/{who}_head.png").max(2); dark = cv2.resize(cv2.dilate(((dark < 22) * 255).astype(np.uint8), np.ones((41, 41))), (S, S), interpolation=cv2.INTER_NEAREST) > 0; low = np.zeros((S, S), bool); low[int(S * .60):, int(S * .30):] = True; mask[dark & low & (suf == "")] = 0      # his neck source is unpainted in one corner
             mask = cv2.erode(mask, np.ones((3, 3), np.uint8)); mask[cv2.erode(mask, np.ones((3, 3), np.uint8)) == 0] &= 1; out = fill(im, mask); cv2.imwrite(fn, np.clip(out + .5, 0, 255).astype(np.uint8))
     print(who, "seams filled")

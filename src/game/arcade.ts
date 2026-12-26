@@ -10,7 +10,7 @@ const HOME: Record<string, string> = { zaryab: 'lahore', aya: 'snow', nadia: 'de
 /** Everyone except you, in a fresh order each time. Your rival waits at the end. */
 export function newRun(me: string, level: number, rnd = Math.random): Run { const rival = RIVAL[me], rest = ROSTER.map(f => f.id).filter(id => id !== me && id !== rival); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } if (rival !== me) rest.push(rival); return { me, order: [...rest, BOSS.id], i: 0, level, retries: 0 }; }
 export const foe = (r: Run) => r.order[r.i];
-export const isBoss = (r: Run) => foe(r) === BOSS.id;
+export const isBoss = (r: Run) => r.i === r.order.length - 1;
 /** Every fight is a step harder than the last one. */
 export const levelNow = (r: Run): AiLevel => isBoss(r) ? bossLevel(r.level) : ladder(r.level, r.i);
 export const arenaNow = (r: Run) => HOME[foe(r)];

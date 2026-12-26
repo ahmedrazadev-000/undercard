@@ -58,13 +58,18 @@ export function bakeSky(r: T.WebGLRenderer, sky: T.Mesh, w = 4096) {
 }
 /** Reflections and sky light from one small cube of the surroundings, read twice per pixel. three's own version costs several times more on a laptop chip. */
 export class QuickEnv {
-  u = { uCube: { value: null as T.CubeTexture | null }, uEnvK: { value: 1 } }; private rt: T.WebGLCubeRenderTarget | null = null;
+  u = { uCube: { value: null as T.CubeTexture | null }, uSoft: { value: null as T.CubeTexture | null }, uEnvK: { value: 1 } }; private rt: T.WebGLCubeRenderTarget | null = null;
   private fresh() { this.rt?.dispose(); return (this.rt = new T.WebGLCubeRenderTarget(128, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter })); }
   /** Either from a sky photograph or by looking around from the middle of the ring. */
-  take(r: T.WebGLRenderer, from: T.Texture | T.Scene) { const rt = this.fresh(); if ((from as T.Scene).isScene) new T.CubeCamera(.3, 420, rt).translateY(1.6).update(r, from as T.Scene); else rt.fromEquirectangularTexture(r, from as T.Texture); this.u.uCube.value = rt.texture; }
+  take(r: T.WebGLRenderer, from: T.Texture | T.Scene) { const rt = this.fresh(); if ((from as T.Scene).isScene) new T.CubeCamera(.3, 420, rt).translateY(1.6).update(r, from as T.Scene); else rt.fromEquirectangularTexture(r, from as T.Texture); this.u.uCube.value = rt.texture; this.soften(r); }
+  private low = new T.WebGLCubeRenderTarget(16, { type: T.HalfFloatType, generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter });
+  /** Light arriving from the whole half of the sky a surface faces, worked out once per place. Reading it from the small mip levels instead left hard edges across skin. */
+  private soften(r: T.WebGLRenderer) {
+    const m = new T.ShaderMaterial({ side: T.BackSide, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { uCube: this.u.uCube }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;uniform samplerCube uCube;void main(){vec3 n=normalize(d),t=normalize(abs(n.y)<.9?cross(n,vec3(0.,1.,0.)):cross(n,vec3(1.,0.,0.))),b=cross(n,t),s=vec3(0.);for(int i=0;i<160;i++){float u=(float(i)+.5)/160.,a=float(i)*2.3999632,q=sqrt(u);vec3 w=t*(q*cos(a))+b*(q*sin(a))+n*sqrt(1.-u);w.x*=-1.;s+=min(textureLod(uCube,w,3.).rgb,vec3(30.));}gl_FragColor=vec4(s/160.,1.);}` }), s = new T.Scene(), g = new T.SphereGeometry(5, 32, 24); s.add(new T.Mesh(g, m)); const tm = r.toneMapping; r.toneMapping = T.NoToneMapping; new T.CubeCamera(.1, 10, this.low).update(r, s); r.toneMapping = tm; g.dispose(); m.dispose(); this.u.uSoft.value = this.low.texture;
+  }
   /** Teach a material to use it. */
   on(m: T.MeshStandardMaterial) {
     if (m.userData.quick) return; m.userData.quick = true; const before = m.onBeforeCompile, key = m.customProgramCacheKey.call(m), k = m.envMapIntensity.toFixed(3); m.customProgramCacheKey = () => key + 'quick' + k;
-    m.onBeforeCompile = (s, r) => { before.call(m, s, r); Object.assign(s.uniforms, this.u); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform samplerCube uCube;uniform float uEnvK;').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{vec3 wn=inverseTransformDirection(normal,viewMatrix),wr=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);wn.x*=-1.;wr.x*=-1.;irradiance+=textureLod(uCube,wn,5.6).rgb*PI*uEnvK*${k};radiance+=textureLod(uCube,wr,material.roughness*6.2).rgb*uEnvK*${k};}`); }; m.needsUpdate = true;
+    m.onBeforeCompile = (s, r) => { before.call(m, s, r); Object.assign(s.uniforms, this.u); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform samplerCube uCube,uSoft;uniform float uEnvK;').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{vec3 wn=inverseTransformDirection(normal,viewMatrix),wr=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);wn.x*=-1.;wr.x*=-1.;irradiance+=textureLod(uSoft,wn,0.).rgb*PI*uEnvK*${k};radiance+=textureLod(uCube,wr,min(4.5,material.roughness*6.2)).rgb*uEnvK*${k};}`); }; m.needsUpdate = true;
   }
 }

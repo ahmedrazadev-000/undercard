@@ -166,6 +166,10 @@ for q in prims:      # Taubin smoothing: removes the faceting of the source mode
     for _ in range(9):
         for lam in (.52, -.54): V = np.where(lock[:, None], V, V + lam * (q["adj"] @ V - V))
     q["P"] = V[w_]
+if WHO == "ahmed":      # the spine is a shallow valley, not a cut
+    q = next(q for q in prims if "body" in q["mat"]); w_ = q["weld"]; V = np.zeros((w_.max() + 1, 3)); V[w_] = q["P"]; Vs = V.copy(); v0 = V.copy()
+    for _ in range(70): Vs = .4 * Vs + .6 * (q["adj"] @ Vs)
+    k_ = G(V[:, 0], .030) * (V[:, 2] < jt["Spine1"][2]) * sm(V[:, 1], jt["Pelvis"][1] - .02, jt["Pelvis"][1] + .06) * (1 - sm(V[:, 1], jt["Neck"][1] - .06, jt["Neck"][1] - .01)); q["P"] = (V + (Vs - V) * (.80 * k_)[:, None])[w_]
 def shoes(top):
     """Turns bare feet into fitted fight shoes: every cross-section is pushed out to its own smooth hull, which also closes the toes."""
     for q in prims:
@@ -206,9 +210,17 @@ if WHO in ("zaryab", "dorian", "matteo"):   # loose fight shorts: a real cloth l
 
 # head and body share an open border at the neck: make every shared point one point again, in place and in bone weights, so no gap opens when the head turns
 hq, bq = next(q for q in prims if "head" in q["mat"]), next(q for q in prims if "body" in q["mat"]); from scipy.spatial import cKDTree as KD
-dd, ii = KD(bq["R0"]).query(hq["R0"]); m_ = (dd < 4e-4) & (hq["UV"][:, 1] > .40); near = np.where(m_)[0]; print(WHO, "neck border", len(near), "points, widest gap was", round(float(np.linalg.norm(hq["P"][near] - bq["P"][ii[near]], axis=1).max() * 1000), 1), "mm"); mid = bq["P"][ii[near]]; mv = mid - hq["P"][near]; w4 = bq["W"][ii[near]]
+dd, ii = KD(bq["R0"]).query(hq["R0"]); m_ = (dd < 3e-3) & (hq["UV"][:, 1] > .40); near = np.where(m_)[0]; print(WHO, "neck border", len(near), "points, widest gap was", round(float(np.linalg.norm(hq["P"][near] - bq["P"][ii[near]], axis=1).max() * 1000), 1), "mm"); mid = bq["P"][ii[near]]; mv = mid - hq["P"][near]; w4 = bq["W"][ii[near]]
 if len(near):
     d2, i2 = KD(hq["P"][near]).query(hq["P"]); f2 = np.exp(-(d2 / .03) ** 2)[:, None] * (hq["UV"][:, 1:2] > .40); hq["P"] = hq["P"] + mv[i2] * f2; hq["P"][near] = mid; hq["W"] = hq["W"] * (1 - f2) + w4[i2] * f2; hq["W"][near] = w4
+# the body's border has more points than the head's: put the extra ones exactly on the head's border line, or slivers open between them
+f_ = bq["weld"][bq["F"]]; e_ = np.sort(np.concatenate([f_[:, [0, 1]], f_[:, [1, 2]], f_[:, [2, 0]]]), 1); u_, c_ = np.unique(e_, axis=0, return_counts=True); onrim = np.zeros(bq["weld"].max() + 1, bool); onrim[u_[c_ == 1].ravel()] = True; hw_ = np.unique(np.round(hq["R0"] * 20000).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); isn = np.zeros(len(hq["P"]), bool); isn[near] = True; hf = hq["F"]; he = np.concatenate([hf[:, [0, 1]], hf[:, [1, 2]], hf[:, [2, 0]]]); ku, kc = np.unique(np.sort(hw_[he], 1), axis=0, return_counts=True); lone = {tuple(x) for x in ku[kc == 1].tolist()}; he = np.array([x for x in he if tuple(sorted(hw_[x].tolist())) in lone and hq["R0"][x][:, 1].min() > 1.34 and hq["UV"][x][:, 1].min() > .40]); moved = 0
+if len(he):
+    A_, B_ = hq["R0"][he[:, 0]], hq["R0"][he[:, 1]]; loose = np.where(onrim[bq["weld"]] & (dd.shape[0] > 0) & (KD(hq["R0"][near]).query(bq["R0"])[0] < .03))[0]
+    for i in loose:
+        p_ = bq["R0"][i]; t_ = np.clip(((p_ - A_) * (B_ - A_)).sum(1) / np.maximum(((B_ - A_) ** 2).sum(1), 1e-12), 0, 1); q_ = A_ + (B_ - A_) * t_[:, None]; k = np.argmin(((q_ - p_) ** 2).sum(1))
+        if np.linalg.norm(q_[k] - p_) < .012: a, b, t = he[k, 0], he[k, 1], t_[k]; bq["P"][i] = hq["P"][a] * (1 - t) + hq["P"][b] * t; bq["W"][i] = hq["W"][a] * (1 - t) + hq["W"][b] * t; moved += 1
+    print("left", [np.round(bq["R0"][i], 3).tolist() for i in loose if min(np.linalg.norm(A_ + (B_ - A_) * np.clip(((bq["R0"][i] - A_) * (B_ - A_)).sum(1) / np.maximum(((B_ - A_) ** 2).sum(1), 1e-12), 0, 1)[:, None] - bq["R0"][i], axis=1)) >= .012]); print(WHO, "border points closed", moved, "of", len(loose))
 # ---------- rebuild smooth normals across UV seams ----------
 key = np.round(np.concatenate([q["R0"] for q in prims if "R0" in q]) * 20000).astype(np.int64); _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); acc_n = np.zeros((inv.max() + 1, 3)); o = 0
 for q in prims:
@@ -223,6 +235,51 @@ for q in prims:
 if SCALE != 1:
     for q in prims: q["P"] = q["P"] * SCALE; q["M"] = q["M"] * SCALE if q["M"] is not None else None
     j1 = {k: v * SCALE for k, v in j1.items()}
+if WHO == "ahmed":      # lacquer plates: smooth shells cut out of the body surface, so they bend with it and never float
+    from armour import fields
+    q = next(q for q in prims if "body" in q["mat"]); w_ = q["weld"]; m_ = w_.max() + 1; V = np.zeros((m_, 3)); V[w_] = q["P"]; Nv = np.zeros((m_, 3)); Nv[w_] = q["N"]; under = {}
+    def bed(n_):
+        if n_ in under: return under[n_]
+        Vs, Ns = V.copy(), Nv.copy()
+        for _ in range(n_): Vs = .4 * Vs + .6 * (q["adj"] @ Vs); Ns = .4 * Ns + .6 * (q["adj"] @ Ns)
+        Ns = L2(Ns); lift = up_ = np.maximum(0, ((V - Vs) * Ns).sum(1))
+        for _ in range(max(10, n_ // 4)): lift = np.maximum(up_, .5 * lift + .5 * (q["adj"] @ lift))
+        under[n_] = (Vs + Ns * lift[:, None])[w_], Ns[w_]; return under[n_]
+    def wrapped():      # leather pulled tight round the waist: it bridges every hollow, so use the outline of the hips instead of the skin
+        R0, Q = q["R0"], q["P"]; near_ = np.where((np.abs(R0[:, 1] - .985) < .085) & (np.abs(R0[:, 0]) < .30))[0]; c = np.array([0, np.median(Q[near_, 2])]); r = Q[near_][:, [0, 2]] - c; h_ = R0[near_, 1]; dirs = np.linspace(-np.pi, np.pi, 145)[:-1]; D_ = np.c_[np.cos(dirs), np.sin(dirs)]; hs = np.linspace(.90, 1.07, 18); S_ = np.array([(r[np.abs(h_ - k) < .016] @ D_.T).max(0) for k in hs])
+        for _ in range(3): S_ = np.apply_along_axis(lambda v: np.convolve(np.pad(v, 1, "edge"), [.25, .5, .25], "valid"), 0, S_)
+        ring = np.zeros((m_, 2)); ring[w_] = L2(Q[:, [0, 2]] - c)
+        for _ in range(60): ring = L2(.3 * ring + .7 * (q["adj"] @ ring))
+        a_ = np.arctan2(ring[w_][:, 1], ring[w_][:, 0]); from scipy.interpolate import RegularGridInterpolator as RG; ext = np.concatenate([S_[:, -1:], S_, S_[:, :1]], 1); st_ = dirs[1] - dirs[0]; gd = np.concatenate([[dirs[0] - st_], dirs, [dirs[-1] + st_]]); hh_ = np.clip(R0[:, 1], hs[0], hs[-1])
+        sup_ = RG((hs, gd), ext); rad = np.full(len(Q), 9.0)      # distance to the convex outline along each vertex's own direction
+        for t_ in np.linspace(-1.2, 1.2, 49): b_ = (a_ + t_ + np.pi) % (2 * np.pi) - np.pi; rad = np.minimum(rad, sup_(np.c_[hh_, b_]) / np.cos(t_))
+        n_ = np.c_[np.cos(a_), 0 * a_, np.sin(a_)]; return np.c_[n_[:, 0] * rad, Q[:, 1], c[1] + n_[:, 2] * rad], n_
+    skinp = q["P"]; add = dict(P=[], N=[], UV=[], W=[], F=[]); count = len(q["P"]); F0 = q["F"]
+    for name, (f, high, flare, soft) in fields(q["R0"]).items():
+        base, Ns = bed(soft) if soft < 100 else wrapped(); fin = np.where(f < -.5, -1.0, f); inside = fin[F0] > 0; use = F0[inside.any(1) & (fin[F0] > -.5).all(1)]; cols = np.c_[base, Ns, q["UV"], q["W"], skinp, fin]; rows, faces, rim, memo = [], [], [], {}
+        def vert(i, j=None):
+            k = (i, i) if j is None else (min(i, j), max(i, j))
+            if k not in memo: a, b = k; t = 0 if a == b else fin[a] / (fin[a] - fin[b]); rows.append(cols[a] * (1 - t) + cols[b] * t); memo[k] = len(rows) - 1
+            return memo[k]
+        for tri in use:
+            poly, cut = [], []
+            for e in range(3):
+                a, b = int(tri[e]), int(tri[(e + 1) % 3])
+                if fin[a] > 0: poly.append(vert(a))
+                if (fin[a] > 0) != (fin[b] > 0): v_ = vert(a, b); poly.append(v_); cut.append((v_, fin[a] > 0))
+            faces += [(poly[0], poly[i], poly[i + 1]) for i in range(1, len(poly) - 1)]
+            if len(cut) == 2: rim.append((cut[0][0], cut[1][0]) if cut[0][1] else (cut[1][0], cut[0][0]))
+        R_ = np.array(rows); nu, nw = q["UV"].shape[1], q["W"].shape[1]; b_, n_, uv_, ww_, sk_, ff = R_[:, :3], L2(R_[:, 3:6]), R_[:, 6:6 + nu], R_[:, 6 + nu:6 + nu + nw], R_[:, 6 + nu + nw:9 + nu + nw], R_[:, -1]; ff = np.maximum(ff, 0)
+        bev = np.sqrt(np.clip(1 - (1 - np.clip(ff / .007, 0, 1)) ** 2, 0, 1)); out = b_ + n_ * (high - .0035 + .0035 * bev + flare * (1 - sm(ff, .0, .030)) - .0016 * G(ff - .012, .0022))[:, None]; f_ = np.array(faces); fn = np.cross(out[f_[:, 1]] - out[f_[:, 0]], out[f_[:, 2]] - out[f_[:, 0]]); posk = np.unique(np.round(out * 30000).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); an_ = np.zeros((posk.max() + 1, 3))
+        for k in range(3): np.add.at(an_, posk[f_[:, k]], fn)
+        on = L2(an_[posk] + 1e-12); flip = np.sign((on * n_).sum(1).mean()); assert flip > 0, name
+        ed = np.array(rim); top = np.unique(ed); inn = {t: k for k, t in enumerate(top)}; low = b_[top] * .35 + (sk_[top] - n_[top] * .002) * .65; r0 = len(out); side = np.zeros((len(top), 3)); e_ = out[ed[:, 1]] - out[ed[:, 0]]; sn = np.cross(e_, n_[ed[:, 0]]); sn = L2(sn)
+        for k in range(2): np.add.at(side, [inn[t] for t in ed[:, k]], sn)
+        side = L2(side + 1e-9); mid = np.array([out[f_].mean(0).mean(0)]); P_ = np.concatenate([out, out[top], low]); N_ = np.concatenate([on, side, side]); U_ = np.concatenate([uv_, uv_[top], uv_[top]]); Wt = np.concatenate([ww_, ww_[top], ww_[top]]); m1 = len(top); st = []
+        for a, b in ed: a1, b1 = r0 + inn[a], r0 + inn[b]; a2, b2 = a1 + m1, b1 + m1; st += [(a1, a2, b1), (b1, a2, b2)]
+        st = np.array(st); fc = np.cross(P_[st[:, 1]] - P_[st[:, 0]], P_[st[:, 2]] - P_[st[:, 0]]); st = np.where(((fc * N_[st[:, 0]]).sum(1) < 0)[:, None], st[:, ::-1], st); add["P"].append(P_); add["N"].append(N_); add["UV"].append(U_); add["W"].append(Wt); add["F"].append(np.concatenate([f_, st]) + count); count += len(P_); print("  plate", name, len(f_) + len(st), "triangles")
+    q["bare"] = dict(R0=q["R0"], UV=q["UV"], W=q["W"], F=q["F"], P=q["P"])
+    for k in ("P", "N", "UV", "W", "F"): q[k] = np.concatenate([q[k]] + add[k])
 W1 = W0.copy()
 for k, a in enumerate(jn): W1[k][:3, 3] = j1[a]
 Wn = {J[k]: W1[k] for k in range(len(J))}
@@ -254,9 +311,11 @@ open(OUT, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(buf)
 # ---------- bake fine muscle grooves to UV space for the normal and colour maps ----------
 import cv2
 S = 1024
+baked = {}
 for q in prims:
-    if "body" not in q["mat"]: continue
-    h = anatomy(q["R0"], q, True); Hm = np.zeros((S, S), np.float32); Px = np.zeros((S, S, 3), np.float32); Mk = np.zeros((S, S), np.uint8); uv = q["UV"] % 1 * S
+    if "opacity" in q["mat"]: continue
+    q = {**q, **q["bare"]} if "bare" in q else q
+    h = anatomy(q["R0"], q, True) if "body" in q["mat"] else np.zeros(len(q["R0"])); Hm = np.zeros((S, S), np.float32); Px = np.zeros((S, S, 3), np.float32); Mk = np.zeros((S, S), np.uint8); uv = q["UV"] % 1 * S
     for f in q["F"]:
         t = uv[f]; x0, y0 = np.floor(t.min(0)).astype(int) - 1; x1, y1 = np.ceil(t.max(0)).astype(int) + 1; x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, S - 1), min(y1, S - 1)
         if x1 - x0 > 200 or x1 <= x0 or y1 <= y0: continue
@@ -264,5 +323,7 @@ for q in prims:
         if abs(den) < 1e-9: continue
         a = ((t[1, 1] - t[2, 1]) * (X - t[2, 0]) + (t[2, 0] - t[1, 0]) * (Y - t[2, 1])) / den; b = ((t[2, 1] - t[0, 1]) * (X - t[2, 0]) + (t[0, 0] - t[2, 0]) * (Y - t[2, 1])) / den; c = 1 - a - b; m = (a > -.02) & (b > -.02) & (c > -.02)
         yy, xx = Y[m].astype(int), X[m].astype(int); Hm[yy, xx] = a[m] * h[f[0]] + b[m] * h[f[1]] + c[m] * h[f[2]]; Px[yy, xx] = a[m][:, None] * q["R0"][f[0]] + b[m][:, None] * q["R0"][f[1]] + c[m][:, None] * q["R0"][f[2]]; Mk[yy, xx] = 255
-    holes = 255 - Mk; Hm = cv2.inpaint((np.clip(Hm / .016 + .5, 0, 1) * 255).astype(np.uint8), cv2.dilate(Mk, np.ones((9, 9))) & holes, 3, cv2.INPAINT_TELEA).astype(np.float32) / 255; np.savez_compressed(DETAIL, h=(Hm - .5) * .016, mask=Mk, pos=Px)
+    if "head" in q["mat"]: baked.update(pos_h=Px, mask_h=Mk); continue
+    holes = 255 - Mk; Hm = cv2.inpaint((np.clip(Hm / .016 + .5, 0, 1) * 255).astype(np.uint8), cv2.dilate(Mk, np.ones((9, 9))) & holes, 3, cv2.INPAINT_TELEA).astype(np.float32) / 255; baked.update(h=(Hm - .5) * .016, mask=Mk, pos=Px)
+np.savez_compressed(DETAIL, **baked)
 print(WHO, "triangles", sum(len(q["F"]) for q in prims), "shoulder width", round(2 * j1["L UpperArm"][0], 3), "morphs", len(targets))
