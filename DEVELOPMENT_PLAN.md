@@ -10,7 +10,7 @@ A one-on-one 3D fighting game for desktop browsers. Rule for every milestone: **
 | `src/ai` | Opponent. Sees the fight late, like a person, and plays through the same inputs |
 | `src/characters` | Roster data, skeleton playback, hit recoil, facial expressions |
 | `src/effects` | Particles, auras, power visuals, impact light |
-| `src/arenas` | Lahore rooftop and Rapier-driven breakable pots |
+| `src/arenas` | Lahore and New York rooftops, Rapier-driven breakable pots and crates |
 | `src/audio` | Mix buses, varied one-shots, voices with lip-sync level, layered music |
 | `src/controls` | Keyboard and gamepad to one input number per step |
 | `src/game` | Render loop, camera, match flow, settings, store |
@@ -30,9 +30,10 @@ Hits are tested against real joint positions exported from the animations (`publ
 | 4 | Combat, training mode, move lists, remapping | Done |
 | 5 | AI with four levels, rounds, timer, results | Done |
 | 6 | Superpowers, ultimates, rage, camera and light changes | Done |
-| 7 | Dorian Kade and Seo-yeon Han | Next |
-| 8 | New York and Japan arenas, weather, day and night | Planned |
-| 9 | Arcade, tournament, local versus | Planned |
+| 7 | Dorian Kade (boxing, shockwave) and Seo-yeon Han (taekwondo, lightning): own bodies, faces, 25 clips each, voices, powers | Done (prototype models) |
+| 8 | New York rooftop: midnight rain, thunder, own music, breakable crates | Done |
+| 8b | Japan arena, day and night versions | Planned |
+| 9 | Arcade, tournament, local versus | Next |
 | 10 | Secret final boss: Ahmed Raza, The Undefeated | Planned, needs arcade mode |
 | 11 | Online rooms with rollback | Planned |
 | 12 | Story scenes, six more fighters and seven more arenas | Planned |

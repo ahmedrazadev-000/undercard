@@ -1,8 +1,8 @@
 #!/bin/sh
-# Rebuild both fighters from source assets. usage: tools/build_fighters.sh <workDir> <cmu data dir> <Rocketbox Professions dir>
-set -e; W=$1; cd "$(dirname "$0")/.."; mkdir -p "$W/tex" public/data
-for w in zaryab aya; do python3 tools/sculpt.py "$W/${w}_base.glb" $w "$W/${w}_body.glb" "$W/${w}_detail.npz"; done
-python3 tools/paint_fighters.py "$3" "$W/tex" "$W"
-python3 tools/build_anims.py "$W/zaryab_body.glb" zaryab "$2" "$W" "$W/zaryab_anim.glb" public/data/zaryab_tracks.json &
-python3 tools/build_anims.py "$W/aya_body.glb" aya "$2" "$W" "$W/aya_anim.glb" public/data/aya_tracks.json; wait
-node tools/pack_fighters.mjs "$W"
+# Rebuild fighters from source assets. usage: tools/build_fighters.sh <workDir> <cmu data dir> <Rocketbox Professions dir> <face donor dir> [fighter ...]
+set -e; W=$1; C=$2; P=$3; D=$4; shift 4; cd "$(dirname "$0")/.."; mkdir -p "$W/tex" public/data; WHO=${*:-zaryab aya dorian seoyeon}
+for w in $WHO; do case $w in dorian) d="$W/m12_donor.glb";; seoyeon) d="$W/f05_donor.glb";; *) d="";; esac; python3 tools/sculpt.py "$W/${w}_base.glb" $w "$W/${w}_body.glb" "$W/${w}_detail.npz" $d; done
+case "$WHO" in *zaryab*|*aya*) (cd tools; python3 paint_fighters.py "$P" "$W/tex" "$W");; esac
+case "$WHO" in *dorian*|*seoyeon*) (cd tools; python3 paint_wave2.py "$P" "$W/tex" "$W" "$D");; esac
+for w in $WHO; do python3 tools/build_anims.py "$W/${w}_body.glb" $w "$C" "$W" "$W/${w}_anim.glb" public/data/${w}_tracks.json; done
+node tools/pack_fighters.mjs "$W" $WHO

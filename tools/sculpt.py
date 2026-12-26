@@ -1,5 +1,5 @@
 """Muscular geometry. Subdivides the mesh, widens the skeleton and pushes real anatomy (delts, pecs, lats, abs, quads ...) out of the surface.
-usage: python sculpt.py base.glb <zaryab|aya> out.glb detail.npz"""
+usage: python sculpt.py base.glb <zaryab|aya|dorian|seoyeon> out.glb detail.npz [face donor.glb]"""
 import sys, json, struct, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scipy.spatial.transform import Rotation as Rot
@@ -8,7 +8,11 @@ SRC, WHO, OUT, DETAIL = sys.argv[1:5]
 BUILDS = {
     "zaryab": dict(shoulder=.034, arm=.17, fore=.17, neck=.17, delt=.030, bi=.020, tri=.022, brach=.013, trap=.034, pec=.028, lat=.034, back=.020, abs=.0075, obl=.008, waist=-.004, glute=.014, quad=.026, ham=.018, calf=.021, thigh=.10, shin=.06, hand=.07, hip=.0),
     "aya":    dict(shoulder=.020, arm=.13, fore=.13, neck=.09, delt=.019, bi=.013, tri=.013, brach=.009, trap=.018, pec=.006, lat=.021, back=.011, abs=.0060, obl=.006, waist=-.003, glute=.013, quad=.024, ham=.015, calf=.016, thigh=.10, shin=.05, hand=.03, hip=.0),
+    "dorian": dict(shoulder=.052, arm=.25, fore=.24, neck=.27, delt=.040, bi=.026, tri=.030, brach=.017, trap=.048, pec=.036, lat=.044, back=.028, abs=.0068, obl=.012, waist=.008, glute=.016, quad=.024, ham=.017, calf=.018, thigh=.12, shin=.07, hand=.14, hip=.0),
+    "seoyeon": dict(shoulder=.012, arm=.08, fore=.09, neck=.05, delt=.014, bi=.008, tri=.009, brach=.006, trap=.011, pec=.003, lat=.014, back=.009, abs=.0066, obl=.004, waist=-.006, glute=.018, quad=.031, ham=.021, calf=.021, thigh=.13, shin=.06, hand=.02, hip=.0),
 }
+SCALE = dict(dorian=1.045, seoyeon=.985).get(WHO, 1.0)
+DONOR = sys.argv[5] if len(sys.argv) > 5 else None
 B = BUILDS[WHO]
 d = open(SRC, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; g = json.loads(d[20:20 + n]); bin_ = d[28 + n:]
 CT = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}; NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -33,6 +37,41 @@ def lbs_dir(V, W, M): T = np.einsum("vj,jab->vab", W, M[:, :3, :3]); return np.e
 for q in prims: M = W0 @ IBM0; q["MP"] = q["P"]; q["P"] = lbs(q["MP"], q["W"], M); q["N"] = lbs_dir(q["N"], q["W"], M); q["M"] = lbs_dir(q["M"], q["W"], M) if q["M"] is not None else None
 J0 = {a: W0[k][:3, 3].copy() for k, a in enumerate(jn)}
 
+# ---------- graft another face onto this head. Rocketbox heads share one UV layout, so matching texture points are matching features ----------
+j1 = {k: v.copy() for k, v in J0.items()}
+FACE_ONLY = WHO == "seoyeon"
+def smooth(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def face_weight(uv):
+    if FACE_ONLY: return 1 - smooth(np.hypot((uv[:, 0] - .5) / .165, (uv[:, 1] - .305) / .200), .72, 1.0)      # features only, keeps this head's own hair
+    return 1 - smooth(uv[:, 1], .40, .52)                                                                     # whole skull, fades out down the neck
+def graft(path):
+    d = open(path, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; G = json.loads(d[20:20 + n]); B2 = d[28 + n:]; NN = G["nodes"]; pp = {c: i for i, x in enumerate(NN) for c in x.get("children", [])}; sk = G["skins"][0]
+    def ac(i): a = G["accessors"][i]; w = NC[a["type"]]; v = G["bufferViews"][a["bufferView"]]; return np.frombuffer(B2, CT[a["componentType"]], a["count"] * w, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, w).astype(np.float64)
+    def wd(i): x = NN[i]; M = np.eye(4); M[:3, :3] = Rot.from_quat(x.get("rotation", [0, 0, 0, 1])).as_matrix() * np.array(x.get("scale", [1, 1, 1])); M[:3, 3] = x.get("translation", [0, 0, 0]); return wd(pp[i]) @ M if i in pp else M
+    WW = np.array([wd(i) for i in sk["joints"]]); names = [NN[i]["name"].replace("Bip01 ", "") for i in sk["joints"]]; M = WW @ ac(sk["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1); JD = {a: WW[k][:3, 3] for k, a in enumerate(names)}
+    pr = next(p for m in G["meshes"] for p in m["primitives"] if "head" in G["materials"][p["material"]]["name"]); A = pr["attributes"]; P, UV, F = ac(A["POSITION"]), ac(A["TEXCOORD_0"]), ac(pr["indices"]).astype(int).reshape(-1, 3); w = np.zeros((len(P), len(M))); jj, ww = ac(A["JOINTS_0"]).astype(int), ac(A["WEIGHTS_0"])
+    for k in range(4): np.add.at(w, (np.arange(len(P)), jj[:, k]), ww[:, k])
+    w /= w.sum(1, keepdims=True); tn = next(m for m in G["meshes"] if pr in m["primitives"])["extras"]["targetNames"]; T = np.stack([lbs_dir(ac(pr["targets"][tn.index(t)]["POSITION"]), w, M) for t in targets], 1); al = J0["Head"] - JD["Head"]; P = lbs(P, w, M) + al
+    q = next(q for q in prims if "head" in q["mat"]); uv = q["UV"]; main = uv[:, 1] < .66; main &= ~((uv[:, 0] < .16) & (uv[:, 1] > .60)); eye = {s: q["W"][:, jn.index(s)] > .5 for s in ("LEye", "REye")}; main &= ~(eye["LEye"] | eye["REye"])
+    # exact barycentric lookup of each vertex in the donor's texture layout
+    Fm = F[(UV[F][:, :, 1] < .66).all(1) & ~((UV[F][:, :, 0] < .16) & (UV[F][:, :, 1] > .60)).any(1)]; a, b, c = UV[Fm[:, 0]], UV[Fm[:, 1]], UV[Fm[:, 2]]; den = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1]); ok = np.abs(den) > 1e-12; Fm, a, b, c, den = Fm[ok], a[ok], b[ok], c[ok], den[ok]
+    D = np.zeros_like(q["P"]); DM = np.zeros_like(q["M"]); W = np.where(main, face_weight(uv), 0); ear = main & ((np.hypot((uv[:, 0] - .24) / .055, (uv[:, 1] - .345) / .095) < 1) | (np.hypot((uv[:, 0] - .76) / .055, (uv[:, 1] - .345) / .095) < 1))
+    for i in np.where(main & ~ear & (W > 0))[0]:
+        u = uv[i]; l0 = ((b[:, 1] - c[:, 1]) * (u[0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (u[1] - c[:, 1])) / den; l1 = ((c[:, 1] - a[:, 1]) * (u[0] - c[:, 0]) + (a[:, 0] - c[:, 0]) * (u[1] - c[:, 1])) / den; l2 = 1 - l0 - l1; k = np.argmax(np.minimum(np.minimum(l0, l1), l2)); l = np.clip([l0[k], l1[k], l2[k]], 0, 1); l /= l.sum(); D[i] = l @ P[Fm[k]] - q["P"][i]; DM[i] = np.einsum("k,kts->ts", l, T[Fm[k]]) - q["M"][i]
+    near = np.where(main & ~ear & (W > .5))[0]
+    for i in np.where(ear)[0]: r = np.linalg.norm(q["P"][near] - q["P"][i], axis=1); g_ = np.exp(-(r / .022) ** 2) + 1e-12; D[i] = (g_[:, None] * D[near]).sum(0) / g_.sum()
+    lips = main & (np.abs(uv[:, 0] - .5) < .07) & (np.abs(uv[:, 1] - .405) < .03); inner = ~main & ~eye["LEye"] & ~eye["REye"] & (uv[:, 0] < .16); D[inner] = D[lips].mean(0); W[inner] = 1
+    for s in eye: D[eye[s]] = JD[s] + al - J0[s]; W[eye[s]] = 1; j1[s] = JD[s] + al
+    _, weld = np.unique(np.round(q["P"] * 5000).astype(np.int64), axis=0, return_inverse=True); weld = weld.ravel(); cnt = np.bincount(weld).astype(float)      # texture seams must move as one
+    for arr in (D := D * W[:, None], DM := DM * W[:, None, None]):
+        acc_ = np.zeros((len(cnt),) + arr.shape[1:]); np.add.at(acc_, weld, arr); arr[:] = (acc_ / cnt.reshape((-1,) + (1,) * (arr.ndim - 1)))[weld]
+    q["P"] = q["P"] + D; q["M"] = q["M"] + DM; W = np.minimum(1, W); print(WHO, "face graft: mean move", round(float(np.linalg.norm(D[main & (W > .9)], axis=1).mean() * 1000), 1), "mm, max", round(float(np.linalg.norm(D[main & (W > .9)], axis=1).max() * 1000), 1), "mm")
+    # refresh normals across seams, because the head changed shape
+    inv = weld; f = q["F"]; fn = np.cross(q["P"][f[:, 1]] - q["P"][f[:, 0]], q["P"][f[:, 2]] - q["P"][f[:, 0]]); an = np.zeros((inv.max() + 1, 3))
+    for k in range(3): np.add.at(an, inv[f[:, k]], fn)
+    nn = an[inv]; nl = np.linalg.norm(nn, axis=1, keepdims=True); keep = (W > .02)[:, None] & (nl > 1e-14); q["N"] = np.where(keep, nn / np.maximum(nl, 1e-14), q["N"])
+if DONOR: graft(DONOR); J0.update({k: j1[k] for k in ("LEye", "REye")})
+
 # ---------- subdivide with curved (Phong) midpoints, so silhouettes become round ----------
 def subdivide(q, alpha=.72):
     F, P, Nn = q["F"], q["P"], q["N"] / np.linalg.norm(q["N"], axis=1, keepdims=True); E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); u, inv = np.unique(E, axis=0, return_inverse=True); inv = inv.ravel(); a, b = u[:, 0], u[:, 1]; mid = (P[a] + P[b]) / 2
@@ -45,7 +84,6 @@ for q in prims:
     if "opacity" not in q["mat"]: subdivide(q)
 
 # ---------- wider shoulder girdle: move joints, then let the skin follow ----------
-j1 = {k: v.copy() for k, v in J0.items()}
 def shift(root, delta):
     ids = [root]; 
     for a in jn:
@@ -108,13 +146,31 @@ def anatomy(P, q, detail=False):
 for q in prims:
     if "opacity" in q["mat"]: continue
     q["R0"] = q["P"].copy(); q["P"] = q["P"] + anatomy(q["P"], q)
-if WHO == "zaryab":   # loose fight shorts: a real cloth layer standing off the thigh
+def shoes(top):
+    """Turns bare feet into fitted fight shoes: every cross-section is pushed out to its own smooth hull, which also closes the toes."""
     for q in prims:
         if "body" not in q["mat"]: continue
-        UVv = q["UV"][:, 1]; UVu = q["UV"][:, 0]; col = (UVu < .305) | (UVu > .695); s = col * sm(UVv, .036, .046) * (1 - sm(UVv, .232, .238)); flare = np.interp(UVv, [.04, .10, .235], [.004, .014, .030]); x = q["P"][:, 0]; Lg = np.where(x > 0, jt["L Thigh"][0], jt["R Thigh"][0]); r = q["P"] - np.c_[Lg, q["P"][:, 1], np.full(len(x), jt["L Thigh"][2])]; inn = (np.sign(x) * r[:, 0] < 0) * .75; q["P"] = q["P"] + (s * flare * (1 - inn))[:, None] * L2(np.c_[r[:, 0], 0 * x, r[:, 2]] + 1e-9)
+        P = q["P"]
+        for s in "LR":
+            m = (wsum(q, [f"{s} Foot", f"{s} Toe0"]) + wsum(q, [f"{s} Calf"]) * (P[:, 1] < top + .02) > .5) & (P[:, 1] < top + .02); idv = np.where(m)[0]; V = P[idv].copy(); an = jt[f"{s} Foot"]; tn = jt[f"{s} Toe0"]; low = V[:, 1] < an[1] + .005
+            # foot: sections along the sole. ankle and shaft: sections by height
+            for part, ax_ in ((low, 2), (~low, 1)):
+                K = np.where(part)[0]
+                if len(K) < 20: continue
+                A = V[K]; h = A[:, ax_]; o = [i for i in range(3) if i != ax_]; bins = np.linspace(h.min(), h.max(), 60); cen = np.stack([np.interp(h, bins, np.convolve(np.pad([(lambda s_: (s_.max() + s_.min()) / 2 if len(s_) else np.nan)(A[np.abs(h - t) < .014][:, k]) for t in bins], 3, "edge"), np.ones(7) / 7, "valid")) for k in o], 1); d = A[:, o] - cen; r = np.linalg.norm(d, axis=1) + 1e-9; th = np.arctan2(d[:, 1], d[:, 0]); R2 = np.zeros(len(K))
+                for i in range(len(K)):
+                    dt = np.abs((th - th[i] + np.pi) % (2 * np.pi) - np.pi); g_ = np.exp(-(dt / .32) ** 2 - ((h - h[i]) / .013) ** 2); near = g_ > .10; R2[i] = (g_[near] * np.maximum(r[near], np.percentile(r[near], 72))).sum() / g_[near].sum()
+                rn = np.maximum(r * .55 + R2 * .45, R2) + .005; A2 = A.copy(); A2[:, o] = cen + d / r[:, None] * rn[:, None]; V[K] = A2
+            fade = 1 - sm(P[idv][:, 1], top - .02, top + .01); V[:, 1] = np.maximum(V[:, 1], .001); q["P"][idv] = P[idv] * (1 - fade[:, None]) + V * fade[:, None]
+if WHO == "dorian": shoes(.27)
+if WHO == "seoyeon": shoes(.13)
+if WHO in ("zaryab", "dorian"):   # loose fight shorts: a real cloth layer standing off the thigh
+    for q in prims:
+        if "body" not in q["mat"]: continue
+        UVv = q["UV"][:, 1]; UVu = q["UV"][:, 0]; col = (UVu < .305) | (UVu > .695); s = col * sm(UVv, .036, .046) * (1 - sm(UVv, .232, .238)); flare = np.interp(UVv, [.04, .10, .235], [.004, .014, .030] if WHO == 'zaryab' else [.007, .022, .046]); x = q["P"][:, 0]; Lg = np.where(x > 0, jt["L Thigh"][0], jt["R Thigh"][0]); r = q["P"] - np.c_[Lg, q["P"][:, 1], np.full(len(x), jt["L Thigh"][2])]; inn = (np.sign(x) * r[:, 0] < 0) * .75; q["P"] = q["P"] + (s * flare * (1 - inn))[:, None] * L2(np.c_[r[:, 0], 0 * x, r[:, 2]] + 1e-9)
 
 # ---------- rebuild smooth normals across UV seams ----------
-allP = np.concatenate([q["P"] for q in prims if "opacity" not in q["mat"]]); key = np.round(np.concatenate([q["R0"] for q in prims if "R0" in q]) * 20000).astype(np.int64); _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); acc_n = np.zeros((inv.max() + 1, 3)); o = 0
+key = np.round(np.concatenate([q["R0"] for q in prims if "R0" in q]) * 20000).astype(np.int64); _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); acc_n = np.zeros((inv.max() + 1, 3)); o = 0
 for q in prims:
     if "R0" not in q: continue
     f = q["F"]; P = q["P"]; fn = np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]])
@@ -124,6 +180,9 @@ for q in prims:
     if "R0" in q: q["N"] = L2(acc_n[inv[q["o"]:q["o"] + len(q["P"])]] + 1e-12)
     else: q["N"] = L2(q["N"])
 # ---------- new skeleton rest pose ----------
+if SCALE != 1:
+    for q in prims: q["P"] = q["P"] * SCALE; q["M"] = q["M"] * SCALE if q["M"] is not None else None
+    j1 = {k: v * SCALE for k, v in j1.items()}
 W1 = W0.copy()
 for k, a in enumerate(jn): W1[k][:3, 3] = j1[a]
 Wn = {J[k]: W1[k] for k in range(len(J))}

@@ -1,8 +1,8 @@
-// Attaches painted textures, prunes, quantises and writes public/models/<id>.glb. usage: node pack_fighters.mjs <workDir>
+// Attaches painted textures, prunes, quantises and writes public/models/<id>.glb. usage: node pack_fighters.mjs <workDir> [fighter ...]
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { prune, dedup, quantize, resample, sparse } from '@gltf-transform/functions'; import sharp from 'sharp'; import fs from 'node:fs';
 const W = process.argv[2], io = new NodeIO().registerExtensions(ALL_EXTENSIONS); fs.mkdirSync('public/models', { recursive: true });
-for (const id of ['zaryab', 'aya']) {
+const ids = process.argv.slice(3); for (const id of ids.length ? ids : ['zaryab', 'aya', 'dorian', 'seoyeon']) {
   const doc = await io.read(`${W}/${id}_anim.glb`), root = doc.getRoot();
   const tex = async (n, q) => doc.createTexture(n).setMimeType('image/webp').setImage(await sharp(`${W}/tex/${n}.png`).webp({ quality: q }).toBuffer());
   for (const m of root.listMaterials()) {

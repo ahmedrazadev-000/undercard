@@ -77,4 +77,30 @@ v = Song(120, 6); [v.note(i, m, t, d, g, p, .8) for i, p, g in (("brass_section"
 l = Song(66, 4); [l.note(i, m, t, d, g, p, 1, .15) for i, p, g in (("cello", -.2, .7), ("string_ensemble_1", .1, .45)) for t, d, ms in ((0, 2, (50, 57, 65)), (2, 2, (48, 55, 63)), (4, 4, (46, 53, 62))) for m in ms]; [l.note("shakuhachi", m, t, d, .5, .2, .8, .08) for t, d, m in ((.5, 1.5, 77), (2, 1.5, 75), (4, 3, 74))]; l.note("taiko_drum", 36, 0, 3, .9); l.note("taiko_drum", 36, 4, 3, .7); save("defeat", norm(l.done(False, .4), .85)[:int(8 * SR)] * np.linspace(1, 0, int(8 * SR))[:, None] ** .4, "112k", False)
 for fn, inst, ms in (("accent_fire", "shanai", (62, 63, 66)), ("accent_ice", "shakuhachi", (74, 75, 81))):
     a = Song(120, 2); a.put(riser(1.1), 0, .5); a.note("orchestra_hit", 50, 2.2, 1.5, .9); [a.note("brass_section", m, 2.2, 1.4, .6) for m in (38, 50, 57)]; a.note("timpani", 38, 2.2, 3, 1); a.note("taiko_drum", 38, 2.2, 3, 1.1); [a.note(inst, m, .2 + k * .55, .6, .6, .2, .4) for k, m in enumerate(ms)]; a.note("choir_aahs", 62, 2.2, 2.5, .6, 0, .8); save(fn, norm(a.done(False, .4), .95)[:int(3.4 * SR)] * np.linspace(1, 0, int(3.4 * SR))[:, None] ** .3, "112k", False)
+for fn, inst, ms in (("accent_shock", "trombone", (50, 53, 56)), ("accent_bolt", "koto", (74, 77, 81))):
+    a = Song(120, 2); a.put(riser(1.1), 0, .5); a.note("orchestra_hit", 50, 2.2, 1.5, .9); [a.note("brass_section", m, 2.2, 1.4, .6) for m in (38, 50, 57)]; a.note("timpani", 38, 2.2, 3, 1); a.note("taiko_drum", 38, 2.2, 3, 1.1); [a.note(inst, m, .2 + k * .55, .6, .75, .2, .4) for k, m in enumerate(ms)]; a.note("choir_aahs", 62, 2.2, 2.5, .6, 0, .8); save(fn, norm(a.done(False, .4), .95)[:int(3.4 * SR)] * np.linspace(1, 0, int(3.4 * SR))[:, None] ** .3, "112k", False)
+# ---------- battle: New York rooftop, boom-bap at 96 bpm with swing, three synced layers ----------
+BPM, BARS = 96, 12; sw = .085; rt = [0, 0, -4, -2] * 3; Cm = lambda d, o=0: 48 + 12 * (o + d // 7) + [0, 2, 3, 5, 7, 8, 10][d % 7]
+BIG = drum(135, 41, .22, .7, .7); CRK = drum(210, 165, .06, .3, 1.2) * .9 + np.pad(tick(1300, .085, .28), ((0, int(.3 * SR) - int(.28 * SR)), (0, 0))) * 2.3
+dr = Song(BPM, BARS)
+for b in range(BARS):
+    B = b * 4
+    for t, v in ((0, 1), (.75 + sw, .55), (2.25 + sw, .9), (2.5, .7)) + (((3.75 + sw, .6),) if b % 2 else ()): dr.put(BIG, B + t, 1.05 * v)
+    for t in (1, 3): dr.put(CRK, B + t, .85, .04)
+    if b % 4 == 3: dr.put(CRK, B + 3.75 + sw, .4, .04); dr.put(CRK, B + 3.5, .28, .04)
+    for k in range(8): dr.put(HAT if k != 5 else OPEN, B + k / 2 + (sw if k % 2 else 0), .34 if k % 2 == 0 else .24, .25)
+    for k in (3, 11, 14): dr.put(HAT, B + k / 4 + sw, .13, .3)
+save("ny_drums", norm(dr.done(wet=.10), drive=1.6))
+me = Song(BPM, BARS); riff = [[(0, .7, 0), (.75 + sw, .4, 2), (1.5, .4, 4), (2.25 + sw, .9, 3)], [(0, .7, 0), (.75 + sw, .4, 2), (1.5, .4, 6), (2.5, 1.2, 4)], [(0, .7, 5), (1, .4, 4), (1.75 + sw, .4, 2), (2.5, 1.2, 3)], [(0, .9, 1), (1.25 + sw, .4, 2), (2, 1.6, 0)]]
+for b in range(BARS):
+    B, r = b * 4, 48 + rt[b]; [me.note("contrabass", r - 12 + x, B + t, l, 1.0, 0, .12) for t, l, x in ((0, .7, 0), (.75 + sw, .3, 0), (1.5, .5, 7), (2.25 + sw, .4, 12), (2.5, .5, 10), (3.5, .4, 7))]; [me.note("pizzicato_strings", r + 12 + x, B + t, .4, .42, -.35 + t / 6, .2) for t, x in ((.5 + sw, 7), (1.5, 12), (2.5 + sw, 10), (3.5, 7))]
+    for x in (0, 3 if rt[b] == 0 else 4, 7): me.note("string_ensemble_1", r + 12 + x, B, 4, .17, .2 - x / 20, .5, .3)
+    if b % 12 >= 4: [me.note("trombone", Cm(d, 0) + 12 * (b >= 8), B + t, l, .50, .18, .12, .02) for t, l, d in riff[b % 4]]
+    else: [me.note("brass_section", Cm(d, 0), B + t, l * .6, .34, .18, .1) for t, l, d in riff[b % 4][:2]]
+    if b >= 8: [me.note("electric_guitar_muted", r + 12 + x, B + k / 4 + (sw if k % 2 else 0), .2, .26, -.45, .05) for k, x in enumerate((0, 0, 7, 0, 10, 0, 7, 0, 0, 0, 7, 0, 12, 10, 7, 0))]
+save("ny_melody", norm(me.done(wet=.16)))
+cr = Song(BPM, BARS)
+for b in range(BARS):
+    B, r = b * 4, 48 + rt[b]; [cr.note("tremolo_strings", r + x, B, 4, .42, x / 26 - .4, .4, .05) for x in (12, 19, 24, 25 if b % 4 == 3 else 27)]; [cr.note("brass_section", r + x, B + t, .35, .52, .15) for t in (0, .75 + sw, 2.5) for x in (0, 7, 12)]; [cr.put(HAT, B + k / 4 + (sw if k % 2 else 0), .30 + .14 * (k % 4 == 0), -.3 + .6 * (k % 2)) for k in range(16)]; [cr.note("timpani", 36 + (3 if t == 3 else 0), B + t, 1, .8) for t in (0, 1.5, 3)]; cr.note("tubular_bells", 60, B, 4, .30, .3, .8) if b % 2 == 0 else None
+save("ny_critical", norm(cr.done(wet=.2)))
 json.dump(META, open(f"{OUT}/music.json", "w"))

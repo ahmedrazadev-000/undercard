@@ -34,3 +34,17 @@ S = 512; img = np.zeros((S, S, 3), np.float32); wn = np.zeros_like(img); n = 16
 for i in range(n):
     for j in range(n): x, y = j * 32, i * 32; on = rng.random() < .34; c = [C(1, .62, .28), C(1, .78, .46), C(.75, .86, 1)][rng.choice(3, p=[.55, .35, .10])] * rng.uniform(.35, 1); ww, hh = rng.integers(9, 15), rng.integers(13, 20); wn[y + 7:y + 7 + hh, x + 9:x + 9 + ww] = c if on else 0
 g = fbm(S, 6, 8, .6, 41)[..., None]; w("city_e", cv2.GaussianBlur(wn, (0, 0), .8)); w("city", C(.30, .24, .20) * (.6 + .6 * g) * (1 - .55 * (cv2.GaussianBlur((wn.sum(2) > 0).astype(np.float32), (0, 0), 1)[..., None])))
+# ---------- New York: wet tar roof, 16 m across, with a worn painted ring and square, seams and puddles ----------
+S = 2048; yy, xx = (np.mgrid[0:S, 0:S].astype(np.float32) + .5) / S * M - M / 2; R = np.hypot(xx, yy); A = np.arctan2(yy, xx); g1, g2, g3 = fbm(S, 8, 6, .62, 51), fbm(S, 8, 60, .75, 52), fbm(S, 5, 5, .52, 53); grit = np.random.default_rng(54).random((S, S)).astype(np.float32); grit = cv2.GaussianBlur(grit, (0, 0), .9); grit = (grit - grit.mean()) / grit.std()
+sheet = (xx + 40.4) / 1.02; sid = sheet.astype(int); sx = sheet % 1; tone = np.random.default_rng(55).random(200)[sid].astype(np.float32); cross = ((yy + 30 + tone * 5) / 4.2) % 1; seam = np.maximum(1 - sm(np.minimum(sx, 1 - sx) * 1.02, .010, .034), 1 - sm(np.minimum(cross, 1 - cross) * 4.2, .010, .034)); col = C(.105, .112, .125) * (.74 + .40 * g1 + .16 * tone + .055 * grit)[..., None]; col = col * (1 - seam[..., None] * .55); patch = sm(fbm(S, 4, 4, .5, 56), .70, .72); col = col * (1 - patch[..., None] * .35)
+def paint(mask, c, k=.82): global col; wear = np.clip(k - .75 * sm(g1, .50, .74) - .45 * sm(g2, .55, .78), 0, 1) * mask; col = col * (1 - wear[..., None]) + c * (.75 + .3 * g2[..., None]) * wear[..., None]
+yel, wht, red = C(.78, .52, .10), C(.62, .62, .60), C(.50, .09, .06); paint(line(R - 6.35, .075), yel); paint(line(R - 1.45, .05), wht, .9); ha = (A * 40 / (2 * np.pi)) % 1; paint((np.abs(R - 6.62) < .15) * sm(.25 - np.abs(ha - .5), 0, .03), yel)
+sq = np.maximum(np.abs(xx), np.abs(yy)); rot = np.maximum(np.abs(xx + yy), np.abs(xx - yy)) / np.sqrt(2); paint(line(rot - 3.55, .05), wht, .8); paint(np.maximum(line(xx, .035), line(yy, .035)) * (R < 1.45), wht, .85); paint((R < .55).astype(np.float32), red, .9); paint(line(R - .55, .04), wht, .95)
+wet = np.clip(sm(g3 + .05 * g1, .34, .62), 0, 1) * (1 - .20 * sm(grit, 0, 2)); pud = sm(g3 + .05 * g1, .60, .645); col = col * (1 - .40 * wet[..., None]); hgt = (g2 * .22 + grit * .035) * (1 - pud) + seam * .30 * (1 - pud) + patch * .25; w("roof", col, 84); w("roof_n", cv2.resize(nrm(hgt, 2.4), (1024, 1024), interpolation=cv2.INTER_AREA)); orm("roof_orm", np.clip(.95 - .50 * wet + .02 * grit, .2, 1) * (1 - pud) + .035 * pud, .8 + .2 * (1 - seam), 1024)
+# office tower windows: tighter grid, cooler light
+S = 512; wn = np.zeros((S, S, 3), np.float32); r5 = np.random.default_rng(57)
+for i in range(32):
+    lit = r5.random() < .22
+    for j in range(32):
+        on = r5.random() < (.72 if lit else .20); x, y = j * 16, i * 16; c = [C(1, .78, .50), C(.86, .92, 1), C(1, .90, .72)][r5.choice(3, p=[.45, .25, .30])] * r5.uniform(.25, 1); wn[y + 4:y + 12, x + 3:x + 13] = c if on else 0
+g = fbm(S, 6, 8, .6, 58)[..., None]; w("tower_e", cv2.GaussianBlur(wn, (0, 0), .6)); w("tower", C(.15, .16, .19) * (.6 + .6 * g))

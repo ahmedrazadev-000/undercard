@@ -65,12 +65,21 @@ def crowd():
     rev = lambda x: lp(room(x, .5, 1.6, 1.4), 4200)[:len(x)]
     ch = [rev(lay(v, 2.8, 150, lambda: abs(rng.normal(0, .55)) % 2) * np.exp(-np.maximum(T(2.8) - .9, 0) / .7)) for _ in range(2)]; gasp = [rev(lay(v, 1.4, 60, lambda: u(0, .25)) * env(1.4, .05, .35))]; mur = loop(rev(lay(w, 12.6, 150, lambda: u(0, 11.5)) + .35 * lay(v, 12.6, 26, lambda: u(0, 11.5))), 1.6); return ch, gasp, mur
 c, gs, mu = crowd(); S["cheer"], S["gasp"], S["murmur"] = c, gs, [mu]
-gain = dict(uiMove=.5, uiBack=.6, step=.45, wind=.6, murmur=.6, whooshLight=.55, whooshHeavy=.75, land=.7, jump=.6, block=.75)
+def zap(d, r, dens=90): t = T(d); buzz = np.sign(np.sin(2 * np.pi * 118 * t + 5 * np.sin(2 * np.pi * 31 * t))) * bp(N(d), 1200, 9000); return bp(buzz, 900, 9500) * env(d, .002, r) * (.55 + .45 * (lp(N(d), 55) > 0)) + pops(d, dens, 2500, 11000, .002) * env(d, .001, r * 1.4) * 2.2
+def rip(d): t = T(d); return hp(N(d), 1100) * env(d, .0004, .035) * 2.4 + bp(N(d), 300, 4200) * env(d, .001, .12) * (1 + .8 * np.sin(2 * np.pi * 57 * t)) + thump(d, 120, 30, .26, 9) * 1.5
+S["shockCast"] = [mix((thump(.9, 40, 74, .30, 4) * 1.1, 0), (lp(N(.8), 500) * env(.8, .35, .12) * .8, 0), (whoosh(.5, 120, 700, .75) * .7, .15)) for _ in range(2)]
+S["shockBurst"] = [room(sat(mix((thump(1.1, 105, 28, .30, 10) * 1.5, 0), (lp(N(.3), 900) * env(.3, .0008, .05) * 1.4, 0), (hp(N(.05), 2200) * env(.05, .0004, .009), 0), (whoosh(.45, 90, 500, .2) * .6, .03)), 2.6), .28, .3, .7) for _ in range(2)]
+S["quake"] = [room(sat(mix((thump(1.7, 88, 25, .5, 6) * 1.7, 0), (pops(1.1, 130, 500, 3200, .012) * 1.8, .04), (lp(N(1.4), 260) * env(1.4, .02, .42) * 1.5, .02), (bell(196, 1.4) * .35, 0)), 2.2), .4, .35, 1.0)]
+S["zapCast"] = [mix((zap(.55, .22, 60) * .8, 0), (whoosh(.4, 1500, 6000, .7) * .3, 0)) for _ in range(2)]; S["zapBurst"] = [room(sat(mix((rip(.5) * .7, 0), (zap(.5, .10, 140), .01)), 2.2), .16, .25, .5) for _ in range(3)]
+S["strike"] = [room(sat(mix((rip(1.0), 0), (zap(.6, .14, 160) * .8, .01), (thump(1.4, 70, 26, .45, 5) * 1.4, .03), (lp(N(1.3), 340) * env(1.3, .03, .35) * 1.2, .05)), 2.4), .45, .4, 1.1) for _ in range(3)]
+S["thunder"] = [lp(room(mix((lp(N(4.5), 190) * env(4.5, .25, 1.1) * (1 + .7 * lp(N(4.5), 5) / .02), 0), (thump(2.2, 48, 24, .8, 3) * .6, .1)), .9, .9, 1.6), 420) for _ in range(2)]
+rn = N(10.6); S["rain"] = [loop(bp(rn, 1400, 9000) * .55 + lp(N(10.6), 900) * .30 + pops(10.6, 420, 1800, 7000, .0016) * .9)]
+gain = dict(uiMove=.5, rain=.55, thunder=.9, uiBack=.6, step=.45, wind=.6, murmur=.6, whooshLight=.55, whooshHeavy=.75, land=.7, jump=.6, block=.75)
 out, idx, t = [np.zeros(int(.05 * SR))], {}, .05
 for k, vs in S.items():
     for x in vs: x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * .92 * gain.get(k, 1); n = min(300, len(x) // 8); 
     for x in vs:
-        x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * .92 * gain.get(k, 1); lp_ = k in ("wind", "murmur"); n = min(400, len(x) // 8)
+        x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * .92 * gain.get(k, 1); lp_ = k in ("wind", "murmur", "rain"); n = min(400, len(x) // 8)
         if not lp_: x[-n:] *= np.linspace(1, 0, n)
         idx.setdefault(k, []).append([round(t, 4), round(len(x) / SR, 4)]); pad = np.zeros(int(.08 * SR)); out += [x, pad]; t += (len(x) + len(pad)) / SR
 y = np.concatenate(out); subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "112k", f"{OUT}/sfx.mp3"], input=y.astype("<f4").tobytes(), check=True); json.dump(idx, open(f"{OUT}/sfx.json", "w"), separators=(",", ":")); print("sfx", round(t, 1), "s", sum(map(len, idx.values())), "sounds in", len(idx), "groups")

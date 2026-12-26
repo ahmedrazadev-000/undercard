@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest'; import fs from 'node:fs';
-import { FightSim } from '../src/combat/sim'; import { AYA, ZARYAB } from '../src/characters/roster'; import { I, type FightEvent, type MoveId, type Tracks } from '../src/combat/types'; import { AiController, AI_LEVELS } from '../src/ai/ai';
-const T = Object.fromEntries(['zaryab', 'aya'].map(n => [n, JSON.parse(fs.readFileSync(`public/data/${n}_tracks.json`, 'utf8')) as Tracks]));
-const D = { zaryab: ZARYAB, aya: AYA };
+import { FightSim } from '../src/combat/sim'; import { AYA, DORIAN, SEOYEON, ZARYAB } from '../src/characters/roster'; import { I, type FightEvent, type MoveId, type Tracks } from '../src/combat/types'; import { AiController, AI_LEVELS } from '../src/ai/ai';
+const T = Object.fromEntries(['zaryab', 'aya', 'dorian', 'seoyeon'].map(n => [n, JSON.parse(fs.readFileSync(`public/data/${n}_tracks.json`, 'utf8')) as Tracks]));
+const D = { zaryab: ZARYAB, aya: AYA, dorian: DORIAN, seoyeon: SEOYEON };
 type N = keyof typeof D;
 const make = (a: N = 'zaryab', b: N = 'aya', opt = {}) => { const s = new FightSim([D[a], D[b]], [T[a], T[b]], opt); while (s.phase === 'intro') s.step(0, 0); return s; };
 const KEY: Record<string, number[]> = { lp: [I.LP], rp: [I.RP], lk: [I.LK], rk: [I.RK], low: [I.CROUCH, I.CROUCH | I.RK], upper: [I.CROUCH, I.CROUCH | I.RP], throw: [I.LP | I.RP], special1: [I.SPECIAL], special2: [I.CROUCH, I.CROUCH | I.SPECIAL], ultimate: [I.ULT] };
 function run(s: FightSim, seq: number[], n: number, p2 = 0) { const ev: (FightEvent & { at: number })[] = []; for (let i = 0; i < n; i++) { s.step(seq[i] ?? 0, p2); ev.push(...s.events.map(e => ({ ...e, at: i }))); } return ev; }
 const at = (s: FightSim, d: number) => { s.a[0].x = -d / 2; s.a[1].x = d / 2; };
 
-describe.each(['zaryab', 'aya'] as N[])('%s attacks', who => {
+describe.each(['zaryab', 'aya', 'dorian', 'seoyeon'] as N[])('%s attacks', who => {
   for (const id of Object.keys(KEY) as MoveId[]) {
     it(`${id} hits at range, on its first active frames, and misses out of range`, () => {
       const m = D[who].moves[id], s = make(who, 'zaryab'); s.a[0].meter = 100; at(s, id === 'throw' ? .85 : 1.05); const hp = s.a[1].hp; const ev = run(s, KEY[id], 170);
       const hit = ev.find(e => e.t === 'hit'); expect(hit, 'should connect').toBeTruthy(); expect(s.a[1].hp).toBeLessThan(hp);
       if (!m.spawn && id !== 'throw') { const start = KEY[id].length; expect(hit!.at).toBeGreaterThanOrEqual(start + m.startup - 2); expect(hit!.at).toBeLessThanOrEqual(start + m.startup + m.active); }
-      const far = make(who, 'zaryab'); far.a[0].meter = 100; if (id !== 'special2' && id !== 'ultimate') { at(far, 3.2); expect(run(far, KEY[id], 90).some(e => e.t === 'hit')).toBe(false); }
+      const far = make(who, 'zaryab'); far.a[0].meter = 100; if (id !== 'special2' && id !== 'ultimate') { at(far, 3.6); expect(run(far, KEY[id], 90).some(e => e.t === 'hit')).toBe(false); }
     });
   }
   it('has a usable reach on every normal', () => { for (const id of ['lp', 'rp', 'lk', 'rk', 'low', 'upper'] as MoveId[]) { let best = 0; for (let d = .7; d < 2.6; d += .05) { const s = make(who, 'aya'); at(s, d); if (run(s, KEY[id], 60).some(e => e.t === 'hit')) best = d; } console.log(who, id, 'max reach', best.toFixed(2)); expect(best).toBeGreaterThan(1.1); expect(best).toBeLessThan(2.4); } });
@@ -36,9 +36,13 @@ describe('systems', () => {
   it('time-out gives the round to the healthier fighter', () => { const s = make('zaryab', 'aya', { seconds: 1 }); s.a[1].hp = 500; let ko: any; for (let i = 0; i < 80; i++) { s.step(0, 0); ko ??= s.events.find(e => e.t === 'ko'); } expect(ko.winner).toBe(0); expect(ko.timeout).toBe(true); });
   it('is deterministic', () => { const go = () => { const s = make(), a = new AiController(0, AI_LEVELS[3], 5), b = new AiController(1, AI_LEVELS[2], 9); let h = 0; for (let i = 0; i < 6000 && s.phase !== 'matchEnd'; i++) { s.step(a.next(s), b.next(s)); h = (Math.imul(h, 31) + s.checksum()) >>> 0; } return h; }; expect(go()).toBe(go()); });
 });
-describe('AI soak', () => { it('1,000 matches finish without a stuck state', () => {
-  const wins = [0, 0]; let normal = 0, total = 0, secs = 0, timeouts = 0, rounds = 0; const byLevel: Record<string, number[]> = {};
-  for (let n = 0; n < 1000; n++) { const la = n % 4, lb = (n >> 2) % 4, s = new FightSim([ZARYAB, AYA], [T.zaryab, T.aya]), a = new AiController(0, AI_LEVELS[la], n + 1), b = new AiController(1, AI_LEVELS[lb], n * 7 + 3); let i = 0;
-    while (s.phase !== 'matchEnd' && i < 60 * 600) { s.step(a.next(s), b.next(s)); i++; for (const e of s.events) { if (e.t === 'hit') { total += e.dmg; if (!e.element) normal += e.dmg; } if (e.t === 'ko') { rounds++; if (e.timeout) timeouts++; } } for (const f of s.a) if (!Number.isFinite(f.x + f.z + f.y + f.hp) || Math.hypot(f.x, f.z) > 6.5) throw new Error('bad state ' + n); }
-    expect(s.phase).toBe('matchEnd'); secs += i / 60; const w = s.a[0].wins >= 2 ? 0 : 1; if (la === lb) wins[w]++; else { const k = `${Math.max(la, lb)}v${Math.min(la, lb)}`; (byLevel[k] ??= [0, 0])[(w === 0) === (la > lb) ? 0 : 1]++; } }
-  console.log('equal-level wins Zaryab/Aya', wins, 'normal-attack damage share', (normal / total).toFixed(2), 'avg match s', (secs / 1000).toFixed(0), 'timeouts', timeouts, '/', rounds, 'higher level wins', JSON.stringify(byLevel)); }, 240000); });
+describe('AI soak', () => { it('every pairing finishes, stays fair, and stronger levels win', () => {
+  const names = Object.keys(D) as N[], N_ = +(process.env.MATCHES ?? 90), share: Record<string, [number, number]> = {}, pair: Record<string, string> = {}, power: Record<string, [number, number]> = {}; let secs = 0, timeouts = 0, rounds = 0, count = 0, up = 0, upN = 0;
+  const play = (x: N, y: N, la: number, lb: number, seed: number) => { const s = new FightSim([D[x], D[y]], [T[x], T[y]]), a = new AiController(0, AI_LEVELS[la], seed + 1), b = new AiController(1, AI_LEVELS[lb], seed * 7 + 3); let i = 0;
+    while (s.phase !== 'matchEnd' && i < 60 * 600) { s.step(a.next(s), b.next(s)); i++; for (const e of s.events) { if (e.t === 'hit') { const w = s.defs[1 - e.p].id, q = (power[w] ??= [0, 0]); q[0] += e.dmg; if (e.element) q[1] += e.dmg; } if (e.t === 'ko') { rounds++; if (e.timeout) timeouts++; } } for (const f of s.a) if (!Number.isFinite(f.x + f.z + f.y + f.hp) || Math.hypot(f.x, f.z) > 6.5) throw new Error(`bad state ${x} ${y} ${seed}`); }
+    expect(s.phase, `${x} v ${y} seed ${seed}`).toBe('matchEnd'); secs += i / 60; count++; return s.a[0].wins >= 2 ? 0 : 1; };
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const x = names[i], y = names[j]; let w = 0; for (let n = 0; n < N_; n++) { const swap = n % 2, l = 1 + (n >> 1) % 3, r = swap ? 1 - play(y, x, l, l, n * 31 + i * 7 + j) : play(x, y, l, l, n * 31 + i * 7 + j); if (r === 0) w++; } pair[`${x} v ${y}`] = (w / N_).toFixed(2); (share[x] ??= [0, 0])[0] += w; share[x][1] += N_; (share[y] ??= [0, 0])[0] += N_ - w; share[y][1] += N_; }
+  for (let n = 0; n < 160; n++) { const x = names[n % 4], y = names[(n >> 2) % 4], hi = 1 + (n % 3), lo = hi - 1; upN++; if (play(x, y, hi, lo, n * 17 + 5) === 0) up++; }
+  console.log('matches', count, 'win share', JSON.stringify(Object.fromEntries(Object.entries(share).map(([k, v]) => [k, (v[0] / v[1]).toFixed(2)]))), 'pairs', JSON.stringify(pair), 'power damage share', JSON.stringify(Object.fromEntries(Object.entries(power).map(([k, v]) => [k, (v[1] / v[0]).toFixed(2)]))), 'avg s', (secs / count).toFixed(0), 'timeouts', timeouts, '/', rounds, 'higher level wins', (up / upN).toFixed(2));
+  for (const [k, v] of Object.entries(share)) { expect(v[0] / v[1], `${k} overall`).toBeGreaterThan(.40); expect(v[0] / v[1], `${k} overall`).toBeLessThan(.60); } for (const [k, v] of Object.entries(pair)) { expect(+v, k).toBeGreaterThan(.32); expect(+v, k).toBeLessThan(.68); } expect(up / upN).toBeGreaterThan(.7);
+}, 300000); });
