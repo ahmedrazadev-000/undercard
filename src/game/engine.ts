@@ -61,7 +61,7 @@ export class Engine {
   private inputs(): [number, number] { const s = this.sim!, ui = useUI.getState(); const facing = (s.a[1].x - s.a[0].x) * this.side.z - (s.a[1].z - s.a[0].z) * this.side.x >= 0 ? 1 : -1; const p1 = this.botInputs ? this.botInputs(s) : this.ai[0] ? this.ai[0].next(s) : this.input.read(facing); let p2 = 0; if (ui.mode !== 'training' || ui.dummy === 'fight') p2 = this.ai[1]!.next(s); else if (ui.dummy === 'block') p2 = I.BLOCK | (s.a[0].st === 'attack' && s.a[0].move && s.defs[0].moves[s.a[0].move!].height === 'low' ? I.CROUCH : 0); return [p1, p2]; }
 
   // ---------- frame ----------
-  private loop = () => { this.raf = requestAnimationFrame(this.loop); const n = performance.now(); let dt = (n - this.lastT) / 1000; this.lastT = n; this.fpsA = lerp(this.fpsA, 1 / Math.max(dt, .001), .05); this.adapt(dt); dt = Math.min(dt, .1); this.tick(dt); this.render(); };
+  private loop = () => { this.raf = requestAnimationFrame(this.loop); const n = performance.now(); let dt = (n - this.lastT) / 1000; this.lastT = n; this.fpsA = lerp(this.fpsA, 1 / Math.max(dt, .001), 1 - Math.exp(-Math.min(dt, 1) * 3)); this.adapt(dt); dt = Math.min(dt, .1); this.tick(dt); this.render(); };
   /** If the computer cannot keep up, soften the picture a little instead of letting the fight stutter. */
   private slowFor = 0; private goodFor = 0; private ceil = 1; private raised = -99; private scale = .85; /** Contact shading switched off because this computer could not keep up. */ private lite = false;
   /** What the game really draws with. The player's choice wins until this computer proves it cannot run it. */
