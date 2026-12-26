@@ -1,0 +1,26 @@
+# Undercard
+
+A 3D fighting game that runs in desktop Chrome. Zaryab Malik (fire, kickboxing) against Aya Morikawa (ice, karate) on a Lahore rooftop.
+
+## Play it locally
+
+Needs [Node.js](https://nodejs.org) 22 or newer.
+
+    npm install
+    npm run dev
+
+Open the address it prints.
+
+## Put it online for free
+
+1. Create a **public** GitHub repository named `undercard` and push this folder to its `main` branch.
+2. In the repository, open Settings, then Pages, and set Source to **GitHub Actions**.
+3. Every push to `main` tests, builds and publishes the game at `https://<your-username>.github.io/undercard/`.
+
+## Checks
+
+    npm test                                  # combat rules, 1,000 AI matches
+    npm run build && npm run preview          # then, in a second terminal:
+    npm run test:e2e                          # real Chrome, real key presses
+
+See `DEVELOPMENT_PLAN.md` for the architecture and roadmap, and `CREDITS.md` for licences.

@@ -1,0 +1,61 @@
+# Undercard: development plan
+
+A one-on-one 3D fighting game for desktop browsers. Rule for every milestone: **it must cost $0**. No service that needs a card, credits or a trial.
+
+## Architecture
+
+| Folder | Responsibility |
+|---|---|
+| `src/combat` | Deterministic 60 Hz fight simulation: moves, frame data, hit tests, combos, rounds. No graphics, timers or random numbers |
+| `src/ai` | Opponent. Sees the fight late, like a person, and plays through the same inputs |
+| `src/characters` | Roster data, skeleton playback, hit recoil, facial expressions |
+| `src/effects` | Particles, auras, power visuals, impact light |
+| `src/arenas` | Lahore rooftop and Rapier-driven breakable pots |
+| `src/audio` | Mix buses, varied one-shots, voices with lip-sync level, layered music |
+| `src/controls` | Keyboard and gamepad to one input number per step |
+| `src/game` | Render loop, camera, match flow, settings, store |
+| `src/ui` | React menus and HUD. Reads the game, never contains fight logic |
+| `src/assets` | Loader with progress, retries and stand-ins |
+| `tools` | Repeatable asset pipeline: sculpt, paint, retarget, voices, sounds, music |
+
+Hits are tested against real joint positions exported from the animations (`public/data/*_tracks.json`), so what you see is what connects. Physics is visual only, which keeps fights identical on two computers for later online play.
+
+## Milestones
+
+| # | Milestone | State |
+|---|---|---|
+| 1 | Project, loading, menus, fixed-step loop | Done |
+| 2 | Zaryab Malik: muscular model, 25 clips, face, voice, fire powers | Done (prototype model) |
+| 3 | Aya Morikawa: muscular model, 25 clips, face, voice, ice powers | Done (prototype model) |
+| 4 | Combat, training mode, move lists, remapping | Done |
+| 5 | AI with four levels, rounds, timer, results | Done |
+| 6 | Superpowers, ultimates, rage, camera and light changes | Done |
+| 7 | Dorian Kade and Seo-yeon Han | Next |
+| 8 | New York and Japan arenas, weather, day and night | Planned |
+| 9 | Arcade, tournament, local versus | Planned |
+| 10 | Secret final boss: Ahmed Raza, The Undefeated | Planned, needs arcade mode |
+| 11 | Online rooms with rollback | Planned |
+| 12 | Story scenes, six more fighters and seven more arenas | Planned |
+
+## Secret final boss: Ahmed Raza, The Undefeated
+
+Unlocks when arcade mode is won. The victory screen glitches, the lanterns die one by one, a voice says "They were the undercard," and he walks out of the dark. Card: FINAL BOSS UNLOCKED, AHMED RAZA, THE UNDEFEATED, DIFFICULTY IMPOSSIBLE, HEALTH ????, POWER LEVEL UNKNOWN.
+
+- Original face and body; armour of black lacquer over gold seams; aura of slow gold fractures in the air, unlike any elemental aura.
+- **Phase 1, The Study:** guards and counters. He records which move you use most.
+- **Phase 2, The Answer (below 60%):** that move is now read on sight. Repeating yourself loses.
+- **Phase 3, Main Event (below 25%):** transforms, borrows one power from every fighter you beat.
+- **Hidden ability, Second Bell:** at zero health he rises once with 20% health. It fails if you win the last exchange with a throw, a rule the game hints at but never states.
+- Fair by rule: same inputs, same visible start-up, no hidden damage.
+
+## Free hosting and multiplayer
+
+- **Hosting:** GitHub Pages from a public repository, deployed by `.github/workflows/deploy.yml`. Soft limit of 100 GB per month, roughly 6,000 first-time visits at the present download size.
+- **Online play:** direct browser-to-browser WebRTC with rollback. Only the introduction needs a server; a free Cloudflare Worker can do that, and on its free plan it stops at the daily limit instead of charging. Paid relay servers are excluded, so a minority of player pairs behind strict networks will not be able to connect.
+
+## Known gaps
+
+- Models are resculpted prototypes, below MetaHuman quality.
+- Lines are synthetic speech; grunts are the weakest part of the audio.
+- No ambient-occlusion pass yet; contact shadows stand in for it.
+- Frame rate has been estimated from workload, not measured on a graphics card.

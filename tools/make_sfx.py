@@ -1,0 +1,76 @@
+"""Layered combat and ambience sounds, synthesised from scratch (no samples). usage: python make_sfx.py <out dir> <kokoro dir>"""
+import sys, os, json, subprocess, numpy as np
+from scipy.signal import butter, sosfilt, fftconvolve
+OUT = sys.argv[1]; SR = 44100; rng = np.random.default_rng(11)
+T = lambda d: np.arange(int(d * SR)) / SR; N = lambda d: rng.standard_normal(int(d * SR))
+def bp(x, lo, hi, o=2): return sosfilt(butter(o, [lo, hi], "band", fs=SR, output="sos"), x)
+def lp(x, f, o=2): return sosfilt(butter(o, f, "low", fs=SR, output="sos"), x)
+def hp(x, f, o=2): return sosfilt(butter(o, f, "high", fs=SR, output="sos"), x)
+def env(d, a, r): t = T(d); return np.clip(t / a, 0, 1) * np.exp(-np.maximum(t - a, 0) / r)
+def thump(d, f0, f1, r, k=30): t = T(d); return np.sin(2 * np.pi * (f1 * t + (f0 - f1) / k * (1 - np.exp(-k * t)))) * env(d, .0015, r)
+def mix(*p): n = max(len(x) + int(o * SR) for x, o in p); y = np.zeros(n); [y.__setitem__(slice(int(o * SR), int(o * SR) + len(x)), y[int(o * SR):int(o * SR) + len(x)] + x) for x, o in p]; return y
+def room(x, r=.16, g=.22, d=.4): ir = N(d) * np.exp(-T(d) / r); ir = lp(ir, 5200); ir /= np.sqrt((ir ** 2).sum()); w = fftconvolve(x, ir); y = np.r_[x, np.zeros(len(w) - len(x))]; return y + g * w
+def sat(x, k): x = x / (np.abs(x).max() + 1e-9); return np.tanh(k * x) / np.tanh(k)
+u = lambda a, b: rng.uniform(a, b)
+def whoosh(d, lo, hi, pk=.45): t = T(d) / d; n = N(d); c = np.exp(-((t - pk) / .20) ** 2); y = bp(n, lo, hi) * c + .5 * bp(n, hi * .8, min(hi * 2.4, 15000)) * c ** 3; return y / np.abs(y).max()
+def hit(heavy, kick=False):
+    d = .42 if heavy else .26; f = u(150, 185) if not kick else u(118, 145); body = thump(d, f * (1.5 if heavy else 1.3), f * (.38 if heavy else .52), .075 if heavy else .038, 34); slap = bp(N(.07), u(900, 1300), u(3600, 5200)) * env(.07, .0006, u(.009, .014)); meat = lp(N(.16), u(500, 800)) * env(.16, .001, .030 if not heavy else .05); crack = hp(N(.03), 3800) * env(.03, .0003, .004)
+    parts = [(body * 1.0, 0), (slap * (.62 if heavy else .8), .001), (meat * 1.1, .001), (crack * (.35 if heavy else .22), 0)]
+    if heavy: parts += [(thump(.5, 82, 38, .13, 12) * .85, .004), (bp(N(.12), 300, 1500) * env(.12, .002, .03) * .5, .018)]
+    if kick: parts += [(bp(N(.10), 1500, 4000) * env(.10, .001, .02) * .45, .008)]
+    return room(sat(mix(*parts), 2.6 if heavy else 1.9), .10, .16, .25)
+def block(h): t = T(.2); w = sum(np.sin(2 * np.pi * f * t) * np.exp(-t / r) for f, r in ((u(210, 250), .035), (u(420, 520), .018))); return room(sat(mix((w * .9, 0), (bp(N(.09), 500, 2200) * env(.09, .0008, .018) * 1.2, 0), *([(thump(.3, 120, 55, .08), 0)] if h else [])), 1.8), .09, .15, .22)
+def step(): return sat(mix((thump(.12, u(120, 150), 60, .022), 0), (bp(N(.08), u(700, 1000), u(2600, 3800)) * env(.08, .002, .012) * .55, .004), (hp(N(.10), 4500) * env(.10, .01, .022) * .10, .012)), 1.2)
+def crackle(d, rate, lo, hi): y = np.zeros(int(d * SR)); 
+def pops(d, rate, lo, hi, r=.004):
+    y = np.zeros(int(d * SR) + 2000)
+    for _ in range(int(d * rate)): i = int(u(0, d) * SR); g = bp(N(.03), lo, hi) * env(.03, .0004, u(r * .5, r * 1.8)) * u(.2, 1) ** 2; y[i:i + len(g)] += g
+    return y[:int(d * SR)]
+def fire(d, a, r): t = T(d); return (lp(N(d), 900) * 1.4 + bp(N(d), 200, 2400) * .5 * (1 + .6 * np.sin(2 * np.pi * 11 * t + 3 * np.sin(17 * t)))) * env(d, a, r) + pops(d, 60, 1500, 7000) * env(d, a, r * 1.3) * 1.5
+def glass(d, n, lo=1800, hi=7800, r=.16): 
+    y = np.zeros(int((d + .6) * SR))
+    for _ in range(n): f = u(lo, hi); i = int(u(0, d) ** 1.6 / d ** .6 * SR); t = T(.6); g = np.sin(2 * np.pi * f * t + u(0, 6)) * np.exp(-t / u(r * .3, r)) * u(.2, 1); y[i:i + len(g)] += g[:len(y) - i]
+    return y / np.abs(y).max()
+S = {}
+S["whooshLight"] = [whoosh(u(.15, .19), 500, u(1700, 2300)) * .55 for _ in range(4)]; S["whooshHeavy"] = [whoosh(u(.26, .32), 220, u(1100, 1500)) * .8 for _ in range(4)]
+S["punchLight"] = [hit(0) * .8 for _ in range(5)]; S["punchHeavy"] = [hit(1) for _ in range(5)]; S["kickLight"] = [hit(0, 1) * .9 for _ in range(4)]; S["kickHeavy"] = [hit(1, 1) for _ in range(5)]
+S["counter"] = [room(sat(mix((hit(1), 0), (hp(N(.05), 2500) * env(.05, .0004, .008) * 2, 0), (glass(.05, 6, 1200, 3200, .09) * .5, .01)), 2.4), .2, .3) for _ in range(2)]
+S["block"] = [block(0) * .8 for _ in range(3)]; S["blockHeavy"] = [block(1) for _ in range(3)]; S["step"] = [step() * .5 for _ in range(6)]; S["jump"] = [mix((whoosh(.24, 260, 1200, .3) * .5, 0), (step() * .6, 0)) for _ in range(2)]; S["land"] = [mix((thump(.2, 120, 50, .045), 0), (step() * .8, .006)) * .7 for _ in range(2)]
+S["fall"] = [room(sat(mix((thump(.5, 95, 40, .12, 14), 0), (lp(N(.2), 700) * env(.2, .002, .05) * 1.3, 0), (step(), .07), (bp(N(.25), 1500, 5000) * env(.25, .02, .06) * .25, .02)), 2.2), .15, .25) for _ in range(3)]; S["wall"] = [room(sat(mix((hit(1), 0), (pops(.5, 90, 700, 4500, .012) * 1.6, .03)), 2), .2, .3)]
+S["throw"] = [mix((whoosh(.34, 200, 1200, .55), 0), (bp(N(.12), 900, 3000) * env(.12, .02, .03) * .4, .02))]
+S["fireCast"] = [sat(mix((fire(.9, .22, .22), 0), (whoosh(.5, 150, 900, .7), .1)), 1.7), sat(mix((fire(.8, .16, .24), 0), (whoosh(.4, 180, 1000, .6), .05)), 1.7)]
+S["fireBurst"] = [room(sat(mix((thump(1.0, 90, 30, .3, 9) * 1.3, 0), (fire(1.3, .004, .30) * 1.0, 0), (hp(N(.06), 2500) * env(.06, .0005, .012), 0)), 2.6), .3, .35, .8) for _ in range(2)]
+t = T(3.6); S["firestorm"] = [room(sat(mix((fire(3.6, .7, .95) * 1.2, 0), (thump(1.6, 70, 26, .5, 5) * 1.8, .72), (fire(1.6, .01, .4), .72), (whoosh(1.2, 90, 600, .6) * 1.2, .1)), 2.2), .4, .35, 1.0)]
+S["iceCast"] = [mix((glass(.5, 26, 2600, 9000, .22) * .5, 0), (hp(N(.7), 5200) * env(.7, .25, .14) * .30, 0), (whoosh(.5, 700, 3000, .6) * .3, .05)) for _ in range(2)]
+S["iceBurst"] = [room(sat(mix((thump(.6, 140, 45, .13, 16), 0), (hp(N(.12), 1800) * env(.12, .0006, .022) * 1.5, 0), (glass(.35, 60, 1500, 8800, .15) * 1.1, .004), (pops(.6, 160, 2000, 9000) * 2, .02)), 2.0), .3, .35, .8) for _ in range(2)]
+S["winter"] = [room(sat(mix((whoosh(1.0, 1200, 5200, .7) * .7, 0), (glass(1.2, 40, 2200, 7000, .5) * .4, .1), (pops(1.4, 220, 1200, 7000, .007) * 2.4 * np.linspace(0, 1, int(1.4 * SR)), .75), (thump(1.4, 95, 28, .4, 7) * 1.7, 1.55), (glass(.5, 90, 1300, 8800, .24) * 1.4, 1.55), (hp(N(.2), 1500) * env(.2, .0006, .05) * 1.6, 1.55)), 2.0), .4, .4, 1.0)]
+t = T(1.0); S["charge"] = [np.sin(2 * np.pi * (70 * t + 150 * t ** 3)) * (t / 1.0) ** 1.4 * .5 + bp(N(1.0), 300, 3000) * (t ** 2.2) * .5]; S["slam"] = [room(sat(mix((thump(1.6, 75, 27, .5, 6) * 1.6, 0), (lp(N(.5), 400) * env(.5, .002, .12) * 1.6, 0)), 2.2), .5, .4, 1.2)]
+def beat(o): return mix((thump(.25, 68, 42, .06), 0), (thump(.25, 60, 38, .05) * .7, .26))
+S["heart"] = [lp(beat(0), 220) * 1.2]
+def bell(f, d=1.6): t = T(d); return sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t / r) for k, a, r in ((1, 1, .7), (2.0, .6, .5), (2.76, .45, .32), (5.4, .25, .16), (.5, .5, .9)))
+S["bell"] = [room(mix((bell(590), 0), (hp(N(.02), 3000) * env(.02, .0003, .004) * 2, 0)), .4, .3, .9)]; t = T(.06); S["uiMove"] = [np.sin(2 * np.pi * 1150 * t) * np.exp(-t / .010) * .35 + bp(N(.06), 1800, 5000) * env(.06, .0005, .006) * .25]
+S["uiOk"] = [mix((thump(.18, 190, 85, .045), 0), (bp(N(.07), 1500, 5200) * env(.07, .0006, .012) * .7, 0), (bell(880, .5) * .10, .01))]; S["uiBack"] = [thump(.16, 130, 70, .04) * .7]
+def loop(x, f=.6): n = int(f * SR); w = np.linspace(0, 1, n); y = x[:-n].copy(); y[:n] = x[:n] * np.sqrt(w) + x[-n:] * np.sqrt(1 - w); return y
+t = T(10.6); wind = lp(N(10.6), 420) * (1 + .5 * np.sin(2 * np.pi * t / 5.0)) * .9 + bp(N(10.6), 500, 1200) * .12 * (1 + np.sin(2 * np.pi * t / 3.3)); S["wind"] = [loop(wind) * .5]
+# A crowd made from many overlapping local voices, so it sounds like people and not noise
+def crowd():
+    import sherpa_onnx as so; D = sys.argv[2].rstrip("/") + "/"; tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(model=D + "model.onnx", voices=D + "voices.bin", tokens=D + "tokens.txt", data_dir=D + "espeak-ng-data", dict_dir=D + "dict", lexicon=D + "lexicon-us-en.txt," + os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra-lexicon.txt"), lang="en-us"), num_threads=2))); v, w = [], []
+    from scipy.signal import resample
+    for k in range(26):
+        for lst, txt in ((v, ["Yeah!", "Come on!", "Woooh!", "Yes!", "Go go go!", "Heeey!"][k % 6]), (w, ["Look at that footwork, he has done this before.", "Who is she? I have never seen her here.", "Move back a little, I cannot see anything.", "He trains up here every single night."][k % 4])): a = tts.generate(txt, sid=int(rng.integers(0, 50)), speed=u(.8, 1.1)); x = np.array(a.samples); lst.append(resample(x, int(len(x) * SR / a.sample_rate * u(.88, 1.14))))
+    def lay(src, d, cnt, e): 
+        y = np.zeros(int(d * SR) + SR * 6)
+        for _ in range(cnt): x = src[rng.integers(len(src))]; i = int(e() * SR); y[i:i + len(x)] += x[:len(y) - i] * u(.2, 1)
+        return y[:int(d * SR)]
+    rev = lambda x: lp(room(x, .5, 1.6, 1.4), 4200)[:len(x)]
+    ch = [rev(lay(v, 2.8, 150, lambda: abs(rng.normal(0, .55)) % 2) * np.exp(-np.maximum(T(2.8) - .9, 0) / .7)) for _ in range(2)]; gasp = [rev(lay(v, 1.4, 60, lambda: u(0, .25)) * env(1.4, .05, .35))]; mur = loop(rev(lay(w, 12.6, 150, lambda: u(0, 11.5)) + .35 * lay(v, 12.6, 26, lambda: u(0, 11.5))), 1.6); return ch, gasp, mur
+c, gs, mu = crowd(); S["cheer"], S["gasp"], S["murmur"] = c, gs, [mu]
+gain = dict(uiMove=.5, uiBack=.6, step=.45, wind=.6, murmur=.6, whooshLight=.55, whooshHeavy=.75, land=.7, jump=.6, block=.75)
+out, idx, t = [np.zeros(int(.05 * SR))], {}, .05
+for k, vs in S.items():
+    for x in vs: x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * .92 * gain.get(k, 1); n = min(300, len(x) // 8); 
+    for x in vs:
+        x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * .92 * gain.get(k, 1); lp_ = k in ("wind", "murmur"); n = min(400, len(x) // 8)
+        if not lp_: x[-n:] *= np.linspace(1, 0, n)
+        idx.setdefault(k, []).append([round(t, 4), round(len(x) / SR, 4)]); pad = np.zeros(int(.08 * SR)); out += [x, pad]; t += (len(x) + len(pad)) / SR
+y = np.concatenate(out); subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "112k", f"{OUT}/sfx.mp3"], input=y.astype("<f4").tobytes(), check=True); json.dump(idx, open(f"{OUT}/sfx.json", "w"), separators=(",", ":")); print("sfx", round(t, 1), "s", sum(map(len, idx.values())), "sounds in", len(idx), "groups")

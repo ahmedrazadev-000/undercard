@@ -1,0 +1,14 @@
+import { I } from '../combat/types';
+export type Quality = 'low' | 'medium' | 'high';
+export type Action = 'F' | 'B' | 'L' | 'R' | 'LP' | 'RP' | 'LK' | 'RK' | 'BLOCK' | 'JUMP' | 'DASH' | 'CROUCH' | 'SPECIAL' | 'ULT' | 'RAGE';
+export const ACTIONS: { id: Action; label: string }[] = [
+  { id: 'F', label: 'Move forward' }, { id: 'B', label: 'Move back' }, { id: 'L', label: 'Sidestep left' }, { id: 'R', label: 'Sidestep right' }, { id: 'LP', label: 'Left punch' }, { id: 'RP', label: 'Right punch' }, { id: 'LK', label: 'Left kick' }, { id: 'RK', label: 'Right kick' },
+  { id: 'BLOCK', label: 'Block' }, { id: 'JUMP', label: 'Jump' }, { id: 'DASH', label: 'Dash' }, { id: 'CROUCH', label: 'Crouch' }, { id: 'SPECIAL', label: 'Special power' }, { id: 'ULT', label: 'Ultimate' }, { id: 'RAGE', label: 'Rage' }];
+export const DEFAULT_KEYS: Record<Action, string> = { F: 'KeyW', B: 'KeyS', L: 'KeyA', R: 'KeyD', LP: 'KeyJ', RP: 'KeyK', LK: 'KeyU', RK: 'KeyI', BLOCK: 'KeyL', JUMP: 'Space', DASH: 'ShiftLeft', CROUCH: 'KeyC', SPECIAL: 'KeyQ', ULT: 'KeyE', RAGE: 'KeyR' };
+export const BIT: Record<Action, number> = { F: I.F, B: I.B, L: I.L, R: I.R, LP: I.LP, RP: I.RP, LK: I.LK, RK: I.RK, BLOCK: I.BLOCK, JUMP: I.JUMP, DASH: I.DASH, CROUCH: I.CROUCH, SPECIAL: I.SPECIAL, ULT: I.ULT, RAGE: I.RAGE };
+export interface Settings { quality: Quality; master: number; music: number; voice: number; sfx: number; shake: number; fps: boolean; hitboxes: boolean; keys: Record<Action, string> }
+const KEY = 'undercard.settings.v1';
+export const DEFAULTS: Settings = { quality: 'medium', master: .8, music: .6, voice: .9, sfx: .9, shake: 1, fps: false, hitboxes: false, keys: { ...DEFAULT_KEYS } };
+export function loadSettings(): Settings { try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { ...DEFAULTS, ...s, keys: { ...DEFAULT_KEYS, ...s.keys } }; } catch { return { ...DEFAULTS, keys: { ...DEFAULT_KEYS } }; } }
+export function saveSettings(s: Settings) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window: settings last for this visit only */ } }
+export const keyName = (c: string) => c === 'Space' ? 'Space' : c.replace(/^Key|^Digit/, '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'R Shift').replace(/^Arrow/, '').replace('Numpad', 'Num ');
