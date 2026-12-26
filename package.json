@@ -15,6 +15,7 @@
     "@dimforge/rapier3d-compat": "^0.21.0",
     "@fontsource/saira": "^6.0.0",
     "@fontsource/saira-extra-condensed": "^6.0.0",
+    "n8ao": "^2.1.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0",

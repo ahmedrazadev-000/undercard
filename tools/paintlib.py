@@ -23,9 +23,9 @@ def wraps(a, vertical, period=13):
 def save(name, img, size=None):
     if size: img = cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA)
     cv2.imwrite(f"{OUT}/{name}.png", (np.clip(img, 0, 1) * 255 + .5).astype(np.uint8))
-def orm(rough): z = np.zeros_like(rough); o = np.ones_like(rough); return np.stack([z, rough, o], -1)  # BGR: metal, rough, ao
+def orm(rough, skin_=None): z = np.zeros_like(rough); o = np.zeros_like(rough) if skin_ is None else np.clip(skin_, 0, 1).astype(np.float32); return np.stack([z, rough, o], -1)  # BGR: metal, rough, skin mask (1 = living skin)
 def normal(src, dst, extra=None):
-    n = F(src); cv2.imwrite(f"{OUT}/{dst}.png", (cv2.resize(n, (1024, 1024), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8))
+    n = F(src); cv2.imwrite(f"{OUT}/{dst}.png", (n * 255).astype(np.uint8))
 
 DET = sys.argv[3]
 def detail(who):
@@ -33,7 +33,11 @@ def detail(who):
     du = np.linalg.norm(np.gradient(cv2.GaussianBlur(p, (0, 0), 2), axis=1), axis=2) + 4e-4; dv = np.linalg.norm(np.gradient(cv2.GaussianBlur(p, (0, 0), 2), axis=0), axis=2) + 4e-4; gx = np.clip(np.gradient(h, axis=1) / du, -.9, .9) * m; gy = np.clip(np.gradient(h, axis=0) / dv, -.9, .9) * m
     cav = np.clip(1 + (h - cv2.GaussianBlur(h, (0, 0), 14)) / .0040 * .42, .60, 1.12) * m + (1 - m); up = lambda x: cv2.resize(x.astype(np.float32), (S, S), interpolation=cv2.INTER_CUBIC); return dict(nx=-gx, ny=gy, cav=up(cav), pos=up(p), m=up(m))
 def shade(base, d, mask, k=1.0): c = 1 + (d["cav"] - 1) * mask * k; return base * np.stack([c ** 1.35, c ** 1.15, c], -1)
+def groom(name, dens, length, cx, cy):
+    """Hair map: how dense, how long, and which way it is combed in texture space. The game grows strands from it."""
+    dens = cv2.GaussianBlur(np.clip(dens, 0, 1).astype(np.float32), (0, 0), 9); dens = np.clip(dens * 1.12 - .06 + cv2.GaussianBlur(rng.normal(0, 1, (S, S)).astype(np.float32), (0, 0), 6) * 1.1 * dens * (1 - dens) * 4, 0, 1); length = cv2.GaussianBlur(length.astype(np.float32), (0, 0), 7) * np.clip(dens * 1.4, .25, 1)
+    m = np.stack([np.clip(cy * .5 + .5, 0, 1), np.clip(cx * .5 + .5, 0, 1), np.clip(length, 0, 1), np.clip(dens, 0, 1)], -1).astype(np.float32); a = cv2.resize(m, (512, 512), interpolation=cv2.INTER_AREA); cv2.imwrite(f"{OUT}/{name}_groom.png", (np.dstack([a[..., 1][..., None], a[..., 2][..., None], a[..., 3][..., None]]) * 255).astype(np.uint8)); cv2.imwrite(f"{OUT}/{name}_comb.png", (np.dstack([np.zeros((512, 512, 1), np.float32), a[..., 0][..., None], a[..., 1][..., None]]) * 255).astype(np.uint8))
 def body_normal(src, dst, d, mask, k=1.0, flat=None):
-    n = cv2.resize(F(src), (1024, 1024), interpolation=cv2.INTER_AREA) * 2 - 1
-    if flat is not None: fl = cv2.resize(flat, (1024, 1024))[..., None]; n = n * (1 - .85 * fl) + np.array([1, 0, 0], np.float32) * .85 * fl
-    mk = cv2.resize(mask.astype(np.float32), (1024, 1024)); n[..., 2] += d["nx"] * mk * k; n[..., 1] += d["ny"] * mk * k; n /= np.linalg.norm(n, axis=2, keepdims=True); cv2.imwrite(f"{OUT}/{dst}.png", ((n * .5 + .5) * 255).astype(np.uint8))
+    n = cv2.resize(F(src), (S, S), interpolation=cv2.INTER_AREA) * 2 - 1; d = dict(d, nx=cv2.resize(d["nx"], (S, S), interpolation=cv2.INTER_CUBIC), ny=cv2.resize(d["ny"], (S, S), interpolation=cv2.INTER_CUBIC))
+    if flat is not None: fl = cv2.resize(flat, (S, S))[..., None]; n = n * (1 - .85 * fl) + np.array([1, 0, 0], np.float32) * .85 * fl
+    mk = cv2.resize(mask.astype(np.float32), (S, S)); n[..., 2] += d["nx"] * mk * k; n[..., 1] += d["ny"] * mk * k; n /= np.linalg.norm(n, axis=2, keepdims=True); cv2.imwrite(f"{OUT}/{dst}.png", ((n * .5 + .5) * 255).astype(np.uint8))

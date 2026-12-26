@@ -9,6 +9,7 @@ A one-on-one 3D fighting game for desktop browsers. Rule for every milestone: **
 | `src/combat` | Deterministic 60 Hz fight simulation: moves, frame data, hit tests, combos, rounds. No graphics, timers or random numbers |
 | `src/ai` | Opponent. Sees the fight late, like a person, and plays through the same inputs |
 | `src/characters` | Roster data, skeleton playback, hit recoil, facial expressions |
+| `src/render` | Skin and hair shading |
 | `src/effects` | Particles, auras, power visuals, impact light |
 | `src/arenas` | Lahore and New York rooftops, Rapier-driven breakable pots and crates |
 | `src/audio` | Mix buses, varied one-shots, voices with lip-sync level, layered music |
@@ -33,6 +34,7 @@ Hits are tested against real joint positions exported from the animations (`publ
 | 7 | Dorian Kade (boxing, shockwave) and Seo-yeon Han (taekwondo, lightning): own bodies, faces, 25 clips each, voices, powers | Done (prototype models) |
 | 8 | New York rooftop: midnight rain, thunder, own music, breakable crates | Done |
 | 8b | Japan arena, day and night versions | Planned |
+| 8a | Visual upgrade: skin scattering and pores, grown hair, 3x body geometry, ambient occlusion, SMAA, colour pass, neon and bunting | Done |
 | 9 | Arcade, tournament, local versus | Next |
 | 10 | Secret final boss: Ahmed Raza, The Undefeated | Planned, needs arcade mode |
 | 11 | Online rooms with rollback | Planned |
@@ -58,5 +60,5 @@ Unlocks when arcade mode is won. The victory screen glitches, the lanterns die o
 
 - Models are resculpted prototypes, below MetaHuman quality.
 - Lines are synthetic speech; grunts are the weakest part of the audio.
-- No ambient-occlusion pass yet; contact shadows stand in for it.
+- Hair is layered strands, not a full simulation; long hair does not swing.
 - Frame rate has been estimated from workload, not measured on a graphics card.

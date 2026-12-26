@@ -1,0 +1,1 @@
+declare module 'n8ao' { import type { Scene, Camera } from 'three'; import { Pass } from 'three/addons/postprocessing/Pass.js'; export class N8AOPass extends Pass { constructor(s: Scene, c: Camera, w?: number, h?: number); configuration: any; setQualityMode(m: string): void; setSize(w: number, h: number): void; beautyRenderTarget: any; } }

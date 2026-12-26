@@ -1,6 +1,6 @@
 """Muscular geometry. Subdivides the mesh, widens the skeleton and pushes real anatomy (delts, pecs, lats, abs, quads ...) out of the surface.
 usage: python sculpt.py base.glb <zaryab|aya|dorian|seoyeon> out.glb detail.npz [face donor.glb]"""
-import sys, json, struct, os, numpy as np
+import sys, json, struct, os, numpy as np; from scipy import sparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scipy.spatial.transform import Rotation as Rot
 SRC, WHO, OUT, DETAIL = sys.argv[1:5]
@@ -74,14 +74,20 @@ if DONOR: graft(DONOR); J0.update({k: j1[k] for k in ("LEye", "REye")})
 
 # ---------- subdivide with curved (Phong) midpoints, so silhouettes become round ----------
 def subdivide(q, alpha=.72):
-    F, P, Nn = q["F"], q["P"], q["N"] / np.linalg.norm(q["N"], axis=1, keepdims=True); E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); u, inv = np.unique(E, axis=0, return_inverse=True); inv = inv.ravel(); a, b = u[:, 0], u[:, 1]; mid = (P[a] + P[b]) / 2
-    proj = lambda i: mid - ((mid - P[i]) * Nn[i]).sum(1, keepdims=True) * Nn[i]; curved = mid * (1 - alpha) + alpha * (proj(a) + proj(b)) / 2; cos = (Nn[a] * Nn[b]).sum(1, keepdims=True); curved = np.where(cos > .2, curved, mid)
+    F, P, Nn = q["F"], q["P"], q["N"] / np.linalg.norm(q["N"], axis=1, keepdims=True); E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); u, inv = np.unique(E, axis=0, return_inverse=True); inv = inv.ravel(); a, b = u[:, 0], u[:, 1]; wl = np.unique(np.round(P * 20000).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); ge = np.sort(np.stack([wl[a], wl[b]], 1), 1); fe = np.sort(np.concatenate([wl[F[:, [0, 1]]], wl[F[:, [1, 2]]], wl[F[:, [2, 0]]]]), 1); gu, gi, gc = np.unique(fe, axis=0, return_inverse=True, return_counts=True); look = {tuple(x): c for x, c in zip(gu.tolist(), gc.tolist())}; rim = np.array([look.get(tuple(x), 2) == 1 for x in ge.tolist()])
+    mid = (P[a] + P[b]) / 2
+    proj = lambda i: mid - ((mid - P[i]) * Nn[i]).sum(1, keepdims=True) * Nn[i]; curved = mid * (1 - alpha) + alpha * (proj(a) + proj(b)) / 2; cos = (Nn[a] * Nn[b]).sum(1, keepdims=True); curved = np.where((cos > .2) & ~rim[:, None], curved, mid)
     if q["M"] is not None: hd = J0["Head"]; mouth = np.exp(-(np.linalg.norm((mid - (hd + np.array([0, -.005, .10]))) / np.array([.05, .05, .07]), axis=1)) ** 4); inside = q["UV"][a][:, 1] > .60; keep = np.clip(.55 * (1 - mouth) * ~inside, 0, 1)[:, None]; curved = mid + (curved - mid) * keep
     q["P"] = np.concatenate([P, curved]); q["N"] = np.concatenate([Nn, Nn[a] + Nn[b]])
     for k in ("UV", "W") + (("M",) if q["M"] is not None else ()): q[k] = np.concatenate([q[k], (q[k][a] + q[k][b]) / 2])
     k = len(P); m = inv.reshape(3, -1).T + k; q["F"] = np.concatenate([np.c_[F[:, 0], m[:, 0], m[:, 2]], np.c_[F[:, 1], m[:, 1], m[:, 0]], np.c_[F[:, 2], m[:, 2], m[:, 1]], m])
 for q in prims:
     if "opacity" not in q["mat"]: subdivide(q)
+    if "body" in q["mat"]:      # a second pass keeps shoulders, elbows and abs round in close-ups; joint weights are blended so bends stay soft
+        subdivide(q, .60); q["weld"] = np.unique(np.round(q["P"] * 20000).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); w_ = q["weld"]; f_ = w_[q["F"]]; m_ = w_.max() + 1; e_ = np.concatenate([f_[:, [0, 1]], f_[:, [1, 2]], f_[:, [2, 0]], f_[:, [1, 0]], f_[:, [2, 1]], f_[:, [0, 2]]]); e_ = np.unique(e_, axis=0); q["adj"] = sparse.csr_matrix((np.ones(len(e_)), (e_[:, 0], e_[:, 1])), (m_, m_)); q["adj"] = sparse.diags(1 / np.maximum(np.asarray(q["adj"].sum(1)).ravel(), 1)) @ q["adj"]
+        q["fine"] = q["W"][:, [k for k, a in enumerate(jn) if "Finger" in a or "Hand" in a or "Toe" in a]].sum(1) > .25; Ww = np.zeros((m_, q["W"].shape[1])); Ww[w_] = q["W"]; lock = np.zeros(m_, bool); lock[w_] |= q["fine"]; uu_, cc_ = np.unique(np.sort(np.concatenate([f_[:, [0, 1]], f_[:, [1, 2]], f_[:, [2, 0]]]), 1), axis=0, return_counts=True); lock[uu_[cc_ == 1].ravel()] = True
+        for _ in range(7): Ww = np.where(lock[:, None], Ww, .45 * Ww + .55 * (q["adj"] @ Ww))
+        q["W"] = Ww[w_] / Ww[w_].sum(1, keepdims=True)
 
 # ---------- wider shoulder girdle: move joints, then let the skin follow ----------
 def shift(root, delta):
@@ -146,6 +152,12 @@ def anatomy(P, q, detail=False):
 for q in prims:
     if "opacity" in q["mat"]: continue
     q["R0"] = q["P"].copy(); q["P"] = q["P"] + anatomy(q["P"], q)
+for q in prims:      # Taubin smoothing: removes the faceting of the source model without shrinking the muscle
+    if "adj" not in q: continue
+    w_ = q["weld"]; V = np.zeros((w_.max() + 1, 3)); V[w_] = q["P"]; lock = np.zeros(len(V), bool); lock[w_] |= q["fine"]; edge = np.zeros(len(V)); f_ = w_[q["F"]]; ed_ = np.sort(np.concatenate([f_[:, [0, 1]], f_[:, [1, 2]], f_[:, [2, 0]]]), 1); u_, c_ = np.unique(ed_, axis=0, return_counts=True); lock[u_[c_ == 1].ravel()] = True      # open borders stay put so the neck still meets the head
+    for _ in range(9):
+        for lam in (.52, -.54): V = np.where(lock[:, None], V, V + lam * (q["adj"] @ V - V))
+    q["P"] = V[w_]
 def shoes(top):
     """Turns bare feet into fitted fight shoes: every cross-section is pushed out to its own smooth hull, which also closes the toes."""
     for q in prims:

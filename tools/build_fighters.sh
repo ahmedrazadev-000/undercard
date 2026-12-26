@@ -4,5 +4,6 @@ set -e; W=$1; C=$2; P=$3; D=$4; shift 4; cd "$(dirname "$0")/.."; mkdir -p "$W/t
 for w in $WHO; do case $w in dorian) d="$W/m12_donor.glb";; seoyeon) d="$W/f05_donor.glb";; *) d="";; esac; python3 tools/sculpt.py "$W/${w}_base.glb" $w "$W/${w}_body.glb" "$W/${w}_detail.npz" $d; done
 case "$WHO" in *zaryab*|*aya*) (cd tools; python3 paint_fighters.py "$P" "$W/tex" "$W");; esac
 case "$WHO" in *dorian*|*seoyeon*) (cd tools; python3 paint_wave2.py "$P" "$W/tex" "$W" "$D");; esac
+python3 tools/bleed.py "$W" $WHO
 for w in $WHO; do python3 tools/build_anims.py "$W/${w}_body.glb" $w "$C" "$W" "$W/${w}_anim.glb" public/data/${w}_tracks.json; done
 node tools/pack_fighters.mjs "$W" $WHO
