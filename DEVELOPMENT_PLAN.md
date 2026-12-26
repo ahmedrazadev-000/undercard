@@ -62,3 +62,6 @@ Unlocks when arcade mode is won. The victory screen glitches, the lanterns die o
 - Lines are synthetic speech; grunts are the weakest part of the audio.
 - Hair is layered strands, not a full simulation; long hair does not swing.
 - Frame rate has been estimated from workload, not measured on a graphics card.
+
+## Measured speed (26 Dec 2026)
+Intel UHD 620 laptop, on battery at 32%, 1280x585 window: about 25 fps before, about 40 fps after (Low, chosen automatically), about 26 to 30 fps on Medium. Not yet measured plugged in or on a separate graphics card. Remaining cost is split between the arena, the fighters and fixed per-frame work, not resolution.

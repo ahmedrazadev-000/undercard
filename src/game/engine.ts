@@ -41,7 +41,7 @@ export class Engine {
   // ---------- frame ----------
   private loop = () => { this.raf = requestAnimationFrame(this.loop); const n = performance.now(); let dt = (n - this.lastT) / 1000; this.lastT = n; this.fpsA = lerp(this.fpsA, 1 / Math.max(dt, .001), .05); this.adapt(dt); dt = Math.min(dt, .1); this.tick(dt); this.render(); };
   /** If the computer cannot keep up, soften the picture a little instead of letting the fight stutter. */
-  private slowFor = 0; private scale = 1; /** Contact shading switched off because this computer could not keep up. */ private lite = false; private adapt(dt: number) { if (document.hidden || dt > .5) return; this.slowFor = this.fpsA < 46 ? this.slowFor + dt : 0; if (this.slowFor > 2.5 && this.scale > .6) { this.slowFor = 0; if (!this.lite && this.scale < .9 && useUI.getState().settings.quality !== 'low') { this.lite = true; this.build(); this.resize(); return; } this.scale = Math.max(.6, this.scale * .86); this.resize(); } }
+  private slowFor = 0; private scale = 1; /** Contact shading switched off because this computer could not keep up. */ private lite = false; private adapt(dt: number) { if (document.hidden || dt > .5) return; this.slowFor = this.fpsA < 46 ? this.slowFor + dt : 0; const min = useUI.getState().settings.quality === 'low' ? .78 : .6; if (this.slowFor > 2.5 && this.scale > min) { this.slowFor = 0; if (!this.lite && this.scale < .9 && useUI.getState().settings.quality !== 'low') { this.lite = true; this.build(); this.resize(); return; } this.scale = Math.max(min, this.scale * .86); this.resize(); } }
   render() { this.composer.render(); this.frames++; }
   stop() { cancelAnimationFrame(this.raf); }
   tick(dt: number) {
