@@ -24,3 +24,10 @@ Open the address it prints.
     npm run test:e2e                          # real Chrome, real key presses
 
 See `DEVELOPMENT_PLAN.md` for the architecture and roadmap, and `CREDITS.md` for licences.
+
+## Story Mode
+
+- The script is plain text in `src/story/` (`world.txt`, `main.txt`, `ep1-3.txt`, `rivals.txt`). `python3 tools/story_build.py` checks it and writes `story.json`.
+- Voices: `tools/story_voice.py` records every line, `tools/story_fix.py` reads unclear ones again, `tools/story_pack.py` joins them into one file per chapter.
+- Hit sounds: `tools/hit_voice.py`, then `tools/hit_prune.py`.
+- Tests: `npx vitest run`, `node tests/e2e.mjs`, `node tests/story.mjs` (plays all 64 story fights and 12 endings).

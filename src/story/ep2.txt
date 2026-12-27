@@ -1,0 +1,268 @@
+@ep matteo | One Finger
+M= In the quarry you learn to listen. Before it falls, the mountain always tells you.
+M~ I was forty metres down when the light came. It did not fall on me. It came up with me. Now I break cups.
+M~ Giulia is seven. She asked me if I can still carry her. I said, of course. I have not tried. I am afraid to try.
+@f lin forest friendly | How to Hold an Egg
+why: Lin has a power that crushes, and a yard full of birds that are not afraid of her. Matteo has walked up a mountain to ask how she does it.
+stake: He has an egg in his coat pocket. If he can finish the fight without breaking it, she will teach him.
+M= Excuse me, miss. They said that you can teach a heavy man to be light.
+L= Nobody is heavy. You are only holding on to too much of it.
+M~ I have brought an egg. It is for practice. It is my ninth.
+L^ Then we will fight, and you will think about the egg.
+mid L You forgot the egg.
+mid M I did not! I moved it!
+win L~ Look in your pocket.
+win M* It is not broken! Miss! It is not broken!
+lost L= The egg is fine. You fell very carefully. That is the first lesson.
+> He practises all winter with eggs, then with glasses, then with a sparrow. The sparrow is the first to volunteer.
+@f nadia desert | A Closed Door
+why: Crane has paid Matteo to stand in front of a door and ask no questions. Nadia has walked across Egypt to open it.
+stake: He is one more shift away from the price of a heart. She is one door away from her grandfather's honour.
+N= Stand aside. What you are guarding was stolen from my family.
+M~ I did not know. They told me that it was wine.
+N! Now you know. So move.
+M~ If I move my daughter does not have an operation. I am sorry. Is there a way for us both to be right?
+N~ My grandfather would have liked you. He would also have hit you.
+mid N You guard well, for a man who is ashamed!
+mid M I have had a lot of practice!
+win M~ The door is open, miss. I was never standing here. I was having lunch.
+win N= What is her name? The child. I will ask the sand to look after her.
+lost N= Rest. You held the door longer than anybody has held one against me. Your shift is over.
+> Behind the door there are eleven empty frames, and one photograph. Matteo is fired by telephone. He says thank you, because he was brought up properly.
+@f camille newyork | The Paper Bag
+why: Every month somebody leaves cash at the hospital in a paper bag. Matteo has waited all night on the roof to catch his daughter's guardian angel. It is a burglar.
+stake: He wants to pay her back. She would rather fight than be thanked.
+M~ It is you. You are the paper bag.
+C^ I have been called many things on many roofs, but never that.
+M~ Why? You do not know us.
+C~ I was seven once, in a building where nobody came. Must we do this? I am dreadful at it.
+M= I owe you eleven thousand euros. I will pay it back. I have a list.
+C! Do not you dare. If you hand me one coin I shall jump.
+mid C You are thanking me with your fists!
+mid M Yes! It is all I have with me!
+win C~ Very well. You may owe me one dinner. Not the green soup.
+win M= I will cook. You will bring your shadow. There is enough.
+lost C^ There. Now we are even, and I am leaving before you hug me. Oh. Oh, you are quick.
+> At dinner Giulia is not afraid of the shadow. She asks if it would like some bread.
+@f dorian newyork rivalry | Nobody Falls Down
+why: The purse of the Long Count would pay for everything. Between Matteo and the money stands the one man who has already apologised for losing it.
+stake: Matteo has never fought a friend for his daughter's life. Dorian will not insult him by going easy.
+D= I could fall in the fourth. For real, this time. For her. Say the word.
+M! No! You lost everything so that you would not have to do that! I will not take it from you!
+D~ You are a hard man to be kind to, Matteo.
+M~ My wife used to say it. Put your hands up, please. Before I cry.
+mid D Come on! Hit me like she is watching!
+mid M She is! She made me bring the telephone!
+win D~ Down in the fourth. Would you look at that. And I earned it.
+win M~ You are bleeding. I am sorry. I am so happy. I am sorry.
+lost D= On your feet, papa. She is still watching. Give her a comeback.
+> Crane's cheque does not bounce. Seo-yeon went to the bank with him. She was very fast, and very polite, and he signed it before he knew that he had.
+% forest matteo camille
+. The surgery takes nine hours. Matteo waits in a chair that is far too small for him, holding an egg.
+C~ You may put it down now, darling. The doctor is smiling.
+M~ I cannot. My hands are shaking. What if I am too strong?
+C= You carried that egg across four countries. Go in.
+. When his daughter wakes she holds up both arms. He lifts her with one finger, because she asked him to.
+M* She weighs nothing! She weighs nothing at all!
+. The egg hatches in April. They call it Dorian.
+@ep camille | Returns and Exchanges
+C^ I retrieve things, darling. Everything has been stolen at least twice. I am simply the third party.
+C~ Then there was a job in the desert. Four minutes. Very clean. But somebody had dusted the names on the wall, and I stopped to read them.
+C~ My shadow has not been the same since. It goes back there at night. I think that it is trying to tell me something.
+@f dorian newyork rivalry | No Hard Feelings
+why: Camille has never gone back to the scene of a delivery. She is standing in Dorian's gym at midnight, with an envelope that she should have opened a year ago.
+stake: It is a confession, and he may tear it up. Or he may tear her up. She has worn flat shoes.
+D! You have got some nerve. You are standing on the spot where he fell.
+C~ I know. I counted the steps. Dorian, I brought it back. The money. And who sent it.
+D! You think that you can return it? Like a coat?
+C~ I do not know how this is done! I have never done it! Is there a form?
+mid D You could have opened it!
+mid C I know! I know I could!
+win D~ Keep the money. Sal's girls start school in September.
+win C= Then I shall go on being the insurance. I had begun to enjoy it.
+lost D= Go on. Get out of here. Leave the envelope. Hey. Thanks for coming back.
+> She walks down eleven flights, because running would have been a habit.
+@f aya snow | Overdue
+why: Camille kept one page of the Meridian drawings. The one with the chair. Aya has stopped asking politely.
+stake: With the page, the crossing can be closed from outside. Without it, somebody has to sit down.
+A= You gave me eleven pages. There were twelve.
+C^ Were there? I am a thief, darling, not a librarian.
+A! Camille. There is a man in that chair.
+C~ I know. I have been looking at it every night. I kept it because if nobody had the page, then it was not true.
+mid A That is not how it works!
+mid C I am aware of that!
+win C~ Here. It has a wine stain. I am sorry. It was a difficult evening.
+win A~ You could have sold it to anyone.
+lost A= You kept it safe. That is not the same as hiding it. Now, please. The page.
+> For the first time in her life, Camille has empty pockets. Her shadow is standing very close to her.
+@f ahmed final | The Buyer
+why: Ahmed Raza paid for the Plumb without asking the price. Camille has decided to steal it back, and she has done something that she never does. She has knocked.
+stake: The Plumb is holding the door open. If she takes it down at the wrong moment, a man she has never met will die.
+R= You were paid. We have no business.
+C^ I have come about a refund.
+R= Nobody has ever stolen from me.
+C~ No. But you have never looked like this. When did you last sleep, darling? I ask as a professional.
+R! Leave. I will not say it twice.
+C= You are not guarding it. You are hanging on to it. I know the difference. I have only just learned it.
+mid R You are not even trying to hit me!
+mid C I have already got what I came for!
+win R~ My hand is empty. How?
+win C= You were looking at my shadow. Everybody does. Go to bed, Ahmed.
+lost R~ That was close. Nobody gets close. Go, before I have to be proud of you.
+> She has it. Four kilos of bronze, four thousand years old. It is pointing at Egypt, like a dog that wants to go home.
+@f nadia desert rivalry | Borrowed
+why: Eleven months ago Camille walked out of this tomb with the Plumb. Tonight she is walking in with it, and Nadia is waiting with a staff, and with her grandfather's lamp.
+stake: Camille has never given anything back. She does not know what is left of her once she has.
+N! Put it down, and walk away.
+C~ I would like to. My hands will not do it. Isn't that ridiculous? I got as far as the door.
+N= You are afraid.
+C~ Terribly. If I am not the woman who took it, darling, then I have no idea who is standing here.
+N= Then we will find out. My grandfather asked every thief the same question. I will ask it after.
+mid N You could have run!
+mid C I am so tired of running! It is terrible for the shoes!
+win N= He asked them: will you help me to hang it up again? Nobody ever stayed long enough to answer.
+win C~ Yes. Yes, I will. Hold the lamp.
+lost N= Get up, thief. You are not finished. The hook is a little high, and I need somebody tall.
+> They dust the names together. It takes until morning.
+% desert camille nadia
+. The artefact goes back to Saqqara in a plain box, with no return address.
+C= I could never abide a museum. Everybody whispers.
+N= The night shift is quiet. You would only have to be here when people are asleep.
+C^ Are you offering a job to a burglar?
+N^ I am offering it to her shadow. You may come too.
+. Under the lid of the box there is a card. It says only: borrowed.
+@ep vikram | Two Words
+V= Captain Vikram Rathore, Ninth Engineers. I built the Kestrel. It flew for four minutes and two seconds.
+V~ I lost the arm pulling her out. I built another from the wreck. It works perfectly. That is the worst thing about it.
+V= Every night I hear her read out the numbers. I have never once been brave enough to answer.
+@f lin forest | The Broom Again
+why: Vikram climbed this mountain a year ago and asked to be punished. Lin gave him a broom. He has come back to complain.
+stake: He wants a sentence. She thinks that he has already served one.
+V! You told me to sweep. I swept for forty days. Nothing changed.
+L= The yard was clean.
+V! I did not come here for a clean yard! I came here to be judged!
+L~ I know. It is the one thing I could not give you. You had already done it, and you were not fair.
+mid L You are standing to attention. Who for?
+mid V I do not know how to stop!
+win L^ Then I will give you an order. Forgive one person. You may choose who.
+win V~ That is not an order. That is a trap.
+lost L= Sweep. No, not for punishment. The leaves have come down. It is only autumn.
+> He sweeps until dark. Somewhere around the gate he finds that he has been humming.
+@f aya snow | Under Noise
+why: Aya has eleven letters in Vikram's own handwriting, each one asking for the safety figures to be checked. Her uncle filed them under noise. She is returning the post.
+stake: Vikram has built his whole life on it being his fault. If it was not, he has to build another one.
+A= Captain. I believe that these are yours.
+V~ Where did you find those?
+A~ In a drawer. The first one is quite polite. By the ninth, you are shouting.
+V! Put them away. I signed the form. It was my signature.
+A! You asked for help eleven times! I will not let you take that away from yourself!
+mid V If it was not me, then it was nobody!
+mid A It was my family! Take it off your back! It is ours!
+win V~ The ninth one has a coffee ring on it. She put that there. Ji-won. She said that it looked more official.
+win A~ Then you should have it. It is hers as well.
+lost V~ Keep them. I am not ready. Ask me again, and hit me harder.
+> He keeps the ninth letter. The others he makes into a small, very accurate, paper aeroplane.
+@f ahmed final | Demolition
+why: Vikram has carried two hundred kilos of explosive up to the last rooftop. Ahmed Raza is sitting on the hatch with his legs crossed.
+stake: One push, and there will never be another test. And there will never be another Lahore.
+V= Move. I will give you ten seconds.
+R= You have been counting for a year, Captain. What is ten more?
+V! You are standing on the thing that broke her!
+R~ I am standing on the thing that is holding up eleven million people. There is a man under it, too. He has a lamp. He sings. Badly.
+V~ There is somebody down there?
+mid R Go on, then! You have a button! You have had it all year!
+mid V Stop talking!
+win V~ It is a spanner. I left the detonator at home. I think that I knew.
+win R= Then come and look at the bolts. Nobody who comes up here ever looks at the bolts.
+lost R= You were never going to do it. I watched your hand. It was holding a spanner.
+> He spends three hours under the hatch. When he comes up the hum has dropped by a whole tone, and a voice from below says, thank you, whoever that is.
+@f seoyeon volcano rivalry | Permission to Land
+why: Seo-yeon has found him at the wreck. He has imagined this meeting every night for a year, and in every version he says nothing.
+stake: She wants the truth. He has it in his pocket, in an envelope. It is two words long.
+S! Do not salute me. If you salute me I will break the other arm.
+V~ I was not going to. I was going to sit down. My legs are not very good at this.
+S! What did she say? On the radio? At the end? Everybody says that they do not know!
+V~ She asked for permission to land. I said, granted. I was not authorised. I said it anyway. I said it over and over.
+S~ You tried to bring her down?
+V~ It was the only order that I ever gave without asking anyone first. It was four seconds too late.
+mid S Why did you not write to us?
+mid V I did! I wrote it every night! I never posted it!
+win V~ I have it here. It is short.
+win S~ Do not give it to me. Give it to her. Tuesdays are good.
+lost S~ Four seconds. You idiot. I could have forgiven you for four seconds.
+> The envelope has been opened and closed so many times that it no longer needs a stamp.
+% lahore vikram seoyeon
+. He takes the arm off in the workshop, and finds that he can still feel it.
+V~ Dear Ji-won. No. She would laugh at dear.
+S^ You are allowed to write badly. She flies badly. Do not tell her that I said it.
+. He writes one letter, to a test pilot in Seoul. It takes him four days, and it is two words long.
+V= I am sorry. I know. That is three. She will correct me.
+. She does. In red ink. Underneath, in smaller writing, she has added: permission granted.
+@ep thiago | Until the Song Ends
+T= I was six when the music stopped. You do not need the rest. A drum circle found me asleep inside a drum, and that was that.
+T^ So I dance, and the hat gets full, and the street gets dinner. It is a good system. I designed it.
+T~ But Mei followed a drum into the ground, and I hear it too now. It is my rhythm. And I am not the one who is playing it.
+@f seoyeon beach friendly | The Fastest Way Down
+why: The metro tunnel where Mei vanished has been sealed. Seo-yeon once ran through a closing door in Seoul. Thiago needs her to teach him how.
+stake: She will help, if he admits that he lost race number seven.
+S^ Say it. Race number seven.
+T! There was a dog! The dog was on the track!
+S^ The dog also beat you.
+T~ Please, my friend. She is seventeen. I taught her to do a cartwheel. She must be so scared.
+S~ Okay. Okay. Then keep up. I am only going to show you this once.
+mid S Faster! The door is closing!
+mid T I am dancing as fast as I can!
+win S= That is it. You stopped thinking about your feet.
+win T~ Number seven was yours. It was a beautiful run. Do not tell the dog.
+lost S^ And that is what happened in race number seven. Again. Go.
+> They go through together, laughing. On the other side nobody is laughing, because it is very dark, and somebody is drumming.
+@f zaryab lahore friendly | Somebody Else's Drum
+why: The tunnel comes out under a rooftop in Lahore. Zaryab has not slept, and there is a stranger climbing out of his floor. It takes him a moment to see that it is his best friend.
+stake: Thiago wants to go on down. Zaryab has already lost one person to that hole.
+Z* Who is there? Bilal?
+T~ No. No, brother. It is only me. I am sorry. I am so sorry that it is only me.
+Z~ Do not say only. What are you doing in my floor?
+T= There is a girl down there, and a drum. I am going back. I came up for a light.
+Z! No. Nobody else goes down that hole. I will tie you to the kiln.
+mid T You cannot save me by breaking my legs!
+mid Z I can try!
+win T~ I will come back. I always come back. I owe you two lunches.
+win Z~ Take Bilal's lamp. He would want it to be somewhere useful.
+lost Z~ I am sorry. I saw you come out of the dark, and I thought. Sit down. Rest, and then I will let you go.
+> The lamp has a dent in it, the shape of a thumb. Thiago holds it in exactly the same place.
+@f ahmed final | The Drummer
+why: The drum is not a drum. It is Ahmed Raza, keeping time against the wall of the crossing, so that the man inside knows how long to hold on. Mei has been helping him.
+stake: If the rhythm stops, the door opens. Thiago wants to take his student home, and she is half of the beat.
+R= Do not come closer. We are in the middle of a bar.
+T! Where is Mei?
+R= Asleep. We take turns. She is very good. She says that you taught her to count.
+T~ She has been here since April? Keeping time? Why did nobody call me?
+R! Because you would have come! Everybody comes! And then there is one more person that I have to keep alive!
+mid T You are rushing the beat, my friend! You are scared!
+mid R I do not get scared!
+win T= Listen. Three of us. We can do it in shifts. That is what a circle is.
+win R~ I never thought of asking for a drummer.
+lost R~ You lost the count when you looked for her. I understand. Start again, from one.
+> Thiago plays until sunrise. When Mei wakes up, she says that he is late, and then she does not let go of his arm for an hour.
+@f lin forest rivalry | The Wall and the Door
+why: Thiago has brought Mei as far as the gate. She is too nervous to knock. So he goes in first, to face the woman who thinks he stole her last student.
+stake: Mei is listening from the road. Whatever they say to each other, she will remember it.
+L! You dare to come here smiling.
+T= I always come smiling. It is a medical condition. She is well, Lin. She is eating again.
+L~ She is alive?
+T~ She practises your forms. Every morning, very early, when she thinks that nobody is awake. She never stopped being yours.
+L! Then why did she not write to me?
+T! Because she thinks that you are ashamed of her! Because you have never once told her that you were not!
+mid L You move without a centre!
+mid T And you have a centre, and no one to dance with!
+win L~ Is she at the gate? I can see the pebbles.
+win T= Go on. It is three steps. Even I would walk.
+lost L~ I have won, and I have never wanted anything less. Tell her. Tell her that the broom is where she left it.
+> There is a knock. It is in a very particular rhythm. Lin laughs, for the first time in this story.
+% beach thiago lin
+. The hat is full before the first song ends. Thiago buys the whole street dinner.
+L= There is sand in my shoes.
+T^ That is what they are for! Take them off! Ladies and gentlemen, the most serious woman in China!
+L= I will move one foot. One.
+. She moves both. Mei drops the tambourine.
+. Thiago dances until the wind asks him to stop. Then it is quiet, and he is surprised to find that he does not mind it.

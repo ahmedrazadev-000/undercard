@@ -1,0 +1,198 @@
+@ep lin | Four Hundred Pairs of Feet
+L= When my grandmother was keeper there were four hundred students in this yard. You could hear them from the next mountain.
+L~ I had one. Mei. I corrected her every day, because she was the best that I had ever seen. I never told her the second part.
+L= The pebbles are all rolling west. I have swept them back every morning for a year. Today, I will follow them.
+@f aya snow friendly | The Pupil Who Stayed in Touch
+why: Aya still writes to Lin every month. It has occurred to Lin to ask her why Mei does not.
+stake: Lin wants an honest answer. Aya will only give it if she is not asked to be polite.
+L= You were clumsy, and you were stubborn, and you wrote to me. She was perfect, and she left. Explain this.
+A~ May I be rude, teacher?
+L= You may be accurate.
+A~ You never told me that I was good. I thought that it was because I was not. But I had somewhere else to go home to. She only had you.
+mid L I corrected her because she mattered!
+mid A Did you ever say it out loud?
+win A~ I could still be wrong.
+win L~ No. Your balance was excellent. I should have told you so nine years ago.
+lost A~ You are not here today, teacher. You are at the airport, with her. Come back.
+> Lin writes a letter on the train. It is one line. She keeps it in her sleeve, and is embarrassed by it all the way to Egypt.
+@f nadia desert friendly | Two Keepers
+why: The sand at Saqqara and the stones at Huangshan have been saying the same word for a year. The two women who look after them have finally met, to compare notes.
+stake: Each has half of the message. Old custom says that it must be won, and not given.
+N= My grandfather said that there was a woman on a mountain who could hear stones. I thought that it was a story for children.
+L= My grandmother said that there was a family in the desert who never slept. She said it as a compliment.
+N^ Then we should do this properly. What do your stones say?
+L= They say: hold. Only that. Hold, hold, hold.
+N~ Mine say who is holding.
+mid N Your roots go deep!
+mid L And yours keep moving! It is most irritating!
+win N= A man, and a girl who drums. She is seventeen. She hums when she is frightened.
+win L~ Mei. That is Mei. She thinks that I never noticed the humming.
+lost N= You fell because you were listening to the ground. I do that too. Again.
+> They share a pot of tea without speaking. Both of them will describe it later as the best conversation of their lives.
+@f ahmed final | The Weight of One Man
+why: Lin has found where the pebbles were going. They are piled in a neat ring round Ahmed Raza's feet, and he is standing in the middle like a man in a well.
+stake: He carries ten lines alone. Lin has never seen worse posture in her life.
+R= You are the only one who has not asked me to move.
+L= You could not if you wanted to. You are holding up a mountain with your knees locked. Who taught you to stand like that?
+R~ Nobody. He is on a roof, across the street, and I cannot go home until this is finished.
+L~ Where is the girl?
+R= Asleep. She did two shifts. I told her to go home. She said that there was nobody there who would notice.
+mid R You are not hitting me. You are correcting me!
+mid L Yes! Bend your knees!
+win R~ It is lighter. What did you do?
+win L= I took a little of it. That is all that a teacher is for. I seem to have forgotten.
+lost R= Go home, teacher. You came to put something down. Do not pick this up instead.
+> Mei wakes, sees who is there, and runs. The pebbles roll after her, all the way to the sea.
+@f thiago beach rivalry | One Foot
+why: Mei has run to the only person who never corrected her. He is standing between her and Lin with his arms open, and he is not smiling.
+stake: Lin has a letter in her sleeve. She has to get it past a man who will not stand still.
+T! She asked me not to let you in. I am sorry. I do what she asks. That is my whole method.
+L= Then your method is better than mine. I still need to pass.
+T~ What will you say to her? Tell me first. I will know if it is a good one.
+L~ It is one line. I have rewritten it for four thousand kilometres.
+T! Then say it to me! Shout it! She is right there behind the drum!
+mid T Louder, teacher! She cannot hear a whisper!
+mid L I have never raised my voice in my life!
+win L~ Mei! You were the best student I ever had, and I was too frightened to tell you!
+win T~ That is a good one. That is a really good one.
+lost T~ You nearly said it. I saw it, right behind your teeth. Try again. We are not going anywhere.
+> A tambourine falls over behind the drum. Then there is a girl with her arms round Lin's neck, and Lin, who has never in her life lost her balance, sits down in the sand.
+% forest lin aya
+. There are eleven students in the yard this spring.
+L= Your balance is poor. It is also much better than last week.
+A^ Teacher. Did you just say something nice?
+L= I said something accurate. Sweep.
+. Lin tells them all to start by sweeping. The pebbles have agreed to fall down again.
+. In the evenings there is a drum. The next mountain has complained. Lin has written back that they will have to get used to it.
+@ep nadia | What the Desert Keeps
+N= My grandfather had a stool beside the third tomb. He sat there for forty years. He said that the dead do not need much, only for somebody to stay.
+N~ The night of the surge I went outside to look at the lights in the sky. Six minutes. When I came back the hook was empty.
+N! The sand told me which way she ran. It has told me everything since. I have not always wanted to know.
+@f matteo desert | The Man Who Was Having Lunch
+why: The trail from the empty tomb leads to a warehouse of Crane's, and to a very large guard who keeps apologising. He knows where the Plumb was taken, and he has signed a paper that says he does not.
+stake: She needs an address. He needs this job. Neither of them is a bad person, and that makes it much harder.
+M~ I signed a paper, miss. I cannot tell you. I am so sorry. Would you like some water?
+N= You are crying.
+M~ It is the paper. My daughter says that I must always tell the truth, and I have signed a paper.
+N= Then do not tell me. We will fight. And if you happen to fall in some direction, I cannot stop you.
+mid M Miss! You are very clever!
+mid N Fall down, then!
+win M^ Oh. I have fallen towards the airport. The one with flights to New York.
+win N^ What a clumsy man. Thank you.
+lost M~ I am sorry. I forgot to lose. She says that I do not listen. Please, again.
+> He draws a map in the dust with one finger, very slowly, and then steps on it, because of the paper.
+@f zaryab lahore rivalry | The Name in the Sand
+why: Everywhere Nadia walks the sand says one name. Bilal. She has found the house that it belongs to, and there is a man on the roof lighting a candle for the dead.
+stake: She can end his grief with a sentence. She is afraid of what he will do in the minute after.
+Z= The class is closed. Come back on Friday.
+N= I have not come for the class. Why is there only one candle?
+Z! Who are you?
+N~ Somebody who hears things. I need to know what you do with bad news, before I bring you the good.
+Z* Nobody brings good news up those stairs!
+mid N You burn everything that comes near you!
+mid Z Then stop coming near me!
+win N= Good. You can stop when you are asked. Then sit down. It is about your brother.
+win Z~ Say it slowly. Please. Say it slowly.
+lost Z~ I am sorry. You are only a messenger. What was it? What did you come to say?
+> She says it slowly. He does not speak. After a while he blows out the candle.
+@f ahmed final | The Hook
+why: The Plumb is hanging from a wire above the crossing. It has pointed here for four thousand years, and Nadia's family were told never, ever, to let it arrive.
+stake: Ahmed used it to open the door. She has come to close it, and there is a man on the other side.
+N! Take it down. It is not a key. It is a warning.
+R= I know. I read the wall. Your grandfather had dusted it. It said: here is where it will open. It did not say how to shut it.
+N~ You were in the tomb?
+R~ Once. As a tourist. He gave me tea. He asked if I would like to sit with them for a while. I have thought about it every day.
+N~ That is how he asked everybody. He was looking for somebody to take the stool.
+mid R I had to know where the door was! He was behind it!
+mid N Then you should have asked us! We have been waiting for four thousand years to be asked!
+win N= When all ten hands are on the wall, I will cut the wire. Not before. Can you wait?
+win R~ Waiting is the only thing that I am better at than fighting.
+lost R~ He would have been proud of you. Please go. If you cut it now you will lock him in.
+> She leaves the Plumb where it is, and sits down beneath it. Somebody should stay.
+@f camille desert rivalry | Six Minutes
+why: The thief has come back to the tomb. She has a box under her arm, and she has been standing at the entrance for six minutes, unable to go in. Nadia has counted them.
+stake: Nadia has dreamed of this for eleven months. In the dream it was much simpler.
+N! Eleven months. I have crossed four countries behind your shoes.
+C~ They were very good shoes. I am sorry. Nadia, I am trying to give it back, and I do not appear to know how.
+N! You think that this makes it right?
+C~ No. I think that it makes it Thursday, and there is a box. I have not got any further than that.
+N~ I was outside. When you came. I was looking at the lights. I have never told anybody.
+C~ Then we were both somewhere that we should not have been. For six minutes.
+mid N I wanted you to be a monster!
+mid C So did I! It would have been so much easier!
+win N= The hook is too high for me. He used to stand on the stool.
+win C~ I will hold the stool. I am told that is how it is done.
+lost C~ Please get up. I have a box, and nobody to give it to, and I am going to cry on it. It is very old.
+> The names on the wall have been dusted by two different hands. If you know where to look, you can tell.
+% desert nadia camille
+. She puts the last case back in its place, turns off the lamp, and listens.
+N= Grandfather. It is home. I went outside once. I am sorry. I will not do it again.
+C= Darling, he would want you to go outside. I will sit with them. Go and look at the sky.
+. There are no lights in it tonight, except for the ordinary ones.
+N~ It is only stars.
+. For once the sand has nothing to report.
+@ep ahmed | The Undefeated
+R= I was eleven when I climbed that roof. I fell on the first day. Zaryab said, good, now you know where the floor is. I decided never to need to know again.
+R~ Bilal took me down with him because I was strong. When it opened, there was a chair. He looked at me, and he sat in it. I have not lost since. I am not allowed to.
+R= They think that I built all this to be the main event. I built it to find out if there was anybody who could take my place. So far there is nobody. I am so tired.
+@f dorian newyork | The Offer
+why: Before the first card was sent, Ahmed went to New York to ask an honest man to ring the bell. Dorian does not work for people he cannot read.
+stake: Ahmed needs one person to know the truth, in case he falls. He will not say it unless he is beaten to it.
+R= I need a man who will not lie about who is standing at the end.
+D= And I need to know what the fella who is asking me is so scared of.
+R! I do not get scared.
+D^ Kid, I trained heavyweights for ten years. I know what it looks like when somebody is holding up the ceiling.
+mid D Who is it? Who are you holding it up for?
+mid R Nobody who can hear you.
+win D~ You hit like somebody is going to die if you miss.
+win R~ Yes. That is exactly it. Will you come?
+lost D= I will come. Not to ring your bell. To be there when you hear it.
+> Dorian accepts a card. On the back of his he writes: check on the kid.
+@f lin forest | Bad Posture
+why: Ahmed has come to learn how to stand still for a very long time. Lin is the only one alive who teaches it.
+stake: If she sees what he is carrying, she will try to take some. He cannot allow that.
+R= Teach me to stand. For a year. Perhaps for longer.
+L= Nobody stands for a year. Trees do not stand for a year. They lean on each other underground.
+R! I did not climb up here for a poem.
+L= No. You climbed up here because you are falling over. Put it down. Whatever it is.
+mid L What is on your shoulders?
+mid R Ten cities!
+win R= I am still standing. I told you.
+win L~ Yes. And look what it has cost you. My yard has a crack in it, the shape of your feet.
+lost L= You see? You fell, and the sky is where it was. Remember that, please.
+> A single pebble follows him down the mountain. He tells it to go home. It does not.
+@f nadia desert | A Stool and a Lamp
+why: He needs the Plumb to find the door again. He could simply have asked for it. He has come back at night to tell Nadia so, and she has not come to hear an apology.
+stake: She can lock the crossing for ever. She does not yet know that somebody is inside it.
+N! You drank my grandfather's tea, and then you sent a thief.
+R~ Yes. I was ashamed to ask him for the only thing that he had. So I did something worse.
+N! Give me one reason why I should not cut that wire tonight.
+R~ He sings. The man behind the door. He has only got one song. If you put your ear on the floor, you can hear him.
+mid N You are lying!
+mid R I have never wanted to be lying so much in my life!
+win N~ I can hear him. God forgive me. I can hear him.
+win R~ Then you understand. I need three more days. Then you can have it all.
+lost N= Get up. Put your ear to the ground again. You said that he sings. Why has he stopped?
+> She sits up all night with her ear to the floor. Around four in the morning she learns the words.
+@f zaryab final final | The Last Student on the Roof
+why: He has beaten all of them. The ten lines are home. There is only one person left who could stop him from sitting down in that chair, and he has just reached the top of the stairs, out of breath.
+stake: If Ahmed wins, he will be alone in the dark for ever, and everybody else will be safe. He has been trying to win for a year.
+Z~ Ahmed. Come away from the chair.
+R= It is alright. I have worked it out. I send Bilal up. I sit down. The class has a teacher and you have a brother. It is good arithmetic.
+Z! I did not teach you arithmetic! I taught you to stand up!
+R~ You taught me that somebody goes last. You always went last, down the stairs, with the lamp. I noticed.
+Z~ I went last because I was counting you.
+mid R Let me go, teacher! Let me be useful!
+mid Z You were eleven years old! You did not have to be useful!
+win R~ I won. I have won. Why does it feel like that?
+win Z~ Because there is nobody here to tell. Give me your hand. No. The other one. That one is broken.
+lost Z~ There. That is the floor. You remember it? It has always been here. It is not so far down.
+> Ahmed Raza puts one hand on the wall of the crossing. Zaryab puts his next to it. Then there are footsteps on the stairs, a great many of them, and somebody is drumming.
+% lahore ahmed zaryab
+. Nobody has ever stood where he is standing. The board still reads zero, in the only column that matters.
+. On Friday he takes off his shoes and stands at the back, behind the six-year-olds.
+Z^ You. The tall one. Your guard is low.
+R~ Yes, teacher.
+. In the second round he is knocked over by a girl called Hina, who weighs nineteen kilos.
+R* I fell! Did you see that? I fell!
+. He laughs until he has to sit down. The board reads one. He asks them to leave it up.

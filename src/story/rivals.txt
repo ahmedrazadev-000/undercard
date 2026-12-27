@@ -1,0 +1,129 @@
+@rival zaryab ahmed final final | The Broom and the Crown
+why: The Meridian is quiet now. They have both said sorry, badly. But neither of them has ever found out who would win on an ordinary night, with nothing to save.
+stake: The loser sweeps the roof until spring.
+R^ No lines. No chair. No end of the world. I do not actually know if I am any good.
+Z^ I do. I have thirteen years of notes.
+R= Then you know that I never once saw you fall.
+Z= That is because I did it after you had gone home.
+mid Z You still drop your shoulder!
+mid R You still talk too much!
+wina Z= Good. Again on Friday. Bring the broom.
+wina R^ I asked for this. I actually asked for this.
+winb R~ I beat you. I thought that I would feel taller.
+winb Z^ You are taller. It is very annoying. Give me the broom.
+@rival seoyeon vikram volcano rivalry | Ji-won Is Watching
+why: Ji-won is out of hospital, and she has one request. She wants to see her sister and her engineer fight properly, on the mountain where it happened, so that something better will have happened there.
+stake: She has brought a folding chair and a whistle. She says that whoever holds back walks home.
+S^ She says that if you let me win she will put you back in the plane.
+V= She has said the same to me. In writing. With a diagram.
+S~ This used to be the worst place in the world.
+V~ Yes. Let us be very loud in it.
+mid S She is laughing! Can you hear it?
+mid V I have waited two years to hear it!
+wina S* That is for race number one! Ji-won! Write it down!
+wina V= Confirmed. It was beautiful. I saw almost none of it.
+winb V~ I won. Forgive me. She is going to be unbearable about this.
+winb S^ She is cheering for you? Traitor! Both of you!
+@rival nadia camille desert rivalry | The Night Shift
+why: Camille has worked nights at the tomb for a month. Last night the Plumb moved four centimetres to the left. She swears that it was a test of the new alarm.
+stake: If Nadia wins, Camille wears the uniform. It is beige.
+N= Four centimetres, Camille.
+C^ I was dusting, darling. With enthusiasm.
+N= You have a photograph of it in your bag. With a price.
+C~ That is a habit. I also have a photograph of you. There is no price on that one.
+mid N You are enjoying this!
+mid C Enormously! Nobody has chased me in weeks!
+wina N^ It is your size. I ordered it in the first week.
+wina C~ Beige. I shall be buried in beige.
+winb C^ No uniform! And I moved it back while you were falling.
+winb N= I know. I felt it. You put it back exactly where it was.
+@rival dorian matteo newyork rivalry | Twelve Rounds for Giulia
+why: Giulia is eight today, and she has never seen a fight where everybody was happy. She has asked for one instead of a cake.
+stake: She is the judge. She has made a scorecard. There are marks for smiling.
+D^ Your girl gave me two out of ten for my entrance, Matteo.
+M^ She gave me nine. I waved.
+D= Sal would have loved this. He always said that the sport needed a tougher audience.
+M~ Then we do it for Sal, and for the birthday. And please, not the face. There is a photograph after.
+mid D Wave to her! It is worth points!
+mid M I am waving! That was a wave!
+wina D^ Down goes the mountain! What have I got, kid? A six? For that?
+wina M= She says that you forgot to say thank you.
+winb M* I won! Giulia! Papa won! Can I lift him up? She says that I can lift him up!
+winb D~ Oh, no. No, put me down. Put me down, you beautiful idiot.
+@rival thiago lin forest rivalry | Mei's Final Exam
+why: Mei has two teachers, and her graduation needs a demonstration. She has asked them each to fight in the other one's style. Nobody was able to say no to her.
+stake: She will only take the name of the better one. She says that she is joking. They are not sure.
+T= I have been practising. I stood still this morning. For a whole minute.
+L= I have been practising also. I listened to a samba. It has too many corners.
+T^ Look at us, old friend. She has us both by the ear.
+L= She learned that from neither of us. Begin.
+mid L You are standing still!
+mid T I know! It is terrible! I love it!
+wina T* I won with a straight back! Did you see how straight it was?
+wina L= I saw. I have never been so proud, or so annoyed.
+winb L~ I moved my hips. If you tell anybody, I will deny it.
+winb T* She moved her hips! Mei! She moved them!
+@rival aya zaryab snow rivalry | The Anniversary
+why: One year after the Meridian went quiet, Aya reads the list of names at the shrine. This year one name has been taken off it. His brother has come along to say so, in the only way that he and Aya were ever comfortable with.
+stake: Nothing at all. That is why they are both so nervous.
+Z= You took his name off the list.
+A= He wrote and asked me to. He said that it was making him feel old.
+Z~ I never thanked you. For climbing the stairs.
+A^ You threw a kiln at me.
+Z^ A small one. Shall we?
+mid A You are smiling! It is very distracting!
+mid Z It is rule one!
+wina A~ Thank you. I had forgotten that it could be only a fight.
+wina Z^ I let you have that. No. I did not. Do not tell my brother.
+winb Z= Good. No fire. Look. Not one single flame.
+winb A^ My eyebrows are grateful.
+@rival camille dorian newyork rivalry | Double or Nothing
+why: Silas Crane is out on bail, and he has opened a new book. Camille has a plan to take every cent of it. She needs an honest man to lose an honest fight, or to win one. She really does not know which.
+stake: The whole of Crane's money, on a single match. They have agreed not to tell each other whom they bet on.
+C^ He has offered odds, darling. It would be rude not to.
+D= I do not fix fights, Camille.
+C= Exactly. That is what makes it so lucrative. Nobody will believe that you are really trying.
+D^ You are telling me that the con is that there is no con?
+C^ I have never been so excited in my life.
+mid C Hit me properly! There are millions on this!
+mid D That is the strangest thing a lady ever said to me!
+wina C= I bet on you. Oh, this is awkward. I bet everything on you.
+wina D^ And I bet on you. So we are even. And he is broke.
+winb D= I bet on you, you know. I have never been so sorry to win.
+winb C^ Silly man. I bet on you. We own a hotel.
+@special seoyeon thiago beach friendly | Race Number Thirteen
+why: It was going to be a race. Then the dog came back, and there was a disagreement about the starting line.
+stake: Permanent custody of the hat.
+S^ The dog says go. When the dog says go, we go.
+T! The dog works for you! I have seen you feed it!
+S= That is called management.
+mid S I can see the future! You lose in it!
+mid T I can hear it! It is a samba!
+wina S^ The hat is mine. It is too big. I love it.
+wina T~ Bring it back at Christmas. It is where I keep my sandwiches.
+winb T* The hat stays home! Tell the dog!
+winb S! The dog tripped me! I want that written down!
+@special nadia lin forest friendly | The Same Word
+why: Every spring the sand and the stones say one word to each other. This year it is a new one, and neither keeper can translate it. They have agreed that hitting each other may help.
+stake: The loser makes the tea. Both of them make terrible tea.
+N= It is not hold. It is not come. It is something lighter.
+L= Mine have been bouncing. It is undignified.
+N^ Perhaps it is only good morning.
+mid L It is not good morning!
+mid N Then listen harder!
+wina N^ It is thank you. They are saying thank you.
+wina L~ Oh. In four thousand years. How very polite.
+winb L= It is thank you. I am almost sure.
+winb N= Then somebody should say, you are welcome. After the tea.
+@special matteo camille newyork friendly | The Green Soup
+why: The hospital has put the green soup back on the menu. Matteo and Camille have been asked, by a very serious eight-year-old, to deal with it. They do not agree about how.
+stake: Camille wants to steal the recipe. Matteo wants to have a word with the chef.
+C^ In and out, darling. Four minutes. Nobody will miss a recipe.
+M! It is not honest! We should write a letter!
+C= I have written the letter. It is a ransom note.
+mid M I only want to talk to him!
+mid C You are carrying a table!
+wina M= We will ask nicely. I will bring the table back.
+wina C~ How will I ever live this down? Asking nicely.
+winb C^ My way, then. You may carry the pot.
+winb M~ I will leave him some money. And a note. And I will wash the pot.

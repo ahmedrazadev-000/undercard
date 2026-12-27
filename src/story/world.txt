@@ -1,0 +1,106 @@
+== opening
+newyork | Under every great city there is a line that nobody voted for.
+final | They called it the Meridian. Ten lines of power, laid beneath ten places, all meeting at one point below the old city of Lahore.
+snow | Morikawa Works drew it. The army tested it. A man called Silas Crane sold tickets to everything built on top of it.
+volcano | One year ago, it surged. It lasted eleven seconds.
+face:zaryab,aya,dorian,seoyeon,matteo | Most people saw the lights flicker. Ten people did not walk away the same.
+face:camille,vikram,thiago,lin,nadia | A teacher. A thief. A soldier. A father. Each of them took a piece of it home.
+lahore | One man was standing where all ten lines cross. He came back up alone.
+face:ahmed | Now he has sent out ten cards, for a tournament called the Long Count. No rules. No prize on the poster. Only a place, and a time.
+film | Every one of them has a reason to go. Nobody has told them why they were really asked.
+== bonds
+zaryab ahmed | Betrayal | Ahmed was the first student on Zaryab's roof, and his brother's best friend. He went under the city with Bilal. He came back without him.
+zaryab aya | Blame | Her family built the machine that took his brother. She had read the warnings, and she was too late.
+zaryab thiago | Friends | They have taught children for free on two sides of the world, and traded videos for three years.
+zaryab nadia | A secret | The sand told her that Bilal Malik is still breathing. She has not decided who to tell.
+aya vikram | Shared guilt | He flew a machine on numbers her uncle had falsified. Neither knows how to forgive the other, or themselves.
+aya lin | Teacher and pupil | Aya spent one summer sweeping Lin's yard. It is where she learned to breathe before she strikes.
+aya camille | Bad business | Camille was paid to steal the Meridian drawings back from Aya. She read them on the train, and never delivered them.
+dorian matteo | A debt | Dorian refused to lose a fixed fight. The purse that vanished that night was meant for Matteo's daughter.
+dorian seoyeon | Mentor | Two fighters thrown out by judges. He holds the pads for her on Tuesdays, and never tells her she is fast.
+dorian camille | Grudge | She carried the envelope that told him which round to fall in. The referee who refused it with him did not live through the night.
+dorian ahmed | Respect | Ahmed offered him the bell of the Long Count. Dorian said he would rather answer it.
+seoyeon vikram | Revenge | Her sister Ji-won was his test pilot. She has not spoken since the night his machine fell out of the sky.
+seoyeon thiago | Rivals for fun | They have raced eleven times. They cannot agree on who won ten of them.
+matteo camille | A secret | Somebody pays his daughter's hospital every month in cash. Matteo does not know that it is a thief.
+matteo nadia | Two guards | Crane hired Matteo to stand in front of a door. What was stolen from Nadia is behind it.
+camille nadia | Hunter and hunted | Camille took the Plumb from the tomb Nadia's family had guarded for three generations.
+camille ahmed | Client | He was the buyer. She has never liked a client who did not ask the price.
+vikram lin | Penance | He climbed her mountain to be punished. She gave him a broom instead, and he has never forgiven her kindness.
+vikram ahmed | Orders | Vikram wants to destroy the crossing. Ahmed is standing on it.
+thiago lin | A lost student | Mei was her last pupil. She heard his drum once, and left the mountain that night.
+lin nadia | Allies | Two keepers of old places. The stones and the sand have been passing messages for longer than either of them has been alive.
+nadia ahmed | Trespass | He bought the one thing that points to the crossing, and he used it to open the floor of the world.
+dorian vikram | Opposites | Both of them carry one dead or broken friend. One wants to bury the thing that did it. The other opens a gym on Tuesdays.
+zaryab dorian | A trade | Two men who teach for nothing. Dorian knew who sold the keys to the tunnel, and he made Zaryab earn the name.
+seoyeon aya | The recording | The voice that ordered Ji-won to keep flying belongs to Aya's uncle. Aya is the one who told her so.
+matteo lin | Teacher and pupil | He carried an egg up her mountain so that she could teach him how to be gentle.
+thiago ahmed | One rhythm | The drum Thiago hears at night is Ahmed, keeping time for the man behind the door.
+lin ahmed | Bad posture | She saw at once that he was holding up more than himself. He would not let her take any of it.
+== files
+zaryab
+past: Grew up over a kiln in the walled city of Lahore, the younger of two brothers. Bilal fixed power lines. Zaryab taught kickboxing, and never charged a child for it.
+wants: To find Bilal, or to find who left him down there.
+fears: That his brother called for him that night, and that he was asleep.
+why: The card has Ahmed Raza's name on it. Ahmed was the last person to see Bilal.
+goal: To put a second pair of shoes back beside the mat.
+aya
+past: Heir to Morikawa Works in Sapporo. At nineteen she found her great-grandfather's drawings of the Meridian, with a warning on every page. Her uncle Kenzo locked them away.
+wants: To shut down what her family built, and to say so in public.
+fears: That she waited because she was afraid of losing her name.
+why: The Long Count is being held on the crossing her family drew.
+goal: To finish the sentence her family stopped in the middle of.
+dorian
+past: A heavyweight from Brownsville with thirty-one wins. Silas Crane told him to go down in the fourth. He knocked his man out in the third, and lost his licence by breakfast.
+wants: The name of whoever turned the power on under the ring that night.
+fears: That his pride killed the referee, Sal, who had been his friend for ten years.
+why: The Long Count needs people like him to look honest. He wants to see it from the inside.
+goal: To make one fight in his life mean what it says.
+seoyeon
+past: The youngest of two sisters from Seoul. Ji-won flew test aircraft. Seo-yeon was cut from the national team because the sensors could not see her kicks.
+wants: To make Vikram Rathore say her sister's name.
+fears: Standing still long enough to feel it.
+why: Vikram's name is on the card.
+goal: To outrun one night in October.
+matteo
+past: A quarryman from Carrara who wrestled on Saturdays. His daughter Giulia was born with a heart that needs more money than a mountain can pay.
+wants: The purse. Nothing else, and he will tell you so politely.
+fears: His own hands. Since the surge he has broken every cup in the house.
+why: Crane bought his debt, and says that the winner's money is real.
+goal: Nine hours of surgery, and then to pick her up.
+camille
+past: Raised in the back rooms of a Paris auction house, where she learned that everything has been stolen at least twice. She takes it a third time.
+wants: To give one thing back. She has never done it before.
+fears: Her shadow, which has begun to leave the room before she does.
+why: The Plumb she stole is at the Long Count, and so is the woman she stole it from.
+goal: To find out who she is when nobody is paying.
+vikram
+past: A captain of the Ninth Engineers from Jodhpur. He built the Kestrel, an aircraft fed by the Meridian. It flew for four minutes.
+wants: To destroy the crossing so that nobody can order another test.
+fears: The radio. He still hears Ji-won read out the numbers, right up to the last one.
+why: The only way down to the crossing is through the Long Count.
+goal: To carry out one order that he can live with.
+thiago
+past: Orphaned at six on the seafront in Rio, and raised by a drum circle. He dances for the tourists, and feeds the street with the hat.
+wants: To find Mei, his best student, who followed the drumming down into a metro tunnel and did not come up.
+fears: Silence. It is what he remembers best about being six.
+why: The drum he hears at night is coming from under the crossing.
+goal: To bring everybody home before the song ends.
+lin
+past: Ninth keeper of a school in Huangshan that once had four hundred students. Her last one left without saying goodbye.
+wants: To bring Mei home, and to be told why she went.
+fears: That she was a wall, when the girl needed a door.
+why: Since the surge the pebbles in her yard have been rolling towards Lahore.
+goal: To hear feet in the yard again.
+nadia
+past: Her grandfather guarded the tombs at Saqqara, and so did her father. In three generations nothing was taken, until the night of the surge.
+wants: The Plumb, a bronze weight that has pointed to the crossing for four thousand years.
+fears: That she was looking at the lights in the sky when the thief walked past her.
+why: The sand says the Plumb is hanging above the crossing, and that the door is open.
+goal: To close what should never have been opened.
+ahmed
+past: The first boy to climb Zaryab's roof, at eleven years old. He never lost there, or anywhere. He and Bilal went down to turn the Meridian off. Only one of them could be carried.
+wants: To hold all ten lines himself, for ever, so that it never surges again.
+fears: Losing. Not for his pride. If he falls, it all falls.
+why: The ten pieces have to come back to the crossing before the year is over. A fight is the only way they let go.
+goal: To be the last person who ever has to do this.

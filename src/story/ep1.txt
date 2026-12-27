@@ -1,0 +1,257 @@
+@ep zaryab | The Second Pair of Shoes
+Z= My brother fixed the lights, and I taught the children to kick. That was the whole family business.
+Z~ The night of the surge he took his lamp and Ahmed, and he said, back in an hour. I kept his tea warm until the Friday.
+Z! Then the fire came, and it has not gone out since. If somebody left him down there, I am going to find them.
+@f thiago beach friendly | Hold My Coat
+why: Thiago is the only person who has seen Zaryab cry. He has offered to train him for the Long Count, on one condition.
+stake: If Zaryab loses his temper even once, Thiago will ring every airline and cancel the ticket.
+T^ Rule one. You smile. Rule two. If your hands catch fire, you buy lunch.
+Z= I have not smiled since last winter.
+T= I know. That is why it is rule one.
+mid T There it is! That was nearly a smile!
+mid Z It was pain!
+win T= Your hands stayed cold. I am proud, and I am hungry.
+win Z^ Fine. Lunch.
+lost T^ Ha! That is two lunches, my friend!
+> They eat on the sea wall. Thiago asks what Bilal was like. It takes until dark to answer.
+@f dorian newyork | A Man Who Knows Crane
+why: Ahmed's tournament is paid for by Silas Crane, and only one fighter has ever told Crane no. Dorian does not give away names. He trades them.
+stake: Win, and Dorian will say who opened the tunnel that night.
+D= Everybody who comes down here wants something, kid. Usually it is free lessons.
+Z= I give the free lessons. I want a name.
+D^ You teach for nothing? Then you know how this goes. Show me what you teach.
+mid D Your left hand drops when you are thinking about somebody.
+mid Z It is my brother.
+win D~ Crane sold the keys to that tunnel twice. Once to your brother's company. Once to a kid named Raza.
+win Z! He told me that they broke in.
+lost D= You are swinging at a man who is not in the room. Come back when it is me that you are fighting.
+> Zaryab writes the name on the wall of the gym, beside a hundred others. Dorian leaves it there.
+@f aya snow rivalry | Page Eleven
+why: Aya has the last page of the drawings, the one that shows where Bilal was working. She will not hand it to somebody who only wants to burn it.
+stake: The page is the only map of the room under the crossing.
+Z! You drew a chair in that room. Why would there be a chair in a machine?
+A= I did not draw it. My great-grandfather did. The Meridian was never meant to run without somebody sitting there.
+Z~ You mean somebody has to be down there? All the time?
+A~ I mean that somebody already is. I am sorry. I should have led with that.
+mid Z You talk like a letter!
+mid A I practised it! I practised it for a year!
+win A= Take the page. When you find the chair, do not sit in it. That is the mistake everybody makes.
+win Z~ Come with me. Say it to him yourself.
+lost A= You would have burned the map before you reached the door. Again. More slowly.
+> She packs one bag. In it are the drawings, a coat, and a list of names that she can say from memory.
+@f ahmed final final | The First Student
+why: Ahmed Raza learned to stand on Zaryab's roof. He knows every punch his teacher owns, because he was the first to be taught them.
+stake: Zaryab wants his brother. Ahmed wants to be hated enough that nobody ever comes looking.
+R= You used to stop me when I was angry. You said that anger is only fear with its shoes on.
+Z! Do not quote me to me.
+R~ He sat down in that chair so that I could walk out. I was twenty-three. I let him. That is the whole story.
+Z~ Why did you not come home?
+R! To say what? To say it to you, on that roof, with his shoes by the door?
+Z* Yes! To say it to me!
+mid R You taught me this one!
+mid Z And I taught you to guard after it!
+win R~ I practised that kick for thirteen years.
+win Z= I know. Who do you think was watching? Now take me to him.
+lost R~ I was hoping you would win. Every time, I hope that somebody will.
+> The chair is empty when they reach it. The lamp is still warm.
+% lahore zaryab thiago
+. The line under Lahore goes quiet, and for the first time in a year the roof is dark. Zaryab lights it himself, with a match.
+Z= Shoes off. Hands up. Who can tell me where we stopped?
+. On Friday his class finds a new name on the attendance sheet, in his brother's handwriting. It says: late, but here.
+T* I brought drums! Nobody told me not to bring drums!
+Z^ Rule one.
+. There are two pairs of shoes beside the mat. Nobody mentions it. Everybody looks.
+@ep aya | Nine Days
+A= I found the drawings on a Tuesday. There was a warning on every page, in my great-grandfather's hand.
+A~ I took nine days to write the letter. I wanted it to be perfect. On the ninth night, the lights went out.
+A= People think that I am cold. I am not cold. I am very, very careful, because I was careful once in the wrong direction.
+@f lin forest friendly | The Broom
+why: Aya learned to breathe in this yard. She has come back to ask her teacher how to stand in front of people and be blamed.
+stake: Lin will answer one question, if Aya can put her on the ground.
+L= Your balance is poor. You are carrying something heavy, on one side.
+A~ It is a list of names.
+L= Then carry it in both hands. Begin.
+mid L You are apologising with your shoulders.
+mid A I did not know that I had that kind of shoulders.
+win L~ Good. You did not say sorry once. What is your question?
+win A= How do you go back to a place where they are right to hate you?
+lost L= You are asking permission to lose. Sweep the yard. Then again.
+> Lin's answer is short. She says: on foot, and in the morning.
+@f camille newyork | Copies
+why: Camille stole the drawings from Aya's hotel for Silas Crane, then read them, and kept them. She is willing to sell them to the right person.
+stake: Without all eleven pages nobody can prove that the company knew.
+C^ Darling. You kept the most dangerous papers in the world in a room with a balcony.
+A= I wanted to see who would come.
+C~ Did you? Then you should have warned me about page eleven. I have not slept properly since.
+A= Then you understand what they are worth. Give them back.
+C^ I never give things back. I do sometimes lose them in a fight.
+mid C Left, darling! Your left!
+mid A Are you coaching me?
+win C= Oh dear. I seem to have dropped something. All eleven of them.
+win A~ Thank you for being such a bad thief.
+lost C= You are too polite to hit a woman with one hand full. Try again, rudely.
+> In the envelope there is a train ticket, and a note. It says: publish it before I get sensible.
+@f vikram volcano rivalry | The Numbers
+why: Vikram flew the Kestrel on safety figures from Morikawa Works. The figures were false. He has waited a year to meet somebody with that name.
+stake: Aya can show him the real numbers. After that, he will know that Ji-won could have been saved.
+V! Rathore, Ninth Engineers. I signed for a machine on your family's word.
+A~ I know. I have the real page here. My uncle changed one line.
+V= Do not show me that.
+A~ You asked for it eleven times. In writing. He filed every letter under noise.
+V! I said do not show me!
+mid V Eleven times! I asked them eleven times!
+mid A You were right eleven times!
+win V~ Then it was not my hands.
+win A~ No. It was not your hands. I am sorry that nobody told you.
+lost V~ I wanted to hate you. You are making it very difficult. Get up.
+> He reads the page twice, folds it, and puts it inside the metal arm, where the heart of the Kestrel used to be.
+@f zaryab lahore rivalry | On Foot, in the Morning
+why: Aya has walked up nine flights of stairs to the roof of the man whose brother her family buried alive. She has not brought a lawyer. She has brought the list.
+stake: She wants to say it to his face. He has been dreaming of that face for a year.
+Z! You have a great deal of courage, or no sense at all.
+A= I have your brother's last work order. My uncle signed it. He sent him down on a night when he knew that it could surge.
+Z* And you bring it here? To his house?
+A~ Yes. It should have come here first. I was nine days late, and then I was a year late, and I am finished with being late.
+mid Z Why will you not hit me properly?
+mid A Because you are right! And I still have to win!
+win Z~ Nobody else came. In a whole year. You are the only one who climbed the stairs.
+win A~ May I see his mat?
+lost Z~ Go home, Aya. No. Wait. Leave the paper.
+> She stays for tea. It is the second cup, and nobody explains whose it was.
+% snow aya vikram
+. She sends the drawings to every newspaper in Japan, with her family name on the first page.
+. Her uncle Kenzo is asked to resign by a room of people who will not look at him.
+A= My name is Aya Morikawa. We knew. I would like to read you a list.
+. It takes her forty minutes. She does not use the paper.
+V~ She pronounced Ji-won's name correctly. I thought that you should know.
+. Then she walks home the long way. It snows behind her, and nowhere else.
+@ep dorian | The Fourth Round
+D= Silas Crane came to my dressing room with flowers. He said, the fourth round, champ. Make it pretty.
+D^ I put the other fella to sleep in the third. It was the best I ever felt. It lasted about eleven seconds.
+D~ Then the floor lit up, and Sal ran in to pull me out. I was fine. I was completely fine. He was not.
+@f seoyeon newyork friendly | Tuesday
+why: Seo-yeon has a flight to catch, and a man to hurt at the other end of it. It is Tuesday, so she has come for pads first.
+stake: Dorian thinks that revenge will slow her down. She says that nothing does.
+S^ You are late, old man. I have been here for eleven whole seconds.
+D= You bought a one-way ticket. I saw it in your bag.
+S! Do not do the voice. The wise voice. I came here to kick things.
+D~ Then kick me. And tell me what you are going to say to him, after you win.
+mid S I am going to say, that was for Ji-won!
+mid D And then what? Then what do you say?
+win S~ I do not know. I never got past that part.
+win D~ Nobody does, kid. Buy a return.
+lost S! Too slow! See? I do not need a second half of the sentence!
+> She changes the ticket at the gate. She does not tell him. He finds the receipt in his glove.
+@f camille newyork rivalry | The Envelope
+why: Camille carried the envelope that told Dorian which round to fall in. She has never lost a night's sleep over a delivery, except that one.
+stake: She knows who told Crane to turn the power on. She wants to be asked properly.
+D! I remember your shoes. You put forty thousand dollars on my bench, and you said, no hard feelings.
+C~ I say it to everyone. I did not open it, if that matters.
+D! Sal had two girls. Does that matter?
+C~ Yes. I have met them. They think that I am from the insurance.
+D~ That is you? You are the insurance?
+mid D What did it say? In the envelope?
+mid C It said: fourth round, or we use the lights!
+win C= It was not Crane who threw the switch. He only sold the seats. It was Morikawa's man, testing the line under a full house.
+win D~ A test. We were a test.
+lost C~ Do get up. I would so much rather be hit than forgiven.
+> There is a photograph of the control room in her pocket. In it are an old man with a clipboard, and a clock that has stopped.
+@f vikram volcano | Two Kinds of Sorry
+why: Vikram believes the crossing should be blown up, and he wants a man with nothing left to lose to help him carry the charges. He thinks that he has found one.
+stake: Dorian has to talk him out of it, in the only language they both speak.
+V= You lost your licence, your friend and your name. You are the right man for this.
+D= I have still got a basement full of kids who think that I hung the moon.
+V! Then do it for them.
+D! I tried being a hero for people without asking them. It cost me the best referee in New York.
+mid D You want to bury it because you cannot fix it!
+mid V Yes! Is that so difficult to understand?
+win V~ How do you live with it?
+win D= Badly. On Tuesdays and Thursdays, from four until six. Come and hold the bag.
+lost V= I thought so. You hit like a man who has already forgiven himself. I have not.
+> Vikram comes on the Thursday. He mends the bell, and he does not send a bill.
+@f matteo newyork rivalry | The Purse
+why: Matteo was next on the card the night Dorian would not fall. The promised money for his daughter vanished with the lights. Now he is in Dorian's basement, very quietly, asking for it.
+stake: Dorian has the money. It is all he has. He would give it away for nothing, but Matteo will not accept a gift.
+M~ I am not angry. I want you to know this first. I practised it on the train.
+D~ How much was it, big man?
+M= For the heart, one hundred and ninety thousand. For the soup, you do not need to pay.
+D~ I have got the winner's cheque from the Long Count. Take it.
+M! No. I am not a beggar. We fight for it. A real one. Nobody falls down.
+D= Nobody falls down. That is the nicest thing anyone has said to me all year.
+mid M This is a good fight!
+mid D This is the best fight of my life!
+win M~ You won. So it is yours.
+win D= That is right. It is mine. So I can do whatever I want with it. What is the kid's name?
+lost M~ I won. I can take it now. Thank you. Thank you for not letting me.
+> The kids in the basement count to ten, very slowly, and then help both of them up.
+% newyork dorian matteo
+. The surgery takes nine hours. Dorian sits beside Matteo in a chair that is much too small for either of them.
+D= You know what Sal used to say? The bell does not care who you were. It only cares if you stand up.
+M~ She is awake. She wants to know who the big sad man is.
+D^ Which one?
+. The commission offers his licence back. Dorian reads the letter to the kids in the basement, and folds it into a paper boat.
+. He rings the bell for round one.
+@ep seoyeon | Before You Blinked
+S^ They cut me from the national team because the sensors could not see my kicks. I was not too slow. I was too fast to exist.
+S~ Ji-won laughed for a week. My sister flew planes that were not finished yet. She said that somebody had to be first.
+S! There is a man who put her in the last one. I have been running ever since, and I have never once been tired.
+@f thiago beach friendly | Race Number Twelve
+why: Seo-yeon and Thiago have raced eleven times, and argued about it for longer than they ran. He has news of Vikram, but first there is the matter of the score.
+stake: The winner decides who was right about the other ten.
+T^ Eleven races, and you still think that you are winning!
+S^ I was finished with number eleven before you had tied your shoes.
+T= I do not wear shoes! That is how I know that you are lying!
+mid S Behind you!
+mid T I know! The wind told me!
+win T~ Alright. You are the faster one. But what do you do when you arrive?
+win S~ I leave again. Where is he, Thiago?
+lost T* Twelve! That is twelve to me! Write it down!
+> He tells her about the volcano. He also gives her his hat, because, he says, somebody going that fast should have something to come back for.
+@f dorian newyork friendly | The Second Half of the Sentence
+why: Dorian has taught Seo-yeon every Tuesday for a year. This is the first time that he has locked the door behind her.
+stake: He has the ticket in his pocket. She can have it if she can take it.
+D= I had a speech. It was good. I forgot it when I saw your face.
+S! Give me the ticket, Dorian.
+D~ I got what I wanted once. The best punch of my life. Ask me if I would swing it again.
+S~ She squeezes my hand, you know. When I tell her that I am going to find him. That is the only time.
+D~ Did you think that maybe she was asking you to stop?
+mid D You are crying, kid!
+mid S It is static!
+win D= Here. Window seat. If you get there and you do not want to do it, you just walk away. That is allowed.
+win S~ I know. I know it is.
+lost D~ Sit down. You were going to miss that flight anyway. I set the clock wrong.
+> She sleeps on the plane, for the first time in a year. She dreams of somebody else doing the flying.
+@f aya snow | The Tower
+why: On the flight recorder an old man's voice orders the test to continue. Seo-yeon has matched the voice to a family. She has come to the shrine for a second name to hate.
+stake: Aya can tell her exactly whose fault it was. It will not be the answer that she wants.
+S! Kenzo Morikawa. Who is he to you?
+A= My uncle. He taught me to ride a bicycle. He told the tower to continue.
+S* And you say it like that? Like the weather?
+A~ If I say it any other way I cannot finish the sentence. Your sister asked to land. Twice. I have the transcript.
+mid S Stop being so calm!
+mid A I am not calm! I am holding very still!
+win A~ She said something else, at the end. It was not to the tower. She said, tell Seo-yeon that it was beautiful.
+win S~ She said that? She really said that?
+lost A= You are fighting the messenger. I do not mind. But you should hear the message.
+> Seo-yeon plays the last four seconds of the tape eleven times. Then she plays it in a hospital in Seoul, very quietly, and a hand moves.
+@f vikram volcano rivalry | Say Her Name
+why: This is the mountain, this is the wing, and this is the man. Seo-yeon has run for a year to stand here. She has a return ticket in her pocket, and it weighs more than she expected.
+stake: She can break him. He will not stop her. That is what makes it difficult.
+V~ I know who you are. You have the same way of standing. As if the ground were late.
+S! I had a whole speech. I practised it at four hundred kilometres an hour.
+V= I will not defend myself.
+S* Yes, you will! You do not get to just stand there! She did not get to just stand there!
+V~ Very well. Then I will give you a proper fight. I owe her that. She hated it when people let her win.
+mid V She talked about you! On every flight!
+mid S Do not! Do not make me like you!
+win S~ I had you. I had you, and I do not want it.
+win V~ Then you are already faster than I ever was.
+lost V~ Get up. She would never have stayed down for me.
+> There are two seats free on the evening flight to Seoul. She does not talk to him. She does not ask him to move, either.
+% newyork seoyeon vikram
+. Room four hundred and two. Somebody has put a hat on the radiator.
+V~ I have written it down. It took me four days. It is only two words long.
+S~ Then say them. She can hear you.
+. Han Ji-won opens her eyes, and looks at the metal arm for a long time. Then she says her first word in a year. It is not polite.
+S^ She is back! That is definitely her!
+. The national team asks Seo-yeon to come home. She answers eleven seconds before the message arrives. The answer is no. She has somebody to race.

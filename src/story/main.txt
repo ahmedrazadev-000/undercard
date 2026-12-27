@@ -1,0 +1,164 @@
+@main zaryab thiago lahore friendly | The Card
+why: An invitation has come to the roof, signed by the last man who saw Bilal alive. Thiago has flown eleven thousand kilometres to stop his friend from answering it.
+stake: If Zaryab cannot get past a friend, he will not survive a stranger.
+. Lahore. One year after the surge. The class has gone home.
+T~ I read the name on that card, brother. You are not going to a tournament. You are going to a funeral.
+Z! Bilal is down there. Ahmed Raza knows where. What would you do?
+T= I would ask a friend to hold my coat. But you did not ask. So I came to take it.
+Z= Then take it. You will have to be quicker than you were in the videos.
+mid Z You are holding back!
+mid T Of course I am! I like your face!
+win T~ Alright. You are ready, and I hate it.
+win Z= Feed my class on Friday. If I am late, start without me.
+lost T~ You see? And I am the one who loves you. Get up. Try again.
+> Thiago ties Zaryab's coat around his own waist. He does not say that he has a card of his own, or that he has been hearing drums under the ground.
+@main aya zaryab snow rivalry | The Warning
+why: The papers on the Meridian all carry one family name. Zaryab has followed it to a shrine in the north of Japan, where the heir of Morikawa Works lives alone with the drawings.
+stake: He wants somebody to blame. She has been waiting a year for somebody to do it.
+. Hokkaido. The shrine above the clouds.
+Z! Eleven pages of warnings. Your name is at the bottom of every one. You knew.
+A= I knew for nine days. I was still choosing my words when the lights went out.
+Z* My brother was under the ground while you were choosing your words!
+A~ Yes. So hit me, if it helps. But I will not stand still for it. He would not learn anything, and neither would you.
+mid Z Say his name!
+mid A Bilal Malik. Third shift. I have learned all of them.
+win A= I kept every name that my uncle crossed out. Your brother's is not on the list of the dead.
+win Z~ Then where is he?
+lost Z~ You are not even fighting. You want to be punished. I am not here for that.
+> Aya gives him the last drawing. It shows ten lines and one small room, and in the room somebody has drawn a chair.
+@main dorian matteo newyork rivalry | The Fourth Round
+why: Silas Crane sold this fight twice. A year ago Dorian refused to fall, and the money that disappeared was meant for Matteo's daughter. Tonight Crane has put them in the same ring.
+stake: Matteo needs the purse. Dorian has only just learned what his pride cost, and who paid for it.
+. New York. The roof over the old arena.
+D= They told me you were a killer. You look like a man who has not slept.
+M~ My daughter is in a bed, four thousand miles from here. You were supposed to fall in the fourth. I had the bill in my pocket.
+D~ I did not know there was a kid. Nobody told me there was a kid.
+M= I know. That is why I am sorry. Please. This time, fall down.
+D! I cannot do that, big man. If I fall for Crane once, he owns both of us.
+mid M I do not want to hurt you!
+mid D Then make it look good!
+win D~ Listen to me. There is a purse at the end of this thing. If I get there, it goes to your girl. All of it.
+win M~ Why would you do that?
+lost M~ Stay down. Please. You are the first one who said sorry.
+> They leave by the fire escape, together. Behind them Crane's men are locking an empty ring.
+@main nadia camille desert rivalry | What the Sand Saw
+why: Nadia has walked for eleven months behind one set of footprints. Tonight they stop, because the thief has come back to the tomb by herself.
+stake: The Plumb is already sold. Only Camille knows who bought it.
+. Saqqara. The tomb with the empty case.
+N= You walk without a shadow. The sand noticed. It does not like it.
+C^ It is having an evening off, darling. I only came to look at the place where it hung.
+N! My grandfather slept beside that door for forty years, and you were inside for six minutes.
+C~ Four, actually. The other two, I was reading the names on the wall. Somebody had dusted them.
+N! That was me.
+mid N Who has it now?
+mid C Win first, darling. Then I will tell you.
+win C~ Ahmed Raza. He hung it above the crossing and it opened like a door. I would have told you anyway. I wanted to be made to.
+win N= Then you will carry it back. With your own hands.
+lost C^ Rest a while. I will be somewhere obvious, for once.
+> Camille leaves an address in Paris, and a key. It is the first true thing that she has written down in years.
+@main seoyeon vikram volcano rivalry | Four Minutes
+why: The Kestrel came down on the side of this mountain. Vikram comes back every month to pick up the pieces. This time Ji-won's little sister is sitting on the wing.
+stake: She wants him to say what he did. He is afraid that once he starts he will not be able to stop.
+. The crash site. Nothing has grown here since.
+S! Say her name.
+V= You should not be on that wing. The metal is not stable.
+S* You built it! You put my sister in it! And you are worried about the metal?
+V~ I read the numbers three times. The numbers were wrong. I was not permitted to ask why.
+S~ She has not said one word in a year. Not one. So you are going to say hers.
+mid S You hear her, don't you? On the radio!
+mid V Every night. At four minutes and two seconds.
+win V~ Ji-won. Han Ji-won. She was the best pilot I ever saw, and I gave her a coffin with wings.
+win S~ She is not dead. You could have come. You could have just come and sat with her.
+lost V~ You are fighting the wrong way. You leave yourself open when you say her name. So did I.
+> He gives her the flight recorder. The last voice on it is not his, and it is not an engineer's. It is an old man from Morikawa Works, telling the tower to continue the test.
+@main lin thiago forest rivalry | The Last Pupil
+why: Mei left Lin's school the night she first heard Thiago's drum. A month later she followed the same drum into the ground. Each of them believes that the other one has her.
+stake: The last person who saw Mei is standing in this clearing. Both of them think so.
+. Huangshan. The yard, and one small broom.
+L= You are the noise that emptied my school.
+T~ And you are the wall she used to talk about. Where is she, old friend? I came to say sorry, and to take her for noodles.
+L~ She is not here. I thought that she was with you.
+T~ With me? She went down into the metro in April. She said the drum was coming from under the floor.
+L! You let a child walk into the dark alone.
+T! You let her leave the light alone! She waited a week at the airport for you to call!
+mid L Stand still when I am speaking.
+mid T I tried it once. I was six. Never again.
+win L~ A week. She waited a week.
+win T= Then let us go and be early for once. Both of us.
+lost T~ She said that you never lost your balance. I am sorry that I was the one.
+> There is a pebble on the gatepost. It rolls uphill, towards the west. Lin takes her coat.
+@main camille matteo newyork | The Door
+why: The key opens Silas Crane's vault, where the Plumb was weighed and photographed before it was sold. Crane has put one man in front of it, and told him that the job will pay for a heart.
+stake: Behind the door is the one thing that can close the crossing. In front of it is the only man in the city she does not want to rob.
+. New York. Forty metres under Crane's hotel.
+M= Miss, please. Go home. I do not like this work.
+C~ Matteo Ferrante. Carrara. One daughter. She likes the window side, and she hates the green soup.
+M! How do you know about the soup?
+C^ Somebody has to read the bills that I pay, darling.
+M~ You? Every month? In the paper bag?
+C~ It was Crane's money. I thought that it should do something decent. Now, please. The door.
+M~ If I let you pass he will stop the operation. If I do not, I am a monster. So hit me hard. Make it true.
+mid C You are the worst guard I ever met!
+mid M I know! I am sorry!
+win M~ That was a very good hit. Nobody will ask questions.
+win C= Tell Giulia that the green soup is finished. I have spoken to the kitchen.
+lost M~ I am sorry. I am so sorry. Get up, please, and hit me harder.
+> In the vault there is no Plumb, only its photograph, and Crane's receipt for it. On the back somebody has written eleven names. Ten are crossed off in gold.
+@main vikram dorian newyork | Fire Mission
+why: Vikram has enough steel and powder to bury the crossing for ever. Dorian has seen the plans, and he has seen what is built on top of them. Eleven million people.
+stake: Destroy it and it can never be used again. Destroy it, and there may be nobody left to be safe.
+. New York. The freight roof, two hours before the last flight.
+D= That is a lot of luggage for a holiday, Captain.
+V= Step aside. This is a demolition. It is not a discussion.
+D! There is a city on top of that thing. Kids. Bakeries. Did you count them?
+V! I count them every night! It will surge again, and I will not be told a second time that I should have done something!
+D~ Sal said that. My referee. He ran in to pull me out, and I was already fine. You do not fix one dead man with a million more.
+mid V I do not need your permission!
+mid D No. You need sleep!
+win D~ You carry this thing like it is a medal. Put it down. Come and help me hold a door.
+win V~ I do not know how to do that without an order.
+lost D= Go on, then. Press it. No. I did not think so. Get some air, and we go again.
+> Vikram leaves the charges on the roof. He keeps one spanner. It belonged to Ji-won, and she used to say that it could fix anything.
+@main zaryab nadia lahore | Nine on the Stairs
+why: Nine fighters stand at the foot of the last staircase, and the stairs will open for only one. Nadia has kept a secret since the desert, and now she has to say it to the person it will hurt the most.
+stake: Bilal is alive. If Zaryab goes up there on fire he may be the one who kills him.
+. Lahore. The foot of the last staircase.
+N= Zaryab. Before you climb. The sand has been saying a name to me. I should have told you in the desert.
+Z! What name?
+N~ Bilal. He is breathing. He is holding the crossing shut from the other side, and he has been holding it for a year.
+Z* A year? You knew, and you let me light candles?
+N! Because of this! Look at your hands! You will go up there burning, and the door will feel it!
+Z! Move, Nadia.
+N= No. Not until you can say his name without setting something on fire.
+mid N Breathe! He is not dead! Stop grieving him!
+mid Z I do not know how!
+win Z~ Bilal. Bilal Malik.
+win N= There. Look at your hands. Now go up.
+lost N= Sit down. Say it again, quietly. He has waited a year. He can wait for one more breath.
+> The others put something in his pockets. A paper boat. A pebble. A spanner. A cup with a broken handle. He climbs with all of it.
+@main zaryab ahmed final final | The Main Event
+why: Ahmed Raza was the first boy to climb Zaryab's roof. He was the last man to see Bilal. He has beaten everyone who ever faced him, and he has never explained why.
+stake: Ahmed believes that one man who never loses can hold the Meridian for ever. If he is wrong, it surges at midnight.
+. The last rooftop. Every lantern out but one.
+R= You are late, teacher. I left the first mat for you, like always.
+Z! Where is my brother?
+R~ Behind that light, holding a door with both hands. I told him to let go. He asked me who would teach the Friday class if you came down after him.
+Z* You let me think that he was dead!
+R! I let you hate me! It kept you off these stairs for a year! It needs one person, Zaryab. One who never falls. That is all I have ever been good for.
+Z~ You were eleven. You fell on the first day. I still have the mat.
+R! Nobody ever saw that.
+Z= I did. Come on, then. Once more. From the beginning.
+mid Z You are tired, Ahmed! I can see it!
+mid R I cannot be! That is the whole job!
+win R~ I am down. I am down, and it is still holding. How is it still holding?
+win Z~ Because there are nine people on the stairs with their hands on the wall. You never asked us.
+lost R~ You see? Somebody has to be the last one standing. Go home, teacher. Please.
+> Ten people hold the Meridian for eleven seconds. Nobody holds it alone. Then it lets go of all of them, one light at a time.
+% final zaryab ahmed
+. At midnight the ten lines went quiet, one after another, from the desert to the sea.
+. A door opened in a wall that had no door. A man came out of it, thin, and very annoyed about the state of the roof.
+Z~ You are late.
+. Bilal Malik looked at the sky for a long time. Then he asked if anybody had fed the class.
+R~ I do not know what I am, if I am not undefeated.
+Z= You are the first student. Pick up a broom.
+. Nobody ever printed a poster. There was no main event that night. There were ten names on one card, and all of them were the same size.

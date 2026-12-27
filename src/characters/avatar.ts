@@ -40,6 +40,11 @@ export class Avatar {
     const l1 = A.distanceTo(B), l2 = B.distanceTo(C), d = T.MathUtils.clamp(A.distanceTo(G), Math.abs(l1 - l2) + .03, (l1 + l2) * .995), ang = (x: number) => Math.acos(T.MathUtils.clamp((l1 * l1 + l2 * l2 - x * x) / (2 * l1 * l2), -1, 1)), u = B.clone().sub(A), v = C.clone().sub(B), ax = u.cross(v); if (ax.lengthSq() < 1e-8) ax.set(arm ? 0 : 1, arm ? 1 : 0, 0); ax.normalize();
     this.turn(b, new T.Quaternion().setFromAxisAngle(ax, ang(A.distanceTo(C)) - ang(d))); this.turn(a, new T.Quaternion().setFromUnitVectors(at(c).sub(A).normalize(), G.sub(A).normalize()));
   }
+  /** Let the hands sink from the guard to the sides of the body, for talking. Call after `show`. */
+  rest(w: number) {
+    if (w <= .01) return; this.root.updateMatrixWorld(true); const hip = this.bonePos('Pelvis'), f = new T.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)), r = new T.Vector3(f.z, 0, -f.x), sway = Math.sin(this.breathT * .5) * .008, big = (this.def.body ?? .45) - .45;
+    for (const [k, l] of [['handL', 'L_UpperArm'], ['handR', 'R_UpperArm']] as const) { const s = Math.sign(this.bonePos(l).sub(hip).dot(r)) || 1; this.touch(k, hip.clone().addScaledVector(r, s * (.33 + big * .35)).addScaledVector(f, .10 + s * .02 + sway).setY(hip.y - .08 + sway), w); }
+  }
   /** Turn a bone by a rotation given in model space. */
   private turn(b: T.Object3D, d: T.Quaternion) { const q = new T.Quaternion(); for (let o: T.Object3D | null = b.parent; o && o !== this.model; o = o.parent) q.premultiply(o.quaternion); b.quaternion.premultiply(q.clone().invert().multiply(d).multiply(q)); b.updateMatrixWorld(true); }
   private level: T.Quaternion | null = null;

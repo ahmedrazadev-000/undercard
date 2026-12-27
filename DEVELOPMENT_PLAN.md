@@ -41,7 +41,7 @@ Hits are tested against real joint positions exported from the animations (`publ
 | 11 | Online rooms with rollback | Planned |
 | 12 | Six more fighters: Matteo, Camille, Vikram, Thiago, Lin, Nadia | Done (prototype models) |
 | 12b | New strike choreography for all eleven, eleven stances, motion trails | Done |
-| 13 | Story scenes and seven more arenas | Planned |
+| 13 | Story Mode: main story, eleven episodes, ten rivalry fights, twelve endings, all voiced; seven more arenas | Done |
 
 ## Secret final boss: Ahmed Raza, The Undefeated
 

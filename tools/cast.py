@@ -61,3 +61,5 @@ BATTLE = dict(nadia=dict(
         block=[("female_warrior_effort_3", -3.5, 1.25, .20), ("female_templar_effort_3", -3, 1.25, .20), ("female_warrior_hurt_1", -2.5, 1.3, .20)],
         fall=[("female_warrior_hurt_3", -2.5, .62, 1.1)]),
     words=dict(heavy=["Fall!", "Enough!", "Get back!"])))
+# What they mutter on the way up from the floor (hit_voice.py).
+RISE = dict(zaryab=["Get up.", "Not yet."], aya=["Again.", "Still here."], dorian=["I am up.", "Four. Five."], seoyeon=["Okay. Ow.", "Do over!"], matteo=["I stand.", "Not today."], camille=["How rude.", "My good coat."], vikram=["On my feet.", "Still running."], thiago=["Next song!", "I am up!"], lin=["Better.", "Again."], nadia=["Not here.", "I rise."], ahmed=["No.", "Is that all?"])
