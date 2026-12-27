@@ -9,7 +9,7 @@ BUILDS = {
     "zaryab": dict(shoulder=.034, arm=.17, fore=.17, neck=.17, delt=.030, bi=.020, tri=.022, brach=.013, trap=.034, pec=.028, lat=.034, back=.020, abs=.0075, obl=.008, waist=-.004, glute=.014, quad=.026, ham=.018, calf=.021, thigh=.10, shin=.06, hand=.07, hip=.0),
     "aya":    dict(shoulder=.020, arm=.13, fore=.13, neck=.09, delt=.019, bi=.013, tri=.013, brach=.009, trap=.018, pec=.006, lat=.021, back=.011, abs=.0060, obl=.006, waist=-.003, glute=.013, quad=.024, ham=.015, calf=.016, thigh=.10, shin=.05, hand=.03, hip=.0),
     "dorian": dict(shoulder=.052, arm=.25, fore=.24, neck=.27, delt=.040, bi=.026, tri=.030, brach=.017, trap=.048, pec=.036, lat=.044, back=.028, abs=.0068, obl=.012, waist=.008, glute=.016, quad=.024, ham=.017, calf=.018, thigh=.12, shin=.07, hand=.14, hip=.0),
-    "matteo": dict(shoulder=.074, arm=.36, fore=.36, neck=.36, delt=.046, bi=.030, tri=.034, brach=.022, trap=.064, pec=.044, lat=.058, back=.036, abs=.0030, obl=.026, waist=.034, glute=.022, quad=.032, ham=.022, calf=.024, thigh=.24, shin=.16, hand=.20, hip=.0),
+    "matteo": dict(shoulder=.054, arm=.24, fore=.27, neck=.27, delt=.033, bi=.021, tri=.024, brach=.017, trap=.043, pec=.033, lat=.043, back=.029, abs=.0034, obl=.021, waist=.028, glute=.018, quad=.026, ham=.018, calf=.020, thigh=.18, shin=.12, hand=.27, hip=.0),
     "vikram": dict(shoulder=.044, arm=.22, fore=.22, neck=.21, delt=.034, bi=.024, tri=.026, brach=.016, trap=.040, pec=.036, lat=.036, back=.024, abs=.0060, obl=.010, waist=.004, glute=.014, quad=.024, ham=.017, calf=.018, thigh=.12, shin=.08, hand=.10, hip=.0),
     "thiago": dict(shoulder=.030, arm=.14, fore=.13, neck=.12, delt=.033, bi=.022, tri=.022, brach=.012, trap=.026, pec=.024, lat=.034, back=.020, abs=.0092, obl=.006, waist=-.010, glute=.012, quad=.020, ham=.017, calf=.022, thigh=.05, shin=.05, hand=.05, hip=.0),
     "ahmed": dict(shoulder=.060, arm=.27, fore=.25, neck=.25, delt=.046, bi=.032, tri=.034, brach=.019, trap=.048, pec=.042, lat=.050, back=.030, abs=.0098, obl=.010, waist=-.002, glute=.018, quad=.032, ham=.022, calf=.024, thigh=.15, shin=.08, hand=.12, hip=.0),
@@ -60,7 +60,8 @@ def graft(path):
     pr = next(p for m in G["meshes"] for p in m["primitives"] if "head" in G["materials"][p["material"]]["name"]); A = pr["attributes"]; P, UV, F = ac(A["POSITION"]), ac(A["TEXCOORD_0"]), ac(pr["indices"]).astype(int).reshape(-1, 3); w = np.zeros((len(P), len(M))); jj, ww = ac(A["JOINTS_0"]).astype(int), ac(A["WEIGHTS_0"])
     for k in range(4): np.add.at(w, (np.arange(len(P)), jj[:, k]), ww[:, k])
     w /= w.sum(1, keepdims=True); tn = next(m for m in G["meshes"] if pr in m["primitives"])["extras"]["targetNames"]; T = np.stack([lbs_dir(ac(pr["targets"][tn.index(t)]["POSITION"]), w, M) for t in targets], 1); al = J0["Head"] - JD["Head"]; P = lbs(P, w, M) + al
-    q = next(q for q in prims if "head" in q["mat"]); uv = q["UV"]; main = uv[:, 1] < .66; main &= ~((uv[:, 0] < .16) & (uv[:, 1] > .60)); eye = {s: q["W"][:, jn.index(s)] > .5 for s in ("LEye", "REye")}; main &= ~(eye["LEye"] | eye["REye"])
+    q = next(q for q in prims if "head" in q["mat"]); uv = q["UV"]; main = uv[:, 1] < .66; main &= ~((uv[:, 0] < .16) & (uv[:, 1] > .60) & (q["P"][:, 1] > 1.585));      # low down at that corner of the texture is the side of the neck, not the mouth
+    eye = {s: q["W"][:, jn.index(s)] > .5 for s in ("LEye", "REye")}; main &= ~(eye["LEye"] | eye["REye"])
     # exact barycentric lookup of each vertex in the donor's texture layout
     Fm = F[(UV[F][:, :, 1] < .66).all(1) & ~((UV[F][:, :, 0] < .16) & (UV[F][:, :, 1] > .60)).any(1)]; a, b, c = UV[Fm[:, 0]], UV[Fm[:, 1]], UV[Fm[:, 2]]; den = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1]); ok = np.abs(den) > 1e-12; Fm, a, b, c, den = Fm[ok], a[ok], b[ok], c[ok], den[ok]
     D = np.zeros_like(q["P"]); DM = np.zeros_like(q["M"]); W = np.where(main, face_weight(uv), 0); ear = main & ((np.hypot((uv[:, 0] - .24) / .055, (uv[:, 1] - .345) / .095) < 1) | (np.hypot((uv[:, 0] - .76) / .055, (uv[:, 1] - .345) / .095) < 1))
@@ -68,7 +69,7 @@ def graft(path):
         u = uv[i]; l0 = ((b[:, 1] - c[:, 1]) * (u[0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (u[1] - c[:, 1])) / den; l1 = ((c[:, 1] - a[:, 1]) * (u[0] - c[:, 0]) + (a[:, 0] - c[:, 0]) * (u[1] - c[:, 1])) / den; l2 = 1 - l0 - l1; k = np.argmax(np.minimum(np.minimum(l0, l1), l2)); l = np.clip([l0[k], l1[k], l2[k]], 0, 1); l /= l.sum(); D[i] = l @ P[Fm[k]] - q["P"][i]; DM[i] = np.einsum("k,kts->ts", l, T[Fm[k]]) - q["M"][i]
     near = np.where(main & ~ear & (W > .5))[0]
     for i in np.where(ear)[0]: r = np.linalg.norm(q["P"][near] - q["P"][i], axis=1); g_ = np.exp(-(r / .022) ** 2) + 1e-12; D[i] = (g_[:, None] * D[near]).sum(0) / g_.sum()
-    lips = main & (np.abs(uv[:, 0] - .5) < .07) & (np.abs(uv[:, 1] - .405) < .03); inner = ~main & ~eye["LEye"] & ~eye["REye"] & (uv[:, 0] < .16); D[inner] = D[lips].mean(0); W[inner] = 1
+    lips = main & (np.abs(uv[:, 0] - .5) < .07) & (np.abs(uv[:, 1] - .405) < .03); inner = ~main & ~eye["LEye"] & ~eye["REye"] & (uv[:, 0] < .16) & (q["P"][:, 1] > 1.585); D[inner] = D[lips].mean(0); W[inner] = 1
     for s in eye: D[eye[s]] = JD[s] + al - J0[s]; W[eye[s]] = 1; j1[s] = JD[s] + al
     _, weld = np.unique(np.round(q["P"] * 5000).astype(np.int64), axis=0, return_inverse=True); weld = weld.ravel(); cnt = np.bincount(weld).astype(float)      # texture seams must move as one
     for arr in (D := D * W[:, None], DM := DM * W[:, None, None]):
@@ -221,6 +222,19 @@ if len(he):
         p_ = bq["R0"][i]; t_ = np.clip(((p_ - A_) * (B_ - A_)).sum(1) / np.maximum(((B_ - A_) ** 2).sum(1), 1e-12), 0, 1); q_ = A_ + (B_ - A_) * t_[:, None]; k = np.argmin(((q_ - p_) ** 2).sum(1))
         if np.linalg.norm(q_[k] - p_) < .012: a, b, t = he[k, 0], he[k, 1], t_[k]; bq["P"][i] = hq["P"][a] * (1 - t) + hq["P"][b] * t; bq["W"][i] = hq["W"][a] * (1 - t) + hq["W"][b] * t; moved += 1
     print("left", [np.round(bq["R0"][i], 3).tolist() for i in loose if min(np.linalg.norm(A_ + (B_ - A_) * np.clip(((bq["R0"][i] - A_) * (B_ - A_)).sum(1) / np.maximum(((B_ - A_) ** 2).sum(1), 1e-12), 0, 1)[:, None] - bq["R0"][i], axis=1)) >= .012]); print(WHO, "border points closed", moved, "of", len(loose))
+# ---------- a harder face: bone structure pushed out of the head. Metres, measured on the head before it is scaled ----------
+FACES = {
+    "ahmed": dict(brow=.0046, frown=.0030, cheek=.0040, hollow=.0036, jaw=.0056, chin=.0044, chinw=.0028, nose=.0016, temple=.0020, size=.0),
+    "matteo": dict(brow=.0072, frown=.0040, cheek=.0050, hollow=.0030, jaw=.0095, chin=.0062, chinw=.0062, nose=.0022, temple=.0010, size=.085),
+}
+if WHO in FACES:
+    K_ = FACES[WHO]; hq = next(q for q in prims if "head" in q["mat"]); x, y, z = hq["R0"].T; ax = np.abs(x); sg = np.sign(x)[:, None]; hj = [k for k, a in enumerate(jn) if a in ("LEye", "REye")]; skinw = (1 - hq["W"][:, hj].sum(1)) * (hq["UV"][:, 1] < .66) * ~((hq["UV"][:, 0] < .16) & (hq["UV"][:, 1] > .60)); X_, Y_, Z_ = np.array([1., 0, 0]), np.array([0, 1., 0]), np.array([0, 0, 1.]); E3 = lambda px, py, pz, a, b, c: (np.exp(-((ax - px) / a) ** 2 - ((y - py) / b) ** 2 - ((z - pz) / c) ** 2) * skinw)[:, None]
+    M_ = E3(.030, 1.7225, .118, .027, .0095, .035) * (K_["brow"] * Z_ - .0022 * Y_) + E3(.0, 1.717, .130, .013, .013, .03) * (K_["brow"] * .55 * Z_) - E3(.017, 1.719, .125, .013, .011, .03) * K_["frown"] * Y_      # the brow hangs over the eyes, lowest in the middle
+    M_ += E3(.058, 1.679, .090, .017, .012, .030) * (K_["cheek"] * (.75 * sg * X_ + .8 * Z_)) - E3(.056, 1.643, .088, .015, .015, .030) * (K_["hollow"] * (.8 * sg * X_ + .6 * Z_)); M_ += E3(.066, 1.618, .045, .022, .022, .036) * (K_["jaw"] * (sg * X_ - .30 * Y_)); M_ += E3(.0, 1.590, .125, .024, .019, .04) * (K_["chin"] * (Z_ - .25 * Y_)) + E3(.027, 1.592, .112, .015, .018, .04) * (K_["chinw"] * sg * X_); M_ += E3(.0, 1.690, .132, .010, .018, .03) * K_["nose"] * Z_ - E3(.066, 1.722, .085, .014, .020, .03) * K_["temple"] * sg * X_
+    hq["P"] = hq["P"] + M_
+    if K_["size"]:      # a bigger head on the same neck
+        hd_ = [a for a in jn if a in ("Head", "LEye", "REye")]; k_ = K_["size"]; piv = j1["Head"] + np.array([0, -.01, .02]); inn_ = (hq["UV"][:, 1] > .60) & (hq["R0"][:, 1] > 1.585); w_ = np.where(inn_, 1.0, smooth(hq["R0"][:, 1] + .55 * (hq["R0"][:, 2] - .02).clip(0, .1), 1.600, 1.660)); w_ = np.where(hq["W"][:, hj].sum(1) > .5, 1, w_)[:, None]; hq["P"] = hq["P"] + (hq["P"] - piv) * k_ * w_; hq["M"] = hq["M"] * (1 + k_ * w_[..., None])
+        for a in ("LEye", "REye"): j1[a] = j1[a] + (j1[a] - piv) * k_
 # ---------- rebuild smooth normals across UV seams ----------
 key = np.round(np.concatenate([q["R0"] for q in prims if "R0" in q]) * 20000).astype(np.int64); _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); acc_n = np.zeros((inv.max() + 1, 3)); o = 0
 for q in prims:
@@ -280,6 +294,9 @@ if WHO == "ahmed":      # lacquer plates: smooth shells cut out of the body surf
         st = np.array(st); fc = np.cross(P_[st[:, 1]] - P_[st[:, 0]], P_[st[:, 2]] - P_[st[:, 0]]); st = np.where(((fc * N_[st[:, 0]]).sum(1) < 0)[:, None], st[:, ::-1], st); add["P"].append(P_); add["N"].append(N_); add["UV"].append(U_); add["W"].append(Wt); add["F"].append(np.concatenate([f_, st]) + count); count += len(P_); print("  plate", name, len(f_) + len(st), "triangles")
     q["bare"] = dict(R0=q["R0"], UV=q["UV"], W=q["W"], F=q["F"], P=q["P"])
     for k in ("P", "N", "UV", "W", "F"): q[k] = np.concatenate([q[k]] + add[k])
+if WHO == "ahmed":      # spiky hair, fixed to the skull
+    from locks import locks
+    hq = next(q for q in prims if "head" in q["mat"]); P_, N_, U_, F_ = locks(hq["P"], hq["N"], hq["UV"], hq["F"], hq["R0"], SCALE, save=DETAIL.replace("_detail", "_locks")); w_ = np.zeros((len(P_), len(J))); w_[:, jn.index("Head")] = 1; prims.append(dict(mat="m021_opacity", P=P_, N=N_, UV=U_, W=w_, F=F_, M=None))
 W1 = W0.copy()
 for k, a in enumerate(jn): W1[k][:3, 3] = j1[a]
 Wn = {J[k]: W1[k] for k in range(len(J))}

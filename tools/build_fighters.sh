@@ -8,3 +8,4 @@ python3 tools/bleed.py "$W" $WHO
 for w in $WHO; do python3 tools/build_anims.py "$W/${w}_body.glb" $w "$C" "$W" "$W/${w}_anim.glb" public/data/${w}_tracks.json; done
 node tools/pack_fighters.mjs "$W" $WHO
 # The seven later fighters use paint_wave3.py: sculpt.py <base> <id> <body> <detail> <donor>, then paint_wave3.py <Professions> <tex> <work> <donor dir> <ids>, bleed.py, build_anims.py, pack_fighters.mjs.
+# The title picture and the painted portraits of Ahmed Raza and Matteo: SET=dev/title.json OUT=<pose dir> node dev/play.mjs dev/title.mjs, then <blender python> tools/hair_layers.py <work> <pose dir> .7 44, then python tools/title_layers.py <pose dir>. Presets: dev/title.json, dev/art_ahmed.json, dev/art_matteo.json. The name: tools/logo.py. The hall behind him: tools/hall.py.
