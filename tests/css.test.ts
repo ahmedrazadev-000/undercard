@@ -1,0 +1,2 @@
+import { expect, it } from 'vitest'; import { readFileSync, readdirSync } from 'node:fs';
+it('never gives two animations the same name: the later one would silently replace the first', () => { const all = readdirSync('src/ui').filter(f => f.endsWith('.css')).flatMap(f => [...readFileSync('src/ui/' + f, 'utf8').matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1])); expect(all.filter((n, i) => all.indexOf(n) !== i)).toEqual([]); });
