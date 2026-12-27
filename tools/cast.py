@@ -51,3 +51,13 @@ CAST = dict(
   announcer=role(17, -3.0, None, "Ladies and gentlemen, tonight, on this rooftop, there can be only one winner. Are you ready?", "Ladies and gentlemen! This is the one you have been waiting for! Are you ready to fight?", af=",aecho=0.8:0.7:45|90:0.30|0.18", drive=1.2,
     round1=[S("Round one!")], round2=[S("Round two!")], round3=[S("Final round!")], fight=[S("Fight!")], time=[S("Time is up!")], draw=[S("It is a draw!")], perfect=[S("Flawless victory!")], zaryab=[S("Zaryab Malik!", "zaryab malik")], aya=[S("Aya Morikawa!", "aya morikawa")], dorian=[S("Dorian Kade!", "dorian cade")], seoyeon=[S("Suh yun Hahn!", "so yeon han")], matteo=[S("Matteo Ferrante!", "matteo ferrante")], camille=[S("Camille Nwahray!", "camille noiret")], vikram=[S("Vikram Rathore!", "vikram rathore")], thiago=[S("Thiago Brandow!", "thiago brandao")], lin=[S("Lin Joe!", "lin zhou")], nadia=[S("Nadia El Sayed!", "nadia el sayed")], ahmed=[S("Ahmed Raza!", "ahmed raza")],
     next=[S("Here comes a new challenger!")], unlocked=["The final boss is waiting."], undefeated=[S("The undefeated!")], champion=[S("We have a new champion!")], wins=[S("Wins the match!")], title=["Undercard."], choose=[S("Choose your fighter!")], lineup=["Nine fighters stand in your way."]))
+# How a fighter sounds in the fight, where the plain recipe did not suit them (battle_voice.py). A recording: name, semitones, speed, longest seconds.
+BATTLE = dict(nadia=dict(
+    cries=dict(
+        attack=[("female_warrior_effort_1", -1.5, 1.05, .30), ("female_warrior_effort_3", -2, 1.05, .30), ("female_templar_effort_2", -.5, 1.05, .30), ("female_templar_effort_3", -2, 1.0, .30), ("female_druid_effort_2", -2.5, 1.0, .30), ("female_warrior_effort_2", -3.5, 1.1, .32)],
+        heavy=[("female_templar_effort_1", -2.5, .92, .45), ("female_warrior_effort_2", -4, .9, .45), ("female_warrior_effort_1", -2.5, .82, .40)],
+        hurt=[("female_warrior_hurt_1", -1, 1.05, .34), ("female_warrior_hurt_2", -3, 1.05, .34), ("female_templar_hurt_2", -2, 1.05, .34), ("female_druid_hurt_3", -2.5, 1.05, .36), ("female_templar_hurt_3", -4, 1.1, .36)],
+        hurtHeavy=[("female_warrior_hurt_3", -1.5, .85, .60), ("female_templar_hurt_1", -2.5, .9, .65), ("female_templar_hurt_2", -3, .75, .55)],
+        block=[("female_warrior_effort_3", -3.5, 1.25, .20), ("female_templar_effort_3", -3, 1.25, .20), ("female_warrior_hurt_1", -2.5, 1.3, .20)],
+        fall=[("female_warrior_hurt_3", -2.5, .62, 1.1)]),
+    words=dict(heavy=["Fall!", "Enough!", "Get back!"])))
