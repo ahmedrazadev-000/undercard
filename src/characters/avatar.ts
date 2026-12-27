@@ -42,6 +42,13 @@ export class Avatar {
   }
   /** Turn a bone by a rotation given in model space. */
   private turn(b: T.Object3D, d: T.Quaternion) { const q = new T.Quaternion(); for (let o: T.Object3D | null = b.parent; o && o !== this.model; o = o.parent) q.premultiply(o.quaternion); b.quaternion.premultiply(q.clone().invert().multiply(d).multiply(q)); b.updateMatrixWorld(true); }
+  private level: T.Quaternion | null = null;
+  /** Turn neck, head and eyes so that he looks straight at a point (world), head upright, chin tucked. Call after `show`. */
+  stare(at: T.Vector3, w = 1) {
+    const hd = this.bones.Head, nk = this.bones.Neck; if (!hd || !nk || w <= .01) return; if (!this.level) { for (const m of this.meshes) { const i = m.skeleton.bones.indexOf(hd as T.Bone); if (i >= 0) { this.level = new T.Quaternion(); m.skeleton.boneInverses[i].clone().invert().decompose(new T.Vector3(), this.level, new T.Vector3()); break; } } if (!this.level) return; }
+    this.root.updateMatrixWorld(true); const to = this.model.worldToLocal(at.clone()), now = () => { const q = new T.Quaternion(); for (let o: T.Object3D | null = hd; o && o !== this.model; o = o.parent) q.premultiply(o.quaternion); return q; };      // all in the model's own space, because one of the two is a mirror image
+    for (const [b, part, most] of [[nk, .45, 1.1], [hd, 1, 1.0]] as const) { const g = to.clone().sub(this.model.worldToLocal(this.bonePos('Head'))).normalize(), pitch = .13 - Math.asin(T.MathUtils.clamp(g.y, -1, 1)), want = new T.Quaternion().setFromEuler(new T.Euler(T.MathUtils.clamp(pitch, -.35, .5), Math.atan2(g.x, g.z), 0, 'YXZ')).multiply(this.level), d = want.multiply(now().invert()).normalize(); if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w); const ang = 2 * Math.acos(Math.min(1, d.w)); this.turn(b, new T.Quaternion().slerp(d, Math.min(1, most / Math.max(ang, 1e-4)) * part * w)); }
+  }
   bonePos(n: string, out = new T.Vector3()) { return (this.bones[n] ?? this.hip).getWorldPosition(out); }
   dispose() { (this.lining?.material as T.Material | undefined)?.dispose(); this.mixer.stopAllAction(); this.root.removeFromParent(); if (this.strands) { this.strands.geometry.dispose(); (this.strands.material as T.Material).dispose(); } this.meshes.forEach(m => { (m.material as T.Material).dispose(); m.skeleton.dispose(); }); }
 }
