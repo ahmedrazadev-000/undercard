@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'; import type { Engi
 type P = { e: Engine }; const B = import.meta.env.BASE_URL, go = (e: Engine, screen: Screen, back?: Screen) => { e.audio.sfx('uiOk', { gain: .8 }); useUI.getState().set({ screen, ...(back ? { back } : {}) }); };
 export const art = (id: string) => `${B}art/${id}.webp`;
 /** The name of the game: poured concrete and worn steel, cut through once by a red line (drawn by tools/logo.py). */
-export function Logo({ still }: { still?: boolean }) { return <span className={`logo${still ? ' still' : ''}`} role="img" aria-label="Undercard"><img src={`${B}art/logo.webp`} width={2100} height={419} alt="" draggable={false} /><i aria-hidden /></span>; }
+export function Logo({ still }: { still?: boolean }) { return <span className={`logo${still ? ' still' : ''}`} role="img" aria-label="Undercard"><img src={`${B}art/logo.webp`} width={2100} height={419} alt="" draggable={false} /></span>; }
 /** The painting behind the title and the menu. It stays mounted between the two, so he never leaves the screen. */
 export function Backdrop({ e }: P) {
   const cv = useRef<HTMLCanvasElement>(null), st = useRef<FaceStage | null>(null), s = useUI(x => x.screen); useEffect(() => { const f = st.current = new FaceStage(cv.current!, { blue: B + 'art/title_blue.webp', red: B + 'art/title_red.webp', shut: B + 'art/title_shut.webp', hall: B + 'art/title_hall.webp' }); (e as any).face = f; return () => f.stop(); }, []);
@@ -31,7 +31,7 @@ export const Hints = ({ more, flat }: { more?: boolean; flat?: boolean }) => <ul
 function Badge() { const p = useUI(s => s.player), l = levelOf(p.xp); return <><span className="ava"><img src={art(p.main)} alt="" /></span><span className="who"><b>{p.name}</b><span>Level {l.level}</span><i style={{ ['--v' as any]: l.into / l.need }} /><span className="rank">{rankOf(l.level)}</span></span></>; }
 /** What is new, in rotation. Everything here is really in the game. */
 function News({ e }: P) {
-  const L = useMemo(() => [{ t: 'Ten seconds of glory', x: 'Every fighter now has a victory of their own. Watch them all in the Gallery.', img: art('seoyeon'), to: 'gallery' as Screen }, { t: 'He is waiting', x: 'Nine opponents stand between you and the last rooftop.', img: `${B}places/final.webp`, to: null }, { t: 'Matteo, rebuilt', x: 'Lower, heavier, and carved from the quarry he came out of.', img: art('matteo'), to: 'gallery' as Screen }, { t: 'New colours', x: 'Eight dyes for every outfit, in Customization.', img: art('camille'), to: 'custom' as Screen }], []), [i, set] = useState(0);
+  const L = useMemo(() => [{ t: 'Ten seconds of glory', x: 'Every victory, in full.', img: art('seoyeon'), to: 'gallery' as Screen }, { t: 'He is waiting', x: 'Nine fights to go.', img: `${B}places/final.webp`, to: null }, { t: 'Matteo, rebuilt', x: 'Carved from stone.', img: art('matteo'), to: 'gallery' as Screen }, { t: 'New colours', x: 'Eight dyes to wear.', img: art('camille'), to: 'custom' as Screen }], []), [i, set] = useState(0);
   useEffect(() => { const t = setInterval(() => set(x => (x + 1) % L.length), 7000); return () => clearInterval(t); }, [i]); const n = L[i];
   return <aside className="news"><button data-skip onClick={() => (n.to ? go(e, n.to) : set((i + 1) % L.length))}><img key={n.img} src={n.img} alt="" /><span><b>{n.t}</b>{n.x}</span></button><div>{L.map((x, k) => <button key={x.t} data-skip className={k === i ? 'on' : ''} aria-label={x.t} onClick={() => set(k)} />)}</div></aside>;
 }
