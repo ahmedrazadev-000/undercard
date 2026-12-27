@@ -2,35 +2,61 @@
 Run as a program it paints the strand texture: python locks.py <out.png>"""
 import sys, numpy as np
 L2 = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
-def locks(P, N, UV, F, R0, k=1.0, seed=11, save=None):
-    """P, N: the finished head. R0: the head before sculpting, which decides where hair grows. k: body scale."""
-    r = np.random.default_rng(seed); a, b, c = P[F[:, 0]], P[F[:, 1]], P[F[:, 2]]; ctr, uv = R0[F].mean(1), UV[F].mean(1); u, v = np.abs(uv[:, 0] - .5), uv[:, 1]
-    line = np.interp(ctr[:, 2], [-.10, -.05, .02, .06, .10], [1.672, 1.688, 1.714, 1.734, 1.748]); s = (ctr[:, 1] - line) / .052; ok = (v < .40) & ~((u < .185) & (v > .126)) & (s > 0); area = np.linalg.norm(np.cross(b - a, c - a), axis=1) * ok * (.8 + .6 * np.clip(s, 0, 1))
-    pts, nor, hs, z0, x0 = [], [], [], [], []      # evenly spread roots: throw many, keep those that are not crowded
-    for t in r.choice(len(F), 40000, p=area / area.sum()):
-        w = r.dirichlet([1, 1, 1]); p = w @ P[F[t]]; q0 = w @ R0[F[t]]; gap = (.0084 if s[t] > .8 else .0092) * k
-        if pts and np.min(np.linalg.norm(np.array(pts) - p, axis=1)) < gap: continue
-        pts.append(p); nor.append(w @ N[F[t]]); hs.append(np.clip(s[t], 0, 1)); z0.append(q0[2]); x0.append(q0[0])
-    p0, n0, hs, z0, x0 = np.array(pts), L2(np.array(nor)), np.array(hs), np.array(z0), np.array(x0); n = len(p0); front = np.clip((z0 - .02) / .07, 0, 1); hs = np.maximum(hs, .50 * front); back = np.clip((-z0 - .02) / .06, 0, 1)
-    # neighbouring locks lean together: a few big directions, then each its own
-    seeds = p0[r.choice(n, 34, replace=False)]; big = r.normal(0, 1, (34, 3)) * [.36, .10, .30]; own = np.argmin(np.linalg.norm(p0[:, None] - seeds[None], axis=2), 1); lean = big[own]; leader = r.random(n) < .42
-    # roots lie along the way he combs it (back, and a little to his left), the tips flick out: that is what makes it look like hair and not like quills
-    flow = np.c_[.42 + x0 * 2.0, .10 + .55 * front, -.85 + .55 * front]; down = np.clip(1 - hs * 1.6, 0, 1)[:, None]; flow = flow * (1 - down) + np.c_[0 * x0, 0 * x0 - .75, 0 * x0 - .65] * down; flow = L2(flow - n0 * (flow * n0).sum(1, keepdims=True)); fall = (front > .50) & (hs < .80) & (r.random(n) < .46); flow[fall] = L2(np.c_[.45 + 0 * x0, 0 * x0 - .15, 0 * x0 + .9][fall] + lean[fall] * .4)
-    d0 = L2(flow * .62 + n0 * (.42 + .42 * hs)[:, None] + lean * .55 + r.normal(0, .10, (n, 3))); end = L2(flow * (.62 - .30 * hs)[:, None] + n0 * (.30 + .62 * hs)[:, None] + lean * 1.0 + np.array([0, .18, 0]) * hs[:, None] + r.normal(0, .15, (n, 3))); end[fall] = L2(flow[fall] * .7 + np.array([.1, -.75, .25]) + r.normal(0, .12, (int(fall.sum()), 3)))
-    ln = (.013 + .031 * hs + .012 * front * hs) * np.where(leader, r.uniform(1.0, 1.32, n), r.uniform(.66, .95, n)) * k; ln[fall] *= 1.62; wd = np.where(leader, r.uniform(.0080, .0112, n), r.uniform(.0058, .0082, n)) * (.72 + .28 * hs) * k
-    K = 7; t = np.linspace(0, 1, K); step = np.stack([L2(d0 * (1 - x ** 1.4) + end * x ** 1.4) for x in t], 1); G = np.zeros((n, K, 3)); G[:, 0] = p0 - n0 * .004 * k
+K = 8
+def _roots(r, P, N, F, R0, weight, gap, many=40000):
+    a, b, c = P[F[:, 0]], P[F[:, 1]], P[F[:, 2]]; area = np.linalg.norm(np.cross(b - a, c - a), axis=1) * weight; cell, pts, nor, q0 = {}, [], [], []; g = gap      # evenly spread: throw many, keep those that are not crowded
+    for t, w in zip(r.choice(len(F), many, p=area / area.sum()), r.dirichlet([1, 1, 1], many)):
+        p = w @ P[F[t]]; k = tuple((p // g).astype(int))
+        if any(np.linalg.norm(o - p) < g for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) for o in cell.get((k[0] + x, k[1] + y, k[2] + z), ())): continue
+        cell.setdefault(k, []).append(p); pts.append(p); nor.append(w @ N[F[t]]); q0.append(w @ R0[F[t]])
+    return np.array(pts), L2(np.array(nor)), np.array(q0)
+def _grow(p0, n0, d0, end, ln, k, pw=1.4):
+    t = np.linspace(0, 1, K); step = np.stack([L2(d0 * (1 - x ** pw) + end * x ** pw) for x in t], 1); G = np.zeros((len(p0), K, 3)); G[:, 0] = p0 - n0 * .004 * k
     for i in range(1, K): G[:, i] = G[:, i - 1] + (step[:, i - 1] + step[:, i]) / 2 * (ln / (K - 1))[:, None]
-    prof = np.interp(t, [0, .25, .55, .8, 1], [.85, 1.0, .74, .40, .05])
-    X, Y, U, I = [], [], [], []; o = 0
-    for i in range(n):
-        T = step[i]; e = L2(np.cross(T, [0, 0, 1] if abs(T[0, 2]) < .8 else [1, 0, 0])); g = L2(np.cross(e, T)); spin = r.uniform(0, np.pi)
-        for j in range(3 if leader[i] else 2):
-            an = spin + j * np.pi / (3 if leader[i] else 2) + t * r.normal(0, .5); side = e * np.cos(an)[:, None] + g * np.sin(an)[:, None]; bow = L2(np.cross(side, T)); cu = r.integers(0, 8) / 8; off = bow * (prof * wd[i] * .22 * r.normal())[:, None]
-            for q, sg in ((0, -1), (1, 0), (2, 1)): X.append(G[i] + off + side * (sg * prof * wd[i] * .62)[:, None] + bow * (prof * wd[i] * (.26 if sg == 0 else -.10))[:, None]); Y.append(L2(bow * np.sign((bow * n0[i]).sum(1, keepdims=True) + 1e-9) * .25 + n0[i] * .55 + side * sg * .55 + L2(G[i] - G[i, 0] + n0[i] * .01) * .25)); U.append(np.c_[np.full(K, cu + (q * .5) * .125 * .96 + .0025), t * .985 + .008])
-            q_ = np.arange(K - 1); A = o + q_; I += [np.c_[A, A + K, A + 1], np.c_[A + 1, A + K, A + K + 1], np.c_[A + K, A + 2 * K, A + K + 1], np.c_[A + K + 1, A + 2 * K, A + 2 * K + 1]]; o += 3 * K
+    return G
+def _clear(G, tree, V, Nv, gap, rounds=3):
+    """Keeps every lock outside the skin of the face, neck, chest and shoulders."""
+    for _ in range(rounds):
+        for i in range(1, K):
+            _, q = tree.query(G[:, i]); h = ((G[:, i] - V[q]) * Nv[q]).sum(1); push = np.clip(gap * (.4 + .6 * i / (K - 1)) - h, 0, .05); G[:, i:] += (Nv[q] * push[:, None])[:, None]
+        G[:, 2:-1] = G[:, 2:-1] * .6 + .2 * (G[:, 1:-2] + G[:, 3:])
+    return G
+def locks(P, N, UV, F, R0, k=1.0, seed=11, save=None, body=None):
+    """Three parts: a short, swept-back top; a mullet that falls from the back of the head to the shoulder blades; a long full beard. P, N: the finished head. R0: the head before sculpting, which decides where hair grows. k: body scale."""
+    from scipy.spatial import cKDTree
+    r = np.random.default_rng(seed); ctr, uv = R0[F].mean(1), UV[F].mean(1); u, v = np.abs(uv[:, 0] - .5), uv[:, 1]; X0, Y0, Z0 = np.abs(ctr[:, 0]), ctr[:, 1], ctr[:, 2]; outer = v < .56
+    V, Nv = np.concatenate([P, body[0]]), np.concatenate([N, body[1]]); tree = cKDTree(V); parts = []
+    # ---- the top: structured, short, combed back
+    line = np.interp(Z0, [-.10, -.05, .02, .06, .10], [1.742, 1.742, 1.738, 1.744, 1.748]); s = (Y0 - line) / .040; ok = (v < .40) & ~((u < .185) & (v > .126)) & (s > 0) & (Z0 > -.055)
+    p0, n0, q0 = _roots(r, P, N, F, R0, ok * (.8 + .6 * np.clip(s, 0, 1)), .0090 * k); n = len(p0); front = np.clip((q0[:, 2] - .02) / .07, 0, 1); hs = np.clip((q0[:, 1] - 1.744) / .040, .25, 1); lead = r.random(n) < .42
+    seeds = p0[r.choice(n, 26, replace=False)]; big = r.normal(0, 1, (26, 3)) * [.22, .08, .18]; lean = big[np.argmin(np.linalg.norm(p0[:, None] - seeds[None], axis=2), 1)]
+    flow = np.c_[q0[:, 0] * 3.0, .12 + .60 * front, -.95 + .35 * front]; flow = L2(flow - n0 * (flow * n0).sum(1, keepdims=True)); d0 = L2(flow * .60 + n0 * (.34 + .52 * front)[:, None] + lean * .5 + r.normal(0, .08, (n, 3))); end = L2(flow * 1.0 + n0 * (.10 + .10 * front)[:, None] + lean * .8 + r.normal(0, .10, (n, 3)))
+    ln = (.026 + .014 * hs + .022 * front) * np.where(lead, r.uniform(1.0, 1.25, n), r.uniform(.72, .98, n)) * k; wd = np.where(lead, r.uniform(.0082, .0112, n), r.uniform(.0062, .0084, n)) * k; parts.append((_grow(p0, n0, d0, end, ln, k), wd, lead, n0, 0, [.85, 1.0, .74, .40, .05]))
+    # ---- the mullet
+    ok = outer & (Z0 < -.006) & (Y0 > 1.592) & (Y0 < 1.772) & ((X0 < .062) | (Z0 < -.030)); p0, n0, q0 = _roots(r, P, N, F, R0, ok * 1.0, .0100 * k); n = len(p0); lead = r.random(n) < .5; x, y, z = q0.T
+    ln = np.clip((y - 1.425) * 1.00, .13, .30) * np.where(lead, r.uniform(.95, 1.10, n), r.uniform(.70, .98, n)) * k; down = np.c_[x * 1.2, 0 * x - 1, 0 * x - .10]; tang = L2(down - n0 * (down * n0).sum(1, keepdims=True)); seeds = p0[r.choice(n, 24, replace=False)]; big = r.normal(0, 1, (24, 3)) * [.10, .02, .07]; lean = big[np.argmin(np.linalg.norm(p0[:, None] - seeds[None], axis=2), 1)]
+    d0 = L2(tang + n0 * (.16 + .30 * np.clip((y - 1.68) / .08, 0, 1))[:, None] + r.normal(0, .05, (n, 3))); end = L2(np.c_[x * 2.4, 0 * x - 1, 0 * x + .02] + lean * 1.6 + r.normal(0, .06, (n, 3))); G = _grow(p0, n0, d0, end, ln, k, 1.0)
+    t = np.linspace(0, 1, K); ph = lean[:, :1] * 40 + r.uniform(-.5, .5, (n, 1)); wave = np.sin(t[None] * 7.0 + ph) * .0075 * t[None] * k; G[:, :, 0] += wave; G[:, :, 2] += np.cos(t[None] * 6.0 + ph) * .006 * t[None] * k; G[:, -1, 2] -= .010 * k; G[:, -1, 1] += .005 * k      # a loose wave, tips turned out
+    parts.append((_clear(G, tree, V, Nv, .006 * k), np.where(lead, r.uniform(.0120, .0165, n), r.uniform(.0085, .0120, n)) * k, lead, n0, 2, [.80, 1.0, .95, .66, .06]))
+    # ---- the beard
+    cheek = np.interp(Z0, [.018, .05, .08, .10, .125], [1.668, 1.650, 1.632, 1.620, 1.6135]); lips = (X0 < .036) & (Y0 > 1.6035) & (Y0 < 1.6275); mous = (X0 < .040) & (Y0 >= 1.6275) & (Y0 < 1.6385) & (Z0 > .100); ok = outer & (((Y0 < cheek) & (Y0 > 1.556) & (Z0 > .018) & ~lips) | mous) & ~((Z0 < .034) & (X0 > .070)) & (Y0 > np.interp(Z0, [.018, .05, .10], [1.604, 1.580, 1.556]))
+    p0, n0, q0 = _roots(r, P, N, F, R0, ok * np.where(mous, 1.6, 1.0), .0074 * k); n = len(p0); x, y, z = q0.T; ax = np.abs(x); mo = (y > 1.627) & (z > .100) & (ax < .040); lead = r.random(n) < .45; chin = np.exp(-(ax / .040) ** 2) * np.clip((z - .045) / .05, 0, 1); side = np.clip((.09 - z) / .07, 0, 1)
+    ln = np.where(mo, .034 + .35 * ax, .066 + .128 * chin + .020 * (1 - side)) * np.where(lead, r.uniform(1.0, 1.10, n), r.uniform(.74, 1.0, n)); ln = np.where(~mo, ln - np.clip(1.60 - y, 0, .05) * .5 * chin, ln) * np.where((y > 1.628) & ~mo, .72, 1) * k
+    sg = np.sign(x); down = np.c_[np.where(mo, sg * (.45 + ax * 22), -sg * .10 * side + x * .8), 0 * x - 1, .16 * (1 - side)]; tang = L2(down - n0 * (down * n0).sum(1, keepdims=True)); d0 = L2(tang * 1.0 + n0 * np.where(mo, .20, .26)[:, None] + r.normal(0, .05, (n, 3)))
+    end = L2(np.c_[np.where(mo, sg * .10, -x * 4.6), 0 * x - 1, np.where(mo, .02, -.03)] + r.normal(0, .055, (n, 3))); G = _grow(p0, n0, d0, end, ln, k, .8); ph = np.round(x * 90) * 1.7 + r.uniform(-.4, .4, n); G[:, :, 0] += np.sin(t[None] * 6.5 + ph[:, None]) * (.0034 * t[None] * k * np.where(mo, 0, 1)[:, None]); G[:, :, 2] += np.cos(t[None] * 5.5 + ph[:, None]) * (.0040 * t[None] * k * np.where(mo, 0, 1)[:, None])
+    parts.append((_clear(G, tree, V, Nv, .006 * k), np.where(mo, r.uniform(.0050, .0070, n), np.where(lead, r.uniform(.0105, .0140, n), r.uniform(.0075, .0105, n))) * k, lead, n0, 1, [.85, 1.0, .92, .62, .05]))
+    X, Y, U, I, o = [], [], [], [], 0; t = np.linspace(0, 1, K)
+    for G, wd, leader, n0, grp, pr in parts:
+        prof = np.interp(t, [0, .25, .55, .8, 1], pr); soft = .5 if grp else .25
+        for i in range(len(G)):
+            T = L2(np.gradient(G[i], axis=0)); e = L2(np.cross(T, [0, 0, 1] if abs(T[0, 2]) < .8 else [1, 0, 0])); g = L2(np.cross(e, T)); spin = r.uniform(0, np.pi); m = 3 if leader[i] and not grp else 2
+            for j in range(m):
+                an = spin + j * np.pi / m + t * r.normal(0, soft); side = e * np.cos(an)[:, None] + g * np.sin(an)[:, None]; bow = L2(np.cross(side, T)); cu = r.integers(0, 8) / 8; off = bow * (prof * wd[i] * .22 * r.normal())[:, None]
+                for q, sg in ((0, -1), (1, 0), (2, 1)): X.append(G[i] + off + side * (sg * prof * wd[i] * .62)[:, None] + bow * (prof * wd[i] * (.26 if sg == 0 else -.10))[:, None]); Y.append(L2(bow * np.sign((bow * n0[i]).sum(1, keepdims=True) + 1e-9) * .25 + n0[i] * .55 + side * sg * .55 + L2(G[i] - G[i, 0] + n0[i] * .01) * .25)); U.append(np.c_[np.full(K, grp + cu + (q * .5) * .125 * .96 + .0025), t * .985 + .008])      # the whole number in U tells the game which part this is: 0 top, 1 beard, 2 mullet
+                q_ = np.arange(K - 1); A = o + q_; I += [np.c_[A, A + K, A + 1], np.c_[A + 1, A + K, A + K + 1], np.c_[A + K, A + 2 * K, A + K + 1], np.c_[A + K + 1, A + 2 * K, A + 2 * K + 1]]; o += 3 * K
     out = np.concatenate(X), np.concatenate(Y), np.concatenate(U), np.concatenate(I)
-    if save: np.savez_compressed(save, G=G.astype("f4"), w=wd.astype("f4"), prof=prof, leader=leader, n0=n0.astype("f4"), mesh=out[0].astype("f4"))
-    print("  locks", n, "triangles", len(out[3]), "length mm", (ln.min() * 1000).round(), (ln.max() * 1000).round()); return out
+    if save: np.savez_compressed(save, G=np.concatenate([p[0] for p in parts]).astype("f4"), w=np.concatenate([p[1] for p in parts]).astype("f4"), prof=np.interp(t, [0, .25, .55, .8, 1], [.82, 1, .90, .60, .06]), leader=np.concatenate([p[2] for p in parts]), n0=np.concatenate([p[3] for p in parts]).astype("f4"), part=np.concatenate([np.full(len(p[0]), p[4]) for p in parts]), mesh=out[0].astype("f4"))
+    print("  locks top, mullet, beard:", [len(p[0]) for p in parts], "triangles", len(out[3])); return out
 if __name__ == "__main__":
     import cv2; W, H, r = 2048, 1024, np.random.default_rng(4); a = np.zeros((H, W), np.float32); c = np.zeros((H, W), np.float32)      # eight bundles side by side, root at the top
     for b in range(8):

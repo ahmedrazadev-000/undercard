@@ -17,7 +17,7 @@ abstract class Stage {
   stop() { cancelAnimationFrame(this.raf); this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
 }
 /** The champion, on the left of the title and the menu. He is drawn once per light (cold from the left, crimson from behind on the right), so the lights can move over him, and he breathes, blinks, looks and tenses. EYES and BOX come from tools/title_layers.py. */
-export const EYES = [0.3772, 0.5463, 0.5217, 0.5315], BOX = [0.29974, 0.47, 0.29974, 0.15], SIZE = [1568, 1400];
+export const EYES = [0.3597, 0.708, 0.4703, 0.6992], BOX = [0.29911, 0.65071, 0.23214, 0.12], SIZE = [1568, 1400];
 export class FaceStage extends Stage {
   private ready = 0; private x = 0; private look = [0, 0]; private goal = [0, 0]; private lookT = 1; private blinkT = 6; private blink = 0; private tenseT = 2.5; private tense = 0; /** 0 on the title, 1 on the menu: the camera comes a little closer. */ side = 0; dim = 1; fade = 0;
   constructor(cv: HTMLCanvasElement, src: { blue: string; red: string; shut: string; hall: string }, private onReady?: () => void) {

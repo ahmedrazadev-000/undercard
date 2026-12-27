@@ -39,6 +39,12 @@
   ],
   "tag": [
    "The fire I carry is older than your fear."
+  ],
+  "secret1": [
+   "Too hot for you!"
+  ],
+  "secret2": [
+   "This is for my brother!"
   ]
  },
  "aya": {
@@ -81,6 +87,12 @@
   ],
   "tag": [
    "Stillness is the last thing you will hear."
+  ],
+  "secret1": [
+   "You are too slow."
+  ],
+  "secret2": [
+   "Be still."
   ]
  },
  "dorian": {
@@ -123,6 +135,12 @@
   ],
   "tag": [
    "They count to ten. You will not hear past three."
+  ],
+  "secret1": [
+   "Good night!"
+  ],
+  "secret2": [
+   "That is the bell!"
   ]
  },
  "seoyeon": {
@@ -165,6 +183,12 @@
   ],
   "tag": [
    "By the time you see me, it is already over."
+  ],
+  "secret1": [
+   "Lights out!"
+  ],
+  "secret2": [
+   "Catch me if you can!"
   ]
  },
  "matteo": {
@@ -207,6 +231,12 @@
   ],
   "tag": [
    "Mountains do not chase you. They fall."
+  ],
+  "secret1": [
+   "Down you go!"
+  ],
+  "secret2": [
+   "The mountain falls!"
   ]
  },
  "camille": {
@@ -249,6 +279,12 @@
   ],
   "tag": [
    "You were beaten before you noticed me."
+  ],
+  "secret1": [
+   "Surprise!"
+  ],
+  "secret2": [
+   "Look behind you!"
   ]
  },
  "vikram": {
@@ -291,6 +327,12 @@
   ],
   "tag": [
    "Discipline built this arm. Discipline breaks you."
+  ],
+  "secret1": [
+   "Target down!"
+  ],
+  "secret2": [
+   "Full power!"
   ]
  },
  "thiago": {
@@ -333,6 +375,12 @@
   ],
   "tag": [
    "If you cannot dance, stay out of my circle!"
+  ],
+  "secret1": [
+   "Dance with me!"
+  ],
+  "secret2": [
+   "Feel the rhythm!"
   ]
  },
  "lin": {
@@ -375,6 +423,12 @@
   ],
   "tag": [
    "I only gave you back your own weight."
+  ],
+  "secret1": [
+   "Let it go."
+  ],
+  "secret2": [
+   "Back to the earth."
   ]
  },
  "nadia": {
@@ -417,6 +471,12 @@
   ],
   "tag": [
    "The desert keeps no list of those it buried."
+  ],
+  "secret1": [
+   "The storm is here!"
+  ],
+  "secret2": [
+   "The desert wins!"
   ]
  },
  "ahmed": {
@@ -471,6 +531,18 @@
   ],
   "entrance": [
    "You climbed over nine bodies to stand here. Now look up."
+  ],
+  "secret1": [
+   "Kneel before me!"
+  ],
+  "secret2": [
+   "You are nothing!"
+  ],
+  "defeat": [
+   "No! Nobody finishes me!"
+  ],
+  "notover": [
+   "This is not over."
   ]
  }
 }

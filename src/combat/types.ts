@@ -3,7 +3,10 @@ export const I = { F: 1, B: 2, L: 4, R: 8, LP: 16, RP: 32, LK: 64, RK: 128, BLOC
 export type InputBits = number;
 export type Limb = 'handL' | 'handR' | 'footL' | 'footR';
 export type Height = 'high' | 'mid' | 'low' | 'throw';
-export type MoveId = 'lp' | 'rp' | 'lk' | 'rk' | 'low' | 'upper' | 'throw' | 'airPunch' | 'airKick' | 'special1' | 'special2' | 'ultimate';
+export type MoveId = 'lp' | 'rp' | 'lk' | 'rk' | 'low' | 'upper' | 'throw' | 'airPunch' | 'airKick' | 'special1' | 'special2' | 'ultimate' | HiddenId;
+export type HiddenId = 'h1' | 'h2' | 'h3' | 'h4' | 'h5';
+/** One contact of a move that strikes more than once. `at` counts frames from the first one. */
+export interface Blow { at: number; limb: Limb; damage: number; height: Height; push?: number; launch?: number; knockdown?: boolean; effect?: Move['effect']; slam?: boolean; crumple?: boolean; drain?: number; chip?: number }
 
 export type Element = 'fire' | 'ice' | 'shock' | 'bolt' | 'stone' | 'shadow' | 'metal' | 'wind' | 'gravity' | 'sand' | 'gold';
 export type SpawnKind = 'fireball' | 'trap' | 'firestorm' | 'icewave' | 'quake' | 'flurry' | 'bolts' | 'shade' | 'pull' | 'orbit' | 'colosso' | 'wall' | 'well' | 'zero' | 'storm';
@@ -21,6 +24,8 @@ export interface Move {
   parry?: [number, number];                                    // turns an incoming strike back on its owner between these frames
   blink?: number;                                              // frame on which the fighter reappears behind the opponent
   haste?: number;                                              // frames of faster footwork granted when the move comes out
+  snap?: number;                                               // frames the picture has to catch up at the start
+  /** Which blow of a chain this is, filled in by the simulation. */ turn?: number; blows?: Blow[]; hint?: string; shot?: 'fist' | 'low' | 'under' | 'side' | 'three' | 'over' | 'face'; stun?: number; slam?: boolean; crumple?: boolean; drain?: number;
   cancel?: MoveId[];                                           // allowed follow-ups after contact
 }
 export interface FighterDef {
@@ -41,11 +46,12 @@ export interface FighterState {
   st: StateId; f: number; move: MoveId | null; contact: number; dur: number; /** How the last blow is taken: picks the reaction. */ hitKind: 'high' | 'mid' | 'light' | 'heavy' | 'body' | 'low'; /** Knocked out by a hook or a kick: turns while falling. */ spin: boolean; crouching: boolean; sideDir: number; jumpDir: number;
   hp: number; meter: number; cd1: number; cd2: number; burn: number; slow: number; shock: number; heavy: number; haste: number; armored: boolean; grab: MoveId; rage: number; rageUsed: boolean; ultUsed: boolean;
   combo: number; comboDamage: number; juggle: number; invuln: number; wins: number;
-  prev: InputBits; buf: number; bufMove: MoveId | null; tapF: number; tapB: number; /** Frames left in which the other punch button still turns this one into a throw. */ lpT: number; rpT: number; clipT: number; /** The last few attacks thrown, newest first, and how predictable the current one is (0 = fresh). */ recent: MoveId[]; stale: number; /** 100 is fresh, 0 is gasping. Swinging costs breath, everything else gives it back. */ breath: number;
+  prev: InputBits; buf: number; bufMove: MoveId | null; tapF: number; tapB: number; /** Frames left in which the other punch button still turns this one into a throw. */ lpT: number; rpT: number; clipT: number; /** The last few attacks thrown, newest first, and how predictable the current one is (0 = fresh). */ recent: MoveId[]; stale: number; /** 100 is fresh, 0 is gasping. Swinging costs breath, everything else gives it back. */ breath: number; /** Presses waiting behind the first one. */ next: MoveId[]; /** The last few buttons and when they went down. */ log: [string, number][]; /** Last blow of a multi-hit move that has already connected. */ blow: number; /** Frames until each hidden move is ready again. */ hcd: number[];
 }
 export interface Projectile { kind: SpawnKind; owner: 0 | 1; x: number; z: number; dx: number; dz: number; f: number; life: number; hit: boolean; r: number }
 export type FightEvent =
-  | { t: 'whoosh'; p: 0 | 1; move: MoveId } | { t: 'hit'; p: 0 | 1; x: number; y: number; z: number; dmg: number; heavy: boolean; counter: boolean; move: MoveId; element: boolean; combo: number }
+  | { t: 'whoosh'; p: 0 | 1; move: MoveId } | { t: 'hit'; p: 0 | 1; x: number; y: number; z: number; dmg: number; heavy: boolean; counter: boolean; move: MoveId; element: boolean; combo: number; /** The last blow of a power or a hidden move. */ fin: boolean }
+  | { t: 'secret'; p: 0 | 1; move: MoveId }
   | { t: 'block'; p: 0 | 1; x: number; y: number; z: number; heavy: boolean } | { t: 'throwEscape' } | { t: 'stale'; p: 0 | 1 } | { t: 'winded'; p: 0 | 1 } | { t: 'cast'; p: 0 | 1; move: MoveId } | { t: 'super'; p: 0 | 1 }
   | { t: 'spawn'; kind: Projectile['kind']; x: number; z: number } | { t: 'burst'; kind: Projectile['kind']; x: number; z: number } | { t: 'land'; p: 0 | 1; hard: boolean } | { t: 'step'; p: 0 | 1 } | { t: 'jump'; p: 0 | 1 }
   | { t: 'wall'; p: 0 | 1 } | { t: 'blink'; p: 0 | 1; x: number; z: number } | { t: 'parry'; p: 0 | 1 } | { t: 'armor'; p: 0 | 1 } | { t: 'phase'; n: number } | { t: 'rise'; p: 0 | 1 } | { t: 'rage'; p: 0 | 1 } | { t: 'round'; n: number } | { t: 'fight' } | { t: 'ko'; winner: 0 | 1 | -1; perfect: boolean; timeout: boolean } | { t: 'match'; winner: 0 | 1 };

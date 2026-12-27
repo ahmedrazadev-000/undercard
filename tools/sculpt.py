@@ -12,13 +12,13 @@ BUILDS = {
     "matteo": dict(shoulder=.054, arm=.24, fore=.27, neck=.27, delt=.033, bi=.021, tri=.024, brach=.017, trap=.043, pec=.033, lat=.043, back=.029, abs=.0034, obl=.021, waist=.028, glute=.018, quad=.026, ham=.018, calf=.020, thigh=.18, shin=.12, hand=.27, hip=.0),
     "vikram": dict(shoulder=.044, arm=.22, fore=.22, neck=.21, delt=.034, bi=.024, tri=.026, brach=.016, trap=.040, pec=.036, lat=.036, back=.024, abs=.0060, obl=.010, waist=.004, glute=.014, quad=.024, ham=.017, calf=.018, thigh=.12, shin=.08, hand=.10, hip=.0),
     "thiago": dict(shoulder=.030, arm=.14, fore=.13, neck=.12, delt=.033, bi=.022, tri=.022, brach=.012, trap=.026, pec=.024, lat=.034, back=.020, abs=.0092, obl=.006, waist=-.010, glute=.012, quad=.020, ham=.017, calf=.022, thigh=.05, shin=.05, hand=.05, hip=.0),
-    "ahmed": dict(shoulder=.060, arm=.27, fore=.25, neck=.25, delt=.046, bi=.032, tri=.034, brach=.019, trap=.048, pec=.042, lat=.050, back=.030, abs=.0098, obl=.010, waist=-.002, glute=.018, quad=.032, ham=.022, calf=.024, thigh=.15, shin=.08, hand=.12, hip=.0),
+    "ahmed": dict(shoulder=.102, arm=.46, fore=.46, neck=.40, delt=.070, bi=.052, tri=.056, brach=.034, trap=.064, pec=.090, lat=.096, back=.076, abs=.0125, obl=.046, waist=.052, glute=.026, quad=.044, ham=.036, calf=.036, thigh=.22, shin=.20, hand=.34, hip=.0),
     "camille": dict(shoulder=.014, arm=.07, fore=.07, neck=.03, delt=.017, bi=.009, tri=.010, brach=.006, trap=.010, pec=.003, lat=.014, back=.009, abs=.0050, obl=.003, waist=-.008, glute=.004, quad=.009, ham=.008, calf=.016, thigh=-.03, shin=.04, hand=.01, hip=.0),
     "lin": dict(shoulder=.014, arm=.09, fore=.12, neck=.05, delt=.015, bi=.009, tri=.010, brach=.009, trap=.013, pec=.003, lat=.018, back=.013, abs=.0030, obl=.004, waist=-.003, glute=.006, quad=.012, ham=.010, calf=.016, thigh=.02, shin=.06, hand=.02, hip=.0),
     "nadia": dict(shoulder=.022, arm=.13, fore=.14, neck=.07, delt=.022, bi=.013, tri=.014, brach=.011, trap=.019, pec=.005, lat=.025, back=.015, abs=.0072, obl=.005, waist=-.004, glute=.008, quad=.015, ham=.012, calf=.017, thigh=.04, shin=.06, hand=.04, hip=.0),
     "seoyeon": dict(shoulder=.012, arm=.08, fore=.09, neck=.05, delt=.014, bi=.008, tri=.009, brach=.006, trap=.011, pec=.003, lat=.014, back=.009, abs=.0066, obl=.004, waist=-.006, glute=.018, quad=.031, ham=.021, calf=.021, thigh=.13, shin=.06, hand=.02, hip=.0),
 }
-SCALE = dict(dorian=1.045, seoyeon=.985, matteo=1.085, camille=1.03, vikram=1.02, thiago=.985, lin=1.01, nadia=1.035, ahmed=1.05).get(WHO, 1.0)
+SCALE = dict(dorian=1.045, seoyeon=.985, matteo=1.085, camille=1.03, vikram=1.02, thiago=.985, lin=1.01, nadia=1.035, ahmed=1.12).get(WHO, 1.0)
 DONOR = sys.argv[5] if len(sys.argv) > 5 else None
 B = BUILDS[WHO]
 d = open(SRC, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; g = json.loads(d[20:20 + n]); bin_ = d[28 + n:]
@@ -296,7 +296,7 @@ if WHO == "ahmed":      # lacquer plates: smooth shells cut out of the body surf
     for k in ("P", "N", "UV", "W", "F"): q[k] = np.concatenate([q[k]] + add[k])
 if WHO == "ahmed":      # spiky hair, fixed to the skull
     from locks import locks
-    hq = next(q for q in prims if "head" in q["mat"]); P_, N_, U_, F_ = locks(hq["P"], hq["N"], hq["UV"], hq["F"], hq["R0"], SCALE, save=DETAIL.replace("_detail", "_locks")); w_ = np.zeros((len(P_), len(J))); w_[:, jn.index("Head")] = 1; prims.append(dict(mat="m021_opacity", P=P_, N=N_, UV=U_, W=w_, F=F_, M=None))
+    hq = next(q for q in prims if "head" in q["mat"]); P_, N_, U_, F_ = locks(hq["P"], hq["N"], hq["UV"], hq["F"], hq["R0"], SCALE, save=DETAIL.replace("_detail", "_locks"), body=(lambda b: (b["P"], b["N"]))(next(q for q in prims if "body" in q["mat"]))); w_ = np.zeros((len(P_), len(J))); w_[:, jn.index("Head")] = 1; prims.append(dict(mat="m021_opacity", P=P_, N=N_, UV=U_, W=w_, F=F_, M=None))
 W1 = W0.copy()
 for k, a in enumerate(jn): W1[k][:3, 3] = j1[a]
 Wn = {J[k]: W1[k] for k in range(len(J))}

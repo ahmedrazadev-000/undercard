@@ -142,10 +142,10 @@ def sweep(I=18, r=28, reach=.92, spin=True):
     n = I + r; return n, [(0, dict(Ra=0)), (int(I * .40), dict(P=(0, -.36, .0), yaw=-60, tw=-20, bend=22, Lh=(-60, 26), Lf=(-.05, .06, .04), Rf=(.05, .02, .05), Lg=(0, -.12, 0), Rg=(0, -.14, 0))), (int(I * .70), dict(P=(-.03, -.50, .06), yaw=-165, tw=-20, bend=26, pitch=-10, Lh=(-160, 34), Lf=(-.05, .09, .04), Rk=(.62, .12, -.10), Ra=.8, Rx=-5, Rq=(.3, 1, 0), Rw=(-.10, .10, -.42), Lg=(.10, -.10, -.10), head=.5)),
         (I, dict(P=(-.04, -.51, .10), yaw=-250, tw=-14, bend=20, pitch=-14, Lh=(-240, 34), Lf=(-.05, .09, .04), Rk=(.0, .16, reach), Ra=.8, Rx=-12, Rq=(.2, 1, 0), Rw=(-.30, .22, -.36), head=.7)), (I + 5, dict(P=(-.04, -.49, .08), yaw=-300, pitch=-6, Lh=(-290, 30), Lf=(-.05, .08, .04), Rk=(-.62, .15, .42), Ra=.7, Rq=(.1, 1, .3), head=.85)), (I + 14, dict(P=(0, -.26, .02), yaw=-350, bend=14, pitch=0, Rf=(-.04, .02, .02), Ra=0, Lh=(-346, 8), Lf=(0, .02, .01), Rg=(0, -.16, 0))), (n - 1, dict(P=(0, 0, 0), yaw=-360, tw=0, bend=0, Lh=(-360, 0), Rh=(-360, 0)))], I
 def low_kick(side="R", I=17, r=26, reach=.80, h=.40): return roundhouse(side, I, r, h=h, reach=reach, lean=-9, follow=.34, dip=.05)
-def chain(parts, charge=0, end=26):
+def chain(parts, charge=0, end=26, dip=True):
     """Runs techniques into each other without returning to guard. parts: (technique, frames from its impact to the next impact)."""
     keys, at, impacts = [(0, {})], charge, []
-    if charge: keys += [(int(charge * .45), dict(P=(0, -.18, -.06), bend=22, tw=-14, yaw=-10, Lg=(.04, -.26, -.10), Rg=(-.06, -.28, -.12))), (int(charge * .8), dict(P=(0, -.20, -.07), bend=24, tw=-16, yaw=-12, Lg=(.05, -.28, -.11), Rg=(-.07, -.30, -.13)))]
+    if charge and dip: keys += [(int(charge * .45), dict(P=(0, -.18, -.06), bend=22, tw=-14, yaw=-10, Lg=(.04, -.26, -.10), Rg=(-.06, -.28, -.12))), (int(charge * .8), dict(P=(0, -.20, -.07), bend=24, tw=-16, yaw=-12, Lg=(.05, -.28, -.11), Rg=(-.07, -.30, -.13)))]
     yaw0 = 0
     for j, ((n, ks, I), gap) in enumerate(parts):
         hit = at if j == 0 else hit + parts[j - 1][1]; last = j == len(parts) - 1; lo = 0 if last and len(parts) == 1 else (keys[-1][0] + 2); spin = any(abs(d.get("yaw", 0)) > 340 for _, d in ks)

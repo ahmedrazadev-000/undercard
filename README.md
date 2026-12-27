@@ -31,3 +31,11 @@ See `DEVELOPMENT_PLAN.md` for the architecture and roadmap, and `CREDITS.md` for
 - Voices: `tools/story_voice.py` records every line, `tools/story_fix.py` reads unclear ones again, `tools/story_pack.py` joins them into one file per chapter.
 - Hit sounds: `tools/hit_voice.py`, then `tools/hit_prune.py`.
 - Tests: `npx vitest run`, `node tests/e2e.mjs`, `node tests/story.mjs` (plays all 64 story fights and 12 endings).
+
+## Hidden moves
+
+- All 55 are written in one place, `tools/hidden.py`: name, buttons, choreography, and what each blow does. Run it to refresh `src/characters/secrets.json`, then rebuild the fighters' animations (`tools/build_anims.py`, `tools/pack_fighters.mjs`).
+- The buttons are recognised in `src/combat/sim.ts` (`hidden`), from presses only, so keyboard, controller and computer are read the same way.
+- Close-ups: `impact` and `hitShot` in `src/game/engine.ts`. The fall of the boss: `lastBlow` and `fallCam`.
+- Sounds: `tools/secret_voice.py` (calls), `tools/monster.py` (the boss's roars and voice).
+- Measurements: `npx vitest run --config dev/bench/vitest.config.ts`. Tests: `tests/hidden.test.ts`, `node tests/hidden.mjs`.

@@ -2,9 +2,10 @@ import type { Clip, FighterDef, FighterState, Move, Tracks } from './types';
 
 /** Maps a move's state frame to a clip frame so the clip's impact pose lands exactly on the first active frame. */
 export function clipFrame(clip: Clip, move: Move, f: number): number {
-  const impact = clip.impact ?? 0, end = clip.frames - 1;
-  if (f < move.startup) return impact * f / move.startup;
+  const impact = clip.impact ?? 0, end = clip.frames - 1, g = move.snap ?? 0;
+  if (f < move.startup) return impact * (f + Math.min(f, g)) / (move.startup + g);      // the first frames run at double speed: the body answers the button at once
   const a = f - move.startup;
+  if (move.blows) { const last = move.blows[move.blows.length - 1].at, slow = Math.min(last, a) + Math.max(0, Math.min(move.active, a - last)) * .5; if (a < last + move.active) return impact + slow; const from = impact + last + move.active * .5; return Math.min(end, from + (end - from) * (a - last - move.active) / Math.max(1, move.recovery)); }
   if (a < move.active) return impact + a * .5;
   const from = impact + move.active * .5, u = (a - move.active) / Math.max(1, move.recovery);
   return Math.min(end, from + (end - from) * u);

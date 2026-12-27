@@ -1,0 +1,97 @@
+"""Every fighter's hidden moves, in one place: the buttons, the choreography, and what each blow does. build_anims.py makes the clips from it; run this file to write src/characters/secrets.json for the game.
+Input tokens: P / K = either punch / kick, 1..4 = left punch, right punch, left kick, right kick, "PP" = the same button twice, + = together, F B C = tap forward, back, crouch, FF = dash.
+A part is (limb, technique, frames until the next blow lands). A blow is (damage, height, extras)."""
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+def S(name, input, parts, hits, hint, shot, start, rec=26, **k): return dict(name=name, input=input, parts=parts, hits=hits, hint=hint, shot=shot, start=start, rec=rec, **k)
+def table():
+    try: from choreo import jab, cross, hook, uppercut, overhand, palm, backfist, hammer, push_kick, roundhouse, side_kick, spin_heel, axe_kick, sweep, low_kick
+    except Exception: raise
+    L, R, l, r = "LP", "RP", "LK", "RK"; kn = dict(knock=1); up = lambda v=7.4: dict(launch=v)
+    return dict(
+     zaryab=[
+      S("Double Ember", "PP", [(L, jab(10), 11), (R, cross(14, long=.10), 0)], [(34, "high", {}), (78, "mid", dict(effect="burn", push=3.6))], "The same punch, twice.", "fist", 11, lunge=.40),
+      S("Teep and Turn", "KK", [(l, push_kick("L", 13), 22), (r, roundhouse("R", 18, 28, h=1.30), 0)], [(48, "mid", dict(push=1.0)), (96, "mid", dict(knock=1, push=5))], "The same kick, twice.", "low", 14, lunge=.46),
+      S("Kite Cutter", "P+K", [(R, uppercut(15, 28, jump=.16), 0)], [(112, "mid", up(8.2))], "A punch and a kick at the same moment.", "under", 15, rec=30, lunge=.40),
+      S("Superman Punch", "FP", [(R, cross(16, 28, long=.34, h=1.50), 0)], [(118, "mid", dict(knock=1, push=6, effect="burn"))], "Lean in as you punch.", "fist", 17, lunge=1.10),
+      S("Five for the Roof", "PPK", [(L, jab(9), 9), (R, cross(12), 11), (L, hook("L", 12, body=.40), 12), (R, uppercut(13), 15), (r, roundhouse("R", 17, 30, h=1.46), 0)], [(22, "high", {}), (26, "high", {}), (32, "mid", {}), (34, "mid", {}), (88, "mid", dict(knock=1, push=6))], "Two punches are not the end of it.", "side", 10, rec=32, lunge=.40)],
+     aya=[
+      S("Two Breaths", "PP", [(L, palm(12, side="L", step=.18), 13), (R, cross(13, 24, h=1.26, dip=.06), 0)], [(36, "mid", {}), (76, "mid", dict(push=3.4))], "The same punch, twice.", "three", 12, lunge=.44),
+      S("Snow on Snow", "KK", [(l, push_kick("L", 13, h=1.0, snap=True), 21), (r, side_kick("R", 18, 28), 0)], [(42, "mid", dict(push=.9)), (92, "mid", dict(knock=1, push=6.2))], "The same kick, twice.", "low", 14, lunge=.40),
+      S("Still Water", "BP", [(R, palm(16, 24, h=1.34, step=.30), 0)], [(128, "mid", dict(knock=1, push=5, effect="slow"))], "Give ground, then punch. Best when they swing first.", "face", 16, parry=[1, 13], lunge=.40),
+      S("Glacier Push", "CFP", [(R, palm(20, 34, both=True, step=.44, h=1.28), 0)], [(120, "mid", dict(knock=1, push=7.5, effect="slow"))], "Down, forward, punch.", "three", 19, rec=32, lunge=1.0),
+      S("Winter Crane", "14", [(L, jab(10, h=1.50), 25), (r, spin_heel(21, 30, h=1.36), 0)], [(32, "high", {}), (112, "mid", dict(knock=1, push=5.5))], "Left punch, and the right foot already turning.", "side", 10, rec=30, lunge=.40)],
+     dorian=[
+      S("Double Stitch", "PP", [(L, jab(9, h=1.55), 9), (L, jab(8, h=1.55), 11), (R, cross(13, 25, h=1.52), 0)], [(26, "high", {}), (26, "high", {}), (78, "mid", dict(push=3.4))], "The same punch, twice.", "fist", 10, lunge=.34),
+      S("Rib Roast", "KK", [(L, hook("L", 14, body=.46), 14), (R, hook("R", 14, 28, body=.46, step=.18), 0)], [(56, "mid", {}), (86, "mid", dict(push=3, crumple=1))], "He does not kick. Press it twice anyway.", "fist", 15, lunge=.44),
+      S("Check Hook", "BP", [(L, hook("L", 15, 25, h=1.52, reach=.80), 0)], [(134, "mid", dict(knock=1, push=5))], "Step back and punch. Best when they swing first.", "face", 14, parry=[1, 11], lunge=.30),
+      S("Shovel to the Moon", "P+K", [(R, uppercut(17, 30, h=1.55, jump=.08), 0)], [(122, "mid", up(8.4))], "A punch and a kick at the same moment.", "under", 17, rec=30, lunge=.44),
+      S("Championship Rounds", "PPK", [(L, jab(9, h=1.55), 8), (R, cross(11, h=1.52), 10), (L, hook("L", 11, body=.44), 10), (R, hook("R", 11, h=1.50), 11), (L, hook("L", 11, h=1.52), 16), (R, overhand(17, 32, h=1.52), 0)], [(18, "high", {}), (24, "high", {}), (26, "mid", {}), (28, "mid", {}), (28, "mid", {}), (92, "mid", dict(knock=1, push=6))], "Two punches are only the opening.", "side", 9, rec=34, lunge=.34)],
+     seoyeon=[
+      S("Double Flash", "KK", [(l, roundhouse("L", 13, 20, h=1.06, reach=.94, lean=-16), 20), (r, roundhouse("R", 16, 28, h=1.44, lean=-36), 0)], [(44, "mid", {}), (86, "mid", dict(knock=1, push=4.6))], "The same kick, twice.", "low", 13, lunge=.46),
+      S("Static", "PP", [(L, jab(8, h=1.46), 7), (R, cross(9, h=1.44), 8), (L, jab(8, h=1.46), 10), (R, cross(12, 22, h=1.38), 0)], [(18, "high", {}), (20, "high", {}), (20, "high", {}), (62, "mid", dict(effect="shock", push=2.4))], "The same punch, twice.", "side", 9, lunge=.44),
+      S("Thunder Lance", "FFK", [(r, side_kick("R", 16, 28, h=1.14), 0)], [(112, "mid", dict(knock=1, push=7, effect="shock"))], "Dash, then kick.", "low", 15, lunge=1.90),
+      S("Short Circuit", "14", [(L, cross_l(jab), 24), (r, spin_heel(20, 29, h=1.40), 0)], [(30, "high", {}), (104, "mid", dict(knock=1, push=5))], "Left punch, right kick.", "three", 9, lunge=.44),
+      S("Storm Count", "KKP", [(l, low_kick("L", 13), 15), (l, roundhouse("L", 12, 20, h=1.02), 18), (r, roundhouse("R", 14, 24, h=1.40), 22), (R, cross(14, 26, long=.20), 0)], [(26, "low", {}), (30, "mid", {}), (38, "mid", {}), (88, "mid", dict(knock=1, push=6, effect="shock"))], "Two kicks, and then something else.", "side", 13, rec=30, lunge=.44)],
+     matteo=[
+      S("Twin Slabs", "PP", [(L, palm(13, side="L", h=1.46, step=.18), 17), (R, hook("R", 15, 28, h=1.44, step=.20), 0)], [(50, "mid", {}), (100, "mid", dict(knock=1, push=4.6))], "The same punch, twice.", "three", 14, lunge=.50),
+      S("Quarry Hammer", "P+K", [(R, hammer(22, 34, h=1.30), 0)], [(158, "mid", dict(knock=1, push=3.4, slam=1))], "A punch and a kick at the same moment.", "over", 21, rec=32, armor=[4, 20], lunge=.60),
+      S("Avalanche", "FFP", [(R, cross(17, 32, dip=.16, h=1.12, long=.26), 0)], [(132, "mid", dict(knock=1, push=8))], "Get him running first.", "side", 17, rec=32, armor=[2, 15], lunge=1.70),
+      S("Cornerstone", "BK", [(l, push_kick("L", 18, 28, h=1.14, reach=1.04, lean=-24), 0)], [(116, "mid", dict(knock=1, push=8.5))], "Lean away, then kick.", "low", 17, lunge=.36),
+      S("Marble Falls", "KKP", [(l, push_kick("L", 15, h=.96), 24), (R, hook("R", 15, h=1.44), 22), (R, hammer(20, 36, h=1.28), 0)], [(44, "mid", dict(push=.8)), (52, "mid", {}), (112, "mid", dict(knock=1, push=4, slam=1))], "Two kicks bring the mountain down.", "over", 16, rec=34, lunge=.50)],
+     camille=[
+      S("Pas de Deux", "KK", [(l, push_kick("L", 12, h=1.16, snap=True), 20), (r, side_kick("R", 16, 27, h=1.26), 0)], [(40, "mid", dict(push=.8)), (86, "mid", dict(knock=1, push=5))], "The same kick, twice.", "low", 12, lunge=.44),
+      S("Sleight of Hand", "PP", [(L, backfist(11), 12), (R, cross(12, 23, h=1.42), 0)], [(32, "high", {}), (66, "mid", dict(drain=18, push=2.8))], "The same punch, twice. Watch their energy.", "face", 11, lunge=.40),
+      S("Exit, Stage Left", "BK", [(r, spin_heel(20, 28, h=1.38), 0)], [(114, "mid", dict(knock=1, push=5))], "Back away and kick. She will not be there.", "three", 21, blink=9, lunge=.34),
+      S("Trapdoor", "CFK", [(r, sweep(17, 26), 26), (r, axe_kick(20, 28, h=1.0), 0)], [(42, "low", up(5.2)), (84, "mid", dict(knock=1, push=3, slam=1))], "Down, forward, kick.", "low", 16, rec=30, lunge=.44),
+      S("Curtain Call", "14", [(L, jab(9, h=1.52), 13), (R, cross(12, h=1.44), 24), (r, spin_heel(19, 30, h=1.40), 0)], [(24, "high", {}), (30, "high", {}), (92, "mid", dict(knock=1, push=5.5))], "Left punch, right kick.", "side", 9, rec=30, lunge=.44)],
+     vikram=[
+      S("Double Rivet", "PP", [(L, jab(10, h=1.52), 13), (R, cross(14, 26, h=1.46, long=.08), 0)], [(38, "high", {}), (88, "mid", dict(push=4.2))], "The same punch, twice.", "fist", 11, lunge=.40),
+      S("Pile Driver", "P+K", [(R, hammer(20, 32, h=1.32), 0)], [(136, "mid", dict(knock=1, push=3, slam=1))], "A punch and a kick at the same moment.", "over", 19, rec=30, lunge=.56),
+      S("Railgun", "CFP", [(R, cross(20, 34, long=.36, h=1.42), 0)], [(144, "mid", dict(knock=1, push=8.5, chip=20))], "Down, forward, punch.", "fist", 20, rec=34, lunge=1.50),
+      S("Magnet Catch", "BP", [(R, uppercut(16, 27, h=1.50), 0)], [(126, "mid", up(7.2))], "Step back and punch. The arm catches what is thrown at it.", "face", 15, parry=[1, 12], lunge=.34),
+      S("Field Drill", "KKP", [(l, low_kick("L", 14), 17), (l, push_kick("L", 13, h=1.04), 23), (R, hook("R", 15, 28, h=1.46), 0)], [(32, "low", {}), (42, "mid", dict(push=.8)), (104, "mid", dict(knock=1, push=6))], "Two kicks set up the arm.", "side", 14, rec=30, lunge=.46)],
+     thiago=[
+      S("Double Moon", "KK", [(r, spin_heel(19, 26, h=1.18), 28), (r, spin_heel(20, 30, h=1.28), 0)], [(56, "mid", dict(push=.7)), (96, "mid", dict(knock=1, push=5))], "The same kick, twice.", "low", 18, rec=30, lunge=.44),
+      S("Broken Wheel", "P+K", [(r, spin_heel(22, 30, h=1.30, hands_down=True), 0)], [(126, "mid", up(7.6))], "A punch and a kick at the same moment.", "under", 21, rec=30, lunge=.40),
+      S("Low Tide", "CFK", [(r, sweep(17, 26), 28), (r, spin_heel(20, 30, h=.96), 0)], [(44, "low", up(5.6)), (90, "mid", dict(knock=1, push=5))], "Down, forward, kick.", "low", 16, rec=30, lunge=.50),
+      S("Off the Beat", "KP", [(l, push_kick("L", 13, h=1.04), 18), (L, backfist(12), 13), (R, palm(13, 25, h=1.34), 0)], [(38, "mid", dict(push=.8)), (30, "mid", {}), (74, "mid", dict(knock=1, push=4.6))], "Kick first, then the hands.", "side", 13, lunge=.44),
+      S("Carnival", "FFK", [(l, roundhouse("L", 13, 22, h=1.10), 21), (r, spin_heel(18, 26, h=1.28), 30), (r, axe_kick(20, 30, h=1.30), 0)], [(34, "mid", {}), (44, "mid", dict(push=.7)), (92, "mid", dict(knock=1, push=4, slam=1))], "Dash, then kick, and let the drums do the rest.", "three", 14, rec=32, lunge=1.10)],
+     lin=[
+      S("Eight Palms", "PP", [(L, palm(10, side="L", step=.12, h=1.36), 9), (R, palm(10, step=.14, h=1.32), 9), (L, palm(10, side="L", step=.14, h=1.36), 9), (R, palm(12, 26, step=.24, h=1.30), 0)], [(22, "mid", dict(push=.6)), (22, "mid", dict(push=.6)), (24, "mid", dict(push=.6)), (60, "mid", dict(knock=1, push=5))], "The same punch, twice.", "side", 11, lunge=.40),
+      S("Empty Step", "BP", [(R, palm(15, 25, h=1.40, low=.06), 0)], [(138, "mid", dict(knock=1, push=6))], "Yield, then answer. Best when they swing first.", "face", 14, parry=[1, 15], lunge=.36),
+      S("Heaven and Earth", "P+K", [(R, palm(18, 30, both=True, step=.34, h=1.34), 0)], [(116, "mid", dict(launch=7.8, effect="heavy"))], "A punch and a kick at the same moment.", "under", 17, rec=28, lunge=.66),
+      S("Falling Leaves", "KK", [(r, sweep(17, 24), 27), (R, palm(17, 27, h=1.02, step=.34), 0)], [(46, "low", up(6)), (82, "mid", dict(knock=1, push=6))], "The same kick, twice.", "low", 16, rec=28, lunge=.44),
+      S("Walking the Circle", "14", [(L, palm(10, side="L", h=1.38), 14), (R, backfist_r(12, 22, h=1.40), 20), (l, push_kick("L", 15, 27, h=1.10), 0)], [(28, "mid", dict(push=.7)), (34, "mid", dict(push=.7)), (86, "mid", dict(knock=1, push=7))], "Left punch, right kick.", "three", 11, rec=28, lunge=.44)],
+     nadia=[
+      S("Twin Sickles", "PP", [(L, backfist(11), 13), (R, backfist_r(13, 24), 0)], [(36, "high", {}), (76, "mid", dict(push=3.4))], "The same punch, twice.", "fist", 11, lunge=.44),
+      S("Crescent Dunes", "KK", [(l, roundhouse("L", 14, 22, h=1.04), 20), (r, spin_heel(18, 29, h=1.36), 0)], [(44, "mid", {}), (92, "mid", dict(knock=1, push=5))], "The same kick, twice.", "low", 14, lunge=.44),
+      S("Scorpion", "CFP", [(R, cross(17, 24, dip=.26, h=.94), 21), (R, overhand(18, 30, h=1.44), 0)], [(46, "mid", {}), (96, "mid", dict(knock=1, push=4.6, effect="slow"))], "Down, forward, punch.", "over", 17, rec=30, lunge=.80),
+      S("Mirage", "P+K", [(R, hammer(20, 30, h=1.34), 0)], [(112, "mid", dict(knock=1, push=4))], "A punch and a kick at the same moment. Look behind you.", "three", 22, blink=10, rec=28, lunge=.20),
+      S("Falcon Returns", "BK", [(r, spin_heel(20, 29, h=1.38), 0)], [(118, "mid", dict(knock=1, push=6))], "Back away, then kick.", "low", 19, lunge=.90)],
+     ahmed=[
+      S("One, Two, Nothing", "PP", [(R, cross(13, h=1.50), 14), (L, hook("L", 13, 28, h=1.36, step=.20, reach=.92), 0)], [(46, "high", dict(push=.1)), (104, "mid", dict(knock=1, push=5))], "The same punch, twice.", "fist", 13, lunge=.50),
+      S("Crown Splitter", "KK", [(l, push_kick("L", 14, h=1.06), 26), (r, axe_kick(22, 31, h=1.44), 0)], [(46, "mid", dict(push=.8)), (110, "mid", dict(knock=1, push=3.6, slam=1))], "The same kick, twice.", "under", 15, rec=30, lunge=.46),
+      S("Earthbreaker", "P+K", [(R, hammer(23, 34, h=1.30), 0)], [(160, "mid", dict(knock=1, push=4, slam=1))], "A punch and a kick at the same moment.", "over", 22, rec=32, armor=[5, 21], lunge=.70),
+      S("The Beast Runs", "FFP", [(R, cross(18, 32, dip=.12, h=1.24, long=.30), 0)], [(138, "mid", dict(knock=1, push=9))], "Dash, then punch.", "side", 18, rec=32, armor=[2, 16], lunge=1.90),
+      S("Undisputed", "PPK", [(L, jab(10, h=1.52), 10), (R, cross(12, h=1.50), 12), (L, hook("L", 12, body=.40), 13), (R, uppercut(14, h=1.52), 24), (R, hammer(20, 34, h=1.34), 0)], [(24, "high", {}), (30, "high", {}), (34, "mid", {}), (38, "mid", {}), (98, "mid", dict(knock=1, push=7))], "Two punches are the undercard.", "three", 11, rec=34, lunge=.46)])
+def backfist_r(I, r=24, h=1.45, reach=.94):
+    from movesets import backfist_r as f
+    try: return f(I, r, h=h, reach=reach)
+    except TypeError: return f(I, r)
+def cross_l(jab): return jab(8, h=1.46)
+def clips(who):
+    """name -> (limb of the first blow, (frames, keys, impact))"""
+    from choreo import chain; out = {}
+    for i, s in enumerate(table()[who]):
+        p = s["parts"]; n, keys, I = p[0][1] if len(p) == 1 else chain([(t, g) for _, t, g in p], charge=p[0][1][2], dip=False); out[f"h{i + 1}"] = (p[0][0], (n, keys, I))
+    return out
+if __name__ == "__main__":
+    LIMB = dict(LP="handL", RP="handR", LK="footL", RK="footR"); out = {}
+    for who, L in table().items():
+        out[who] = []
+        for s in L:
+            at, hits = 0, []
+            for (limb, _, gap), (dmg, height, x) in zip(s["parts"], s["hits"]): hits.append(dict(at=at, limb=LIMB[limb], damage=dmg, height=height, **{{"knock": "knockdown"}.get(k, k): (True if v == 1 and k in ("knock", "slam", "crumple") else v) for k, v in x.items()})); at += gap
+            out[who].append(dict(name=s["name"], input=s["input"], hint=s["hint"], shot=s["shot"], startup=s["start"], recovery=s["rec"], lunge=s["lunge"], hits=hits, **{k: s[k] for k in ("armor", "parry", "blink") if k in s}))
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/characters/secrets.json"); json.dump(out, open(p, "w"), separators=(",", ":")); print({k: [x["name"] + " " + x["input"] for x in v] for k, v in out.items()})

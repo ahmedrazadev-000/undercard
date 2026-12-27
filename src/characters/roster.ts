@@ -1,15 +1,15 @@
-import type { FighterDef, Move, MoveId } from '../combat/types'; import { AHMED, CAMILLE, LIN, MATTEO, NADIA, THIAGO, VIKRAM } from './roster2';
+import { arm } from './hidden'; import type { FighterDef, Move, MoveId } from '../combat/types'; import { AHMED, CAMILLE, LIN, MATTEO, NADIA, THIAGO, VIKRAM } from './roster2';
 
 const NORMALS: MoveId[] = ['special1', 'special2', 'ultimate'];
 type M = Omit<Move, 'id'>;
-const set = (m: Record<MoveId, M>) => Object.fromEntries(Object.entries(m).map(([id, v]) => [id, { id, ...v }])) as Record<MoveId, Move>;
+const set = (m: Partial<Record<MoveId, M>>) => Object.fromEntries(Object.entries(m).map(([id, v]) => [id, { id, ...v }])) as Record<MoveId, Move>;
 
 /** Attack timing and damage. Every fighter has their own values and their own clips. */
 export const ZARYAB: FighterDef = {
   id: 'zaryab', name: 'Zaryab Malik', short: 'ZARYAB', country: 'Pakistan', age: 27, style: 'Kickboxing', element: 'fire', accent: '#ff6a2b', glow: 0xff5a1c,
   tagline: 'He kept the class going. He never stopped looking.',
   bio: 'Teaches free kickboxing on a Lahore rooftop. His brother vanished the night the Meridian surged; the fire stayed with him.',
-  health: 1000, attack: 1.06, defense: 1.0, walkF: 1.95, walkB: 1.6, dash: 6.4, stats: { speed: 7, power: 7, defence: 5, reach: 7 },
+  health: 1000, attack: 1.10, defense: 1.03, walkF: 1.95, walkB: 1.6, dash: 6.4, stats: { speed: 7, power: 7, defence: 5, reach: 7 },
   moves: set({
     lp: { name: 'Left jab', input: 'J', clip: 'lp', startup: 10, active: 2, recovery: 14, damage: 40, height: 'high', limb: 'handL', radius: .13, hitAdv: 8, blockAdv: 1, push: 1.6, lunge: .22, cancel: ['rp', 'lk', 'low', 'upper', ...NORMALS] },
     rp: { name: 'Right cross', input: 'K', clip: 'rp', startup: 14, active: 3, recovery: 20, damage: 70, height: 'high', limb: 'handR', radius: .14, hitAdv: 7, blockAdv: -5, push: 2.4, lunge: .30, cancel: ['lk', 'rk', 'low', ...NORMALS] },
@@ -30,7 +30,7 @@ export const AYA: FighterDef = {
   id: 'aya', name: 'Aya Morikawa', short: 'AYA', country: 'Japan', age: 26, style: 'Karate', element: 'ice', accent: '#7fd4f5', glow: 0x6fd0ff,
   tagline: 'She waits. That is the frightening part.',
   bio: 'Heir to the engineering firm that drew the Meridian. She found the drawings, read the warnings, and walked out into the cold.',
-  health: 1000, attack: 0.97, defense: 1.0, walkF: 1.8, walkB: 1.55, dash: 6.0, stats: { speed: 6, power: 6, defence: 8, reach: 8 },
+  health: 1000, attack: 1.0, defense: 1.03, walkF: 1.8, walkB: 1.55, dash: 6.0, stats: { speed: 6, power: 6, defence: 8, reach: 8 },
   moves: set({
     lp: { name: 'Snap punch', input: 'J', clip: 'lp', startup: 10, active: 2, recovery: 13, damage: 38, height: 'high', limb: 'handL', radius: .14, hitAdv: 8, blockAdv: 2, push: 1.5, lunge: .34, cancel: ['rp', 'lk', 'low', 'upper', ...NORMALS] },
     rp: { name: 'Reverse punch', input: 'K', clip: 'rp', startup: 13, active: 3, recovery: 20, damage: 66, height: 'mid', limb: 'handR', radius: .15, hitAdv: 6, blockAdv: -6, push: 2.4, lunge: .40, cancel: ['lk', 'rk', 'low', ...NORMALS] },
@@ -50,7 +50,7 @@ export const DORIAN: FighterDef = {
   id: 'dorian', body: 0.45, name: 'Dorian Kade', short: 'DORIAN', country: 'USA', age: 31, style: 'Boxing', element: 'shock', accent: '#f0c060', glow: 0xffc766,
   tagline: 'Twelve rounds. He has never needed all of them.',
   bio: 'Lost his licence for refusing to lose on purpose. When the Meridian surged under New York it left the punch in his hands and took the referee out of the room.',
-  health: 1000, attack: 1.105, defense: 1.09, walkF: 1.75, walkB: 1.45, dash: 5.6, stats: { speed: 5, power: 9, defence: 7, reach: 5 },
+  health: 1000, attack: 1.08, defense: 1.06, walkF: 1.75, walkB: 1.45, dash: 5.6, stats: { speed: 5, power: 9, defence: 7, reach: 5 },
   moves: set({
     lp: { name: 'Stiff jab', input: 'J', clip: 'lp', startup: 10, active: 2, recovery: 13, damage: 42, height: 'high', limb: 'handL', radius: .13, hitAdv: 8, blockAdv: 2, push: 1.5, lunge: .16, cancel: ['rp', 'lk', 'low', 'upper', ...NORMALS] },
     rp: { name: 'Straight right', input: 'K', clip: 'rp', startup: 14, active: 3, recovery: 21, damage: 76, height: 'high', limb: 'handR', radius: .14, hitAdv: 7, blockAdv: -5, push: 2.2, lunge: .24, cancel: ['lk', 'rk', 'low', ...NORMALS] },
@@ -61,7 +61,7 @@ export const DORIAN: FighterDef = {
     throw: { name: 'Clinch and spin', input: 'J + K', clip: 'throw', startup: 12, active: 2, recovery: 28, damage: 125, height: 'throw', radius: .3, hitAdv: 0, blockAdv: 0, push: 4, lunge: .20, knockdown: true, heavy: true },
     airPunch: { name: 'Falling cross', input: 'Jump, J or K', clip: 'airPunch', startup: 7, active: 10, recovery: 8, damage: 62, height: 'mid', limb: 'handR', radius: .19, hitAdv: 12, blockAdv: 2, push: 1.8, lunge: 0 },
     airKick: { name: 'Hammer drop', input: 'Jump, U or I', clip: 'airKick', startup: 9, active: 9, recovery: 10, damage: 90, height: 'mid', limb: 'handR', radius: .21, hitAdv: 14, blockAdv: 0, push: 3.6, lunge: 0, knockdown: true, heavy: true },
-    special1: { name: 'Overpressure', input: 'Q', clip: 'special1', startup: 20, active: 4, recovery: 27, damage: 100, height: 'mid', limb: 'handR', radius: .24, hitAdv: 10, blockAdv: 10, push: 5.6, lunge: .55, cost: 20, cooldown: 240, chip: 18, heavy: true, cancel: ['ultimate'] },
+    special1: { name: 'Overpressure', input: 'Q', clip: 'special1', startup: 20, active: 4, recovery: 27, damage: 100, height: 'mid', limb: 'handR', radius: .36, hitAdv: 10, blockAdv: 10, push: 5.6, lunge: .55, cost: 20, cooldown: 240, chip: 18, heavy: true, cancel: ['ultimate'] },
     special2: { name: 'Floor Bell', input: 'C + Q', clip: 'special2', startup: 22, active: 2, recovery: 32, damage: 95, height: 'low', radius: .4, hitAdv: 0, blockAdv: -4, push: 3.2, lunge: 0, cost: 35, cooldown: 480, chip: 12, spawn: 'quake', heavy: true, knockdown: true },
     ultimate: { name: 'Twelve Rounds', input: 'E', clip: 'ultimate', startup: 44, active: 4, recovery: 92, damage: 300, height: 'mid', radius: .5, hitAdv: 0, blockAdv: -14, push: 5, lunge: .55, cost: 100, chip: 40, spawn: 'flurry', launch: 7.6, heavy: true },
   }),
@@ -88,5 +88,5 @@ export const SEOYEON: FighterDef = {
   }),
 };
 /** The ten who were invited. The boss is kept apart: he is met, not chosen, until he has been beaten once. */
-export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON, MATTEO, CAMILLE, VIKRAM, THIAGO, LIN, NADIA], BOSS = AHMED;
+export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON, MATTEO, CAMILLE, VIKRAM, THIAGO, LIN, NADIA].map(arm), BOSS = arm(AHMED);
 export const fighterById = (id: string) => (id === BOSS.id ? BOSS : ROSTER.find(f => f.id === id)) ?? ZARYAB;
