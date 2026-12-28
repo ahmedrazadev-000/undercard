@@ -44,7 +44,10 @@ export class AiController {
   /** The best reply to an attack that left the opponent open for `gap` frames. */
   private hitBack(gap: number, moves: Record<MoveId, Move>, d: number) { this.plan = []; if (d > 1.45) { this.go(gap > moves.rk.startup - 2 ? 'rk' : 'lk'); return; } this.go(gap >= moves.upper.startup - 1 && this.rnd() < .7 ? 'upper' : gap >= moves.rp.startup && this.rnd() < .4 ? 'rp' : 'lp', Math.max(this.level.combo, this.level.punish * .8)); }
 
-  next(sim: FightSim): InputBits {
+  private way = 0; private wayT = -99;
+  /** What it presses. It finishes a step before it goes the other way, so it never twitches back and forth. */
+  next(sim: FightSim): InputBits { const b = this.think(sim), m = b & 15; if (!m || b & ~(15 | I.DASH) || sim.phase !== 'fight') return b; if (m !== this.way && sim.frame - this.wayT < 16 && !(b & I.DASH)) return 0; this.way = m; this.wayT = sim.frame; return b; }
+  private think(sim: FightSim): InputBits {
     const p = this.p, me = sim.a[p], op = sim.a[1 - p], def = sim.defs[p], od = sim.defs[1 - p], L = this.level, d = sim.dist(), way = WAY[def.id] ?? WAY.ahmed;
     this.seen.push({ move: op.move, st: op.st, f: op.f, d, y: op.y, m: op.move ? od.moves[op.move] : null }); if (this.seen.length > 44) this.seen.shift(); const s = this.seen[Math.max(0, this.seen.length - 1 - L.delay)]; if (sim.phase !== 'fight') { this.plan = []; this.guard = this.wait = 0; this.route = []; this.expect = null; return 0; }
     if (d < 2) this.guardy += ((s.st === 'block' || s.st === 'blockstun' ? 1 : 0) - this.guardy) * .012; if (d < 2.2) this.rush += ((s.st === 'attack' ? 1 : 0) - this.rush) * .010; if (this.expectT > 0 && --this.expectT === 0) this.expect = null;
