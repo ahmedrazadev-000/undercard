@@ -7,11 +7,14 @@
 | Instrument samples | FluidR3 GM by Frank Wen, via midi-js-soundfonts | CC BY 3.0 |
 | Voices | Generated locally with Kokoro 1.0 through sherpa-onnx | Apache 2.0 |
 | Sky lighting | Poly Haven, via @pmndrs/assets | CC0 |
+| Trees (fir_tree_01, fir_sapling_medium), ferns (fern_02), shrubs (shrub_02), grass (grass_medium_01), rocks (rock_moss_set_01/02, rock_07, rock_09, stone_01), logs, stumps and branches (dead_tree_trunk, tree_stump_01/02, dry_branches_medium_01). Cut down to size with `tools/scenery/pack.mjs` | [Poly Haven](https://polyhaven.com) | CC0 1.0 |
+| Skies: kloofendal_48d_partly_cloudy_puresky, kloppenheim_06_puresky, belfast_sunset_puresky, table_mountain_2. Sharpened, coloured and joined to computed landscapes with `tools/scenery/pano.py` | [Poly Haven](https://polyhaven.com) | CC0 1.0 |
+| Ground: forest_ground_04, forest_leaves_02, rocky_trail, coast_sand_02, tarred_gravel, cliff_side (`tools/scenery/ground.py`) | [Poly Haven](https://polyhaven.com) | CC0 1.0 |
 | Fonts | Saira and Saira Extra Condensed | SIL OFL 1.1 |
 | Contact shading | [N8AO](https://github.com/N8python/n8ao) | CC0 1.0 |
 | Model compression | [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT |
 | Three.js, React, Zustand, Rapier | npm | MIT, MIT, MIT, Apache 2.0 |
 
-Skin lighting, strand hair, colour grading, music, sound effects, textures of the arena, outfits, characters, story, strike choreography and code are original.
+The mountains, mesas, islands and the volcano on the horizon, the palms, the grass, the craters and the fire are computed or modelled for this game. Skin lighting, strand hair, colour grading, music, sound effects, textures of the arena, outfits, characters, story, strike choreography and code are original.
 
 - Upscaling and sharpening: AMD FidelityFX Super Resolution 1.0 (MIT licence), rewritten for WebGL2 in `src/render/present.ts`.
