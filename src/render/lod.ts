@@ -10,3 +10,9 @@ export function thin(g: T.BufferGeometry, keep: number): T.BufferGeometry {
     const o = new T.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.morphAttributes = g.morphAttributes; o.morphTargetsRelative = g.morphTargetsRelative; o.setIndex(new T.BufferAttribute(p.count > 65535 ? ix : Uint16Array.from(ix), 1)); o.boundingSphere = g.boundingSphere; o.boundingBox = g.boundingBox; m.set(keep, o); return o;
   } catch { return g; }
 }
+/** Fewer locks of hair for slow machines: every second small piece is left out, and what has a colour of its own (rings, pins) always stays. */
+export function comb(g: T.BufferGeometry): T.BufferGeometry {
+  if (!g.index || g.index.count < 90000) return g; let m = cache.get(g); if (!m) cache.set(g, m = new Map()); const had = m.get(-1); if (had) return had; const n = g.attributes.position.count, up = new Int32Array(n).map((_, i) => i), ix = g.index.array, uv = g.attributes.uv, root = (i: number) => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; };
+  for (let i = 0; i < ix.length; i += 3) { const a = root(ix[i]); up[root(ix[i + 1])] = a; up[root(ix[i + 2])] = a; } const size = new Map<number, number>(), turn = new Map<number, boolean>(); for (let i = 0; i < ix.length; i += 3) { const r = root(ix[i]); size.set(r, (size.get(r) ?? 0) + 1); } let k = 0; for (const [r, c] of size) turn.set(r, c > 110 || uv.getX(r) >= 3 || k++ % 2 === 0);
+  const out: number[] = []; for (let i = 0; i < ix.length; i += 3) if (turn.get(root(ix[i]))) out.push(ix[i], ix[i + 1], ix[i + 2]); const o = new T.BufferGeometry(); for (const q in g.attributes) o.setAttribute(q, g.attributes[q]); o.setIndex(out); o.boundingSphere = g.boundingSphere; o.boundingBox = g.boundingBox; m.set(-1, o); return o;
+}

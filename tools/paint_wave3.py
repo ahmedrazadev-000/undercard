@@ -135,6 +135,11 @@ if "nadia" in WHO:
     W, g, d, n = woman("nadia", "Female_Adult_11", rgb(.62, .430, .300), rgb(.040, .028, .024), rgb(.16, .10, .05), .85, rgb(.42, .17, .14)); X, Y, Z, ax, u, legs, body = (g[k] for k in ("X", "Y", "Z", "ax", "u", "legs", "body")); sand, clay, lea = rgb(.70, .56, .36), rgb(.46, .13, .07), rgb(.17, .090, .050); W.put(legs * (Y > .16), rgb(.21, .155, .11), .85, 0, .06, g["fold"]); top = np.clip(body * (Y > 1.10) * (Y < 1.42) * ((ax < .150)) * (Y + .55 * np.clip(ax - .07, 0, 1) - .06 * (Z < -.02) < 1.292) + g["extra"], 0, 1); wrap = np.sin((Y + X * .55) * 170); W.put(top, sand, .88, 0, .06, wrap * .35); W.put(top * (wrap < -.86) * (1 - g["extra"]), sand * .45, .9); W.put(body * np.clip(G(Y - 1.108, .006), 0, 1) * (ax < .15), clay, .7)
     sash = np.clip(legs + body, 0, 1) * (np.abs(Y - .965) < .045); W.put(sash, clay, .8, 0, .06, np.sin((Y + X * .2) * 210) * .5); W.put(np.clip(legs + body, 0, 1) * np.clip(G(np.abs(Y - .965) - .043, .003), 0, 1), gold, .4, .6); W.put(legs * (np.abs(X - .10) < .030) * (Y > .60) * (Y < .93) * (Z > .02), clay, .8, 0, .06); br = g["arm"] * (u > .26) * (u < .445); W.put(br, lea, .5, 0, .05, nz(5, .03)); W.put(br * np.clip(G(u - .268, .005) + G(u - .437, .005) + G((u * 100) % 5.5 - 2.7, .30) * (np.abs(Z) < .03), 0, 1), gold, .35, .8); W.put(g["arm"] * (u > .455) * (u < .50), sand, .9); bands(W, legs * (Y < .24) * (Y > .10), Y + .2 * X, sand * .9, .019, .5); shoes(W, g, .10, lea, sand); finish("nadia", W, d, n, height=g["fold"] * 2.2)
 
+# ================= the two giants of flesh: bare skin only, tools/giants puts the rest on =================
+if "drakor" in WHO:
+    W, g, d, n = man("drakor", "Male_Adult_14", 1.25, dict(color=rgb(.022, .018, .020), len=.16, dens=.95, paint=.95, close=1, blen=.40, bdens=.96, bink=.86, brow=1.0), "full", .92, rgb(.60, .43, .34), rgb(.9, .06, .03)); finish("drakor", W, d, n)
+if "vorga" in WHO:
+    W, g, d, n = man("vorga", "Male_Adult_17", 1.10, dict(bald=1, fill=1, color=rgb(.55, .55, .56), len=.05, brow=.4), "none", 1.0, rgb(.60, .56, .56), rgb(.55, .42, .85)); finish("vorga", W, d, n)
 # ================= second pass: the collar =================
 # The neck and the top of the chest belong to the head's texture. The same outfits are laid over it once more, so straps and necklines run on instead of stopping at the join.
 def chest(who, *a, **k):

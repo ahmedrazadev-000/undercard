@@ -19,7 +19,7 @@ const W = (w: Partial<Way>): Way => ({ poke: 30, upper: 13, low: 13, kick: 12, c
 export const WAY: Record<string, Way> = {
   zaryab: W({ poke: 38, big: 16, push: 1.35, guard: .8 }), aya: W({ poke: 24, low: 16, push: .75, guard: 1.2, far: 1.5 }), dorian: W({ poke: 46, cross: 18, low: 6, push: 1.25, step: .6 }), seoyeon: W({ kick: 24, big: 18, low: 16, poke: 16, step: 1.4 }),
   matteo: W({ poke: 24, low: 20, upper: 15, cross: 16, push: 1.05, guard: .95, step: 1.8, far: 1.4 }), camille: W({ low: 24, kick: 18, step: 1.9, poke: 22 }), vikram: W({ cross: 22, upper: 18, poke: 26, step: .6 }), thiago: W({ low: 24, kick: 20, big: 16, poke: 14, step: 1.6 }),
-  lin: W({ poke: 24, upper: 16, push: .7, guard: 1.15 }), nadia: W({ low: 20, poke: 24, push: .8, far: 1.7 }), ahmed: W({ upper: 16, low: 14, grab: 11, push: 1.15 }),
+  lin: W({ poke: 24, upper: 16, push: .7, guard: 1.15 }), nadia: W({ low: 20, poke: 24, push: .8, far: 1.7 }), titan: W({ poke: 24, cross: 20, guard: 1.1, step: .5 }), vorga: W({ poke: 22, big: 18, low: 14, push: 1.05, step: .4, far: 1.3 }), drakor: W({ poke: 22, grab: 14, upper: 14, push: 1.15, step: .8 }), magnar: W({ poke: 24, big: 16, low: 14, guard: 1.05, step: .3 }), ahmed: W({ upper: 16, low: 14, grab: 11, push: 1.15 }),
 };
 interface Snap { move: MoveId | null; st: string; f: number; d: number; y: number; m: Move | null }
 type Step = [InputBits, number];

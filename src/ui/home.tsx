@@ -1,5 +1,5 @@
 import { file } from '../assets/url'; import { useEffect, useMemo, useRef, useState } from 'react'; import type { Engine } from '../game/engine'; import { useUI, type Screen } from '../game/store'; import { BOSS, ROSTER, fighterById } from '../characters/roster'; import { ARENAS } from '../arenas'; import { levelOf, rankOf } from '../game/profile'; import { isBoss } from '../game/arcade'; import { CEREMONY } from '../game/ceremony'; import { FaceStage } from './stage'; import { useNav } from './nav'; import LINES from '../characters/lines.json'; import { Moves } from './screens';
-type P = { e: Engine }; const go = (e: Engine, screen: Screen, back?: Screen) => { e.audio.sfx('uiOk', { gain: .8 }); useUI.getState().set({ screen, ...(back ? { back } : {}) }); };
+type P = { e: Engine }; export const go = (e: Engine, screen: Screen, back?: Screen) => { e.audio.sfx('uiOk', { gain: .8 }); useUI.getState().set({ screen, ...(back ? { back } : {}) }); };
 export const art = (id: string) => file(`art/${id}.webp`);
 /** The name of the game: poured concrete and worn steel, cut through once by a red line (drawn by tools/logo.py). */
 export function Logo({ still }: { still?: boolean }) { return <span className={`logo${still ? ' still' : ''}`} role="img" aria-label="Undercard"><img src={file(`art/logo.webp`)} width={2100} height={419} alt="" draggable={false} /></span>; }

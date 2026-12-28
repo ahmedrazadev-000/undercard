@@ -99,3 +99,13 @@ After: 0 misses in 9,680 normal attacks at 0 to 1 m (upper 3 of 1,936, special 2
 - **Craters:** `src/arenas/crater.ts` bends the floor's own triangles. The same sums run for the bodies and stones, so they lie in the hole. Four strengths, at most six at once, and they close after some seconds.
 - **Legs:** feet are planted and step by inverse kinematics (`Avatar.stand`), and a hit moves hips, knees and the struck leg (`Avatar.stagger`). Hit tests and timings of the simulation did not change. Foot sliding, old to new: walking forward 210 to 22 cm, sidestep 90 to 13 cm, hit by a mid kick 105 to 4 cm.
 - **Powers:** glow fastened to the fists (`src/effects/fist.ts`), raymarched fire (`src/effects/blaze.ts`).
+
+## Four giants, new faces, new voices (29 Dec 2026)
+
+- **Titan-X, Vorga, Drakor, Magnar:** built by `tools/giants/` on the same skeleton as everyone else, so every rule of the fight applies to them. Each has its own moves, two specials, five hidden moves, an ultimate film, victory and voice. Low quality draws fewer locks and plates.
+- **Faces:** `tools/giants/people.py` gives each of the ten their own bones, brows, marks and make-up, and real hair (locks, braids, curls) that swings with `src/render/swing.ts`. Hit data did not change: the files are byte for byte the same.
+- **Pictures:** `dev/studio.mjs` takes every portrait with the game's own renderer (tile, art, fig, big).
+- **Power only in a fight:** `Effects.live` is set by the engine. `tests/giants.mjs` counts glowing particles round the fighter on every other screen.
+- **Fighter select:** `Wall` in `src/ui/pick.tsx`.
+- **Voices:** `tools/voices/`. Recording, equaliser, saturation and loudness per fighter, then the mouth is timed from the finished sound. In a fight everything else steps back while somebody speaks (`src/audio/audio.ts`).
+- **Rage:** kept for 50 frames when pressed early, breaks out of recovery and blocking, pushes the opponent away.

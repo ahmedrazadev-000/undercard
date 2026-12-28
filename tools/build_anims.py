@@ -35,6 +35,11 @@ STYLE = dict(
     thiago=(.190, .29, -24, 6, 10, 16, (.16, .08, .28), (-.22, -.32, .10), .9, 10, -40, 20, .3),
     lin=(.130, .28, -40, 10, 0, 2, (.04, .10, .46), (-.02, -.34, .30), .55, 4, -58, 0, .06),
     nadia=(.120, .28, -36, 10, 2, 6, (.18, .04, .34), (-.16, -.24, .26), .8, 6, -52, 10, .18),
+    # the four from outside. Titan-X: square, exact, fists level like tools in a rack. Vorga: bent, arms hanging wide and heavy. Drakor: low and forward, hands ready to close. Magnar: planted like a rock.
+    titan=(.060, .245, -20, 4, 2, 5, (.13, -.10, .36), (-.16, -.32, .30), .80, 8, -34, 0, 1),
+    vorga=(.115, .330, -22, 8, 9, 24, (.30, -.34, .34), (-.36, -.62, .24), 1.35, 16, -38, 6, .50),
+    drakor=(.105, .300, -32, 10, 7, 15, (.16, -.02, .36), (-.20, -.24, .26), .95, 8, -46, 12, .55),
+    magnar=(.090, .320, -18, 6, 4, 14, (.26, -.26, .36), (-.30, -.52, .28), 1.20, 14, -34, 0, .90),
     ahmed=(.070, .300, -26, 8, 5, 15, (.22, -.16, .40), (-.30, -.44, .22), 1.25, 14, -40, 8, .62))[who]      # hunched, wide, hands half open like claws: something large that has decided to come closer
 def make_stance():
     cr, half, yaw, untw, tip, bend, lead, rear, el, fl, fr, heel, curl = STYLE
@@ -65,9 +70,9 @@ def hands_to(p, off):
 
 # ---------- procedural locomotion on the mocap stance (loops perfectly, feet never slide) ----------
 # rest: frames per loop, bounces per loop, sway, bounce, rock, twist, how far the hands drift. A brawler bounces, a soldier does not
-REST = dict(zaryab=(60, 2, .012, .017, .022, .06, .022), aya=(156, 1, .006, .004, .008, .022, .034), matteo=(140, 1, .010, .005, .012, .035, .028), camille=(60, 3, .012, .011, .020, .05, .024), vikram=(112, 1, .003, .004, .005, .014, .006), thiago=(84, 2, .02, .01, .02, .05, .03), lin=(168, 1, .015, .008, .013, .05, .055), nadia=(120, 1, .024, .008, .015, .06, .040), ahmed=(126, 1, .016, .024, .020, .040, .026), dorian=(84, 2, 0, 0, 0, 0, 0), seoyeon=(84, 2, 0, 0, 0, 0, 0))[who]
+REST = dict(zaryab=(60, 2, .012, .017, .022, .06, .022), aya=(156, 1, .006, .004, .008, .022, .034), matteo=(140, 1, .010, .005, .012, .035, .028), camille=(60, 3, .012, .011, .020, .05, .024), vikram=(112, 1, .003, .004, .005, .014, .006), thiago=(84, 2, .02, .01, .02, .05, .03), lin=(168, 1, .015, .008, .013, .05, .055), nadia=(120, 1, .024, .008, .015, .06, .040), ahmed=(126, 1, .016, .024, .020, .040, .026), titan=(150, 1, .002, .003, .003, .008, .004), vorga=(150, 1, .022, .034, .022, .050, .034), drakor=(108, 1, .012, .016, .018, .040, .024), magnar=(176, 1, .012, .020, .010, .026, .016), dorian=(84, 2, 0, 0, 0, 0, 0), seoyeon=(84, 2, 0, 0, 0, 0, 0))[who]
 # walk: frames per stride, bob, side sway, shoulder roll, lean, foot lift, hand swing
-GAIT = dict(zaryab=(28, .014, .010, .05, .05, .075, .020), aya=(34, .003, .004, .03, .01, .040, .012), dorian=(32, .016, .026, .08, .08, .060, .022), seoyeon=(24, .018, .008, .05, .04, .085, .024), matteo=(30, .003, .006, .04, .04, .045, .014), camille=(30, .008, .018, .08, .0, .060, .030), vikram=(30, .007, .004, .02, .04, .065, .008), thiago=(32, .026, .034, .12, .06, .080, .050), lin=(38, .003, .012, .06, .0, .035, .030), nadia=(32, .008, .020, .08, .02, .055, .030), ahmed=(44, .034, .052, .13, .08, .085, .055))[who]
+GAIT = dict(zaryab=(28, .014, .010, .05, .05, .075, .020), aya=(34, .003, .004, .03, .01, .040, .012), dorian=(32, .016, .026, .08, .08, .060, .022), seoyeon=(24, .018, .008, .05, .04, .085, .024), matteo=(30, .003, .006, .04, .04, .045, .014), camille=(30, .008, .018, .08, .0, .060, .030), vikram=(30, .007, .004, .02, .04, .065, .008), thiago=(32, .026, .034, .12, .06, .080, .050), lin=(38, .003, .012, .06, .0, .035, .030), nadia=(32, .008, .020, .08, .02, .055, .030), ahmed=(44, .034, .052, .13, .08, .085, .055), titan=(44, .020, .024, .03, .02, .095, .010), vorga=(54, .046, .070, .16, .12, .100, .080), drakor=(38, .020, .030, .12, .09, .080, .045), magnar=(56, .040, .060, .10, .06, .090, .040))[who]
 def idle(n=REST[0]):
     p = hold(n); t = np.arange(n) / n * 2 * np.pi; z = np.zeros(n)
     if who == "dorian":      # rolling shoulders, weight side to side
@@ -168,7 +173,7 @@ def add(name, p, loop=False, impact=None, limb=None, **kw):
 def add_strike(name, limb, *a, **k):
     p, i = strike(*a, limb, **k); i = peak(p, i, limb); add(name, p, impact=i, limb=limb)
 
-WALK = dict(zaryab=(1.95, 1.6), aya=(1.8, 1.55), dorian=(1.75, 1.45), seoyeon=(2.15, 1.8), matteo=(2.15, 1.85), camille=(2.1, 1.8), vikram=(1.75, 1.45), thiago=(2.0, 1.7), lin=(1.9, 1.65), nadia=(1.85, 1.6), ahmed=(1.75, 1.40))[who]; MALE = who not in ("aya", "seoyeon", "camille", "lin", "nadia")
+WALK = dict(zaryab=(1.95, 1.6), aya=(1.8, 1.55), dorian=(1.75, 1.45), seoyeon=(2.15, 1.8), matteo=(2.15, 1.85), camille=(2.1, 1.8), vikram=(1.75, 1.45), thiago=(2.0, 1.7), lin=(1.9, 1.65), nadia=(1.85, 1.6), ahmed=(1.75, 1.40), titan=(1.55, 1.30), vorga=(1.45, 1.15), drakor=(1.75, 1.45), magnar=(1.32, 1.10))[who]; MALE = who not in ("aya", "seoyeon", "camille", "lin", "nadia")
 add("idle", idle(), True); add("walkF", step(GAIT[0], WALK[0], 1), True, speed=WALK[0]); add("walkB", step(GAIT[0], WALK[1], -1), True, speed=WALK[1])
 add("run", from_rocketbox("a_m_run_neutral" if MALE else "a_f_run_neutral"), True)
 add("jump", jump(), takeoff=6, land=35); add("block", block(), True); add("blockHit", block(18, True)); add("hitHigh", react("high", 28)); add("hitMid", react("mid", 30))

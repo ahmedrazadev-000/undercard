@@ -1,5 +1,5 @@
 import * as T from 'three';
-/** kind: 0 soft smoke, 1 flame, 2 spark streak, 3 ice shard, 4 snow or ember dot, 5 flat ring */
+/** kind: 0 soft smoke, 1 flame, 2 spark streak, 3 ice shard, 4 snow or ember dot, 5 flat ring, 6 a feather */
 interface P { x: number; y: number; z: number; vx: number; vy: number; vz: number; s0: number; s1: number; r: number; g: number; b: number; a: number; life: number; max: number; kind: number; rot: number; vr: number; grav: number; drag: number }
 const VS = `attribute vec3 iPos;attribute vec4 iCol;attribute vec4 iDat;attribute vec3 iVel;varying vec2 vUv;varying vec4 vC;varying vec3 vD;void main(){vUv=uv;vC=iCol;vD=vec3(iDat.y,iDat.z,iDat.w);vec4 mv=viewMatrix*vec4(iPos,1.);vec2 q=position.xy;if(iDat.y>1.5&&iDat.y<2.5){vec3 v=(viewMatrix*vec4(iVel,0.)).xyz;vec2 d=length(v.xy)>.001?normalize(v.xy):vec2(0,1);float l=clamp(length(v)*.035,.35,5.);q=vec2(q.x*.16,q.y*l);q=vec2(d.y*q.x+d.x*q.y,-d.x*q.x+d.y*q.y);}else{float c=cos(iDat.z),s=sin(iDat.z);q=mat2(c,s,-s,c)*q;}mv.xy+=q*iDat.x;gl_Position=projectionMatrix*mv;}`;
 const FS = `varying vec2 vUv;varying vec4 vC;varying vec3 vD;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){vec2 p=vUv*2.-1.;float r=length(p),k=vD.x,a=0.;vec3 c=vC.rgb;float seed=vD.y*7.,t=vD.z;
@@ -8,6 +8,7 @@ else if(k<1.5){vec2 q=p;q.y+=.15;float e=n(q*vec2(2.4,1.6)+vec2(seed,-t*3.))*.65
 else if(k<2.5){a=smoothstep(1.,.0,abs(p.x))*smoothstep(1.,.4,abs(p.y));c+=.5*a;}
 else if(k<3.5){float d=abs(p.x)*1.5+abs(p.y)*.75;a=step(d,.72)*(.55+.45*step(p.x*.6,p.y*.2));c*=.75+.6*step(0.,p.x);}
 else if(k<4.5){a=smoothstep(1.,.0,r);a*=a;}
+else if(k>5.5){float y=p.y*.5+.5,w=.34*pow(y,.35)*pow(1.-y,.55)*1.55;float b=n(vec2(abs(p.x)*3.-y*13.,seed+step(0.,p.x)*5.));a=smoothstep(w,w*.72,abs(p.x)+.05*b)*step(.02,y);c*=.62+.45*b+.30*smoothstep(.05,.0,abs(p.x));}
 else{a=smoothstep(.12,.0,abs(r-.82))+smoothstep(.5,0.,abs(r-.7))*.25;}
 gl_FragColor=vec4(c,a*vC.a);if(gl_FragColor.a<.004)discard;
 #include <tonemapping_fragment>

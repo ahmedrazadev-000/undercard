@@ -7,27 +7,37 @@ const FIGHT = new Set(['battle', 'ny', 'rival', 'final']), ONCE = new Set(['vict
 /** Every file a piece of music needs. */
 export const filesOf = (s: string) => FIGHT.has(s) ? LAYERS.map(l => `${s}_${l}`) : s === 'none' ? [] : [s];
 /** Wordless sounds. They belong to the body, not to the conversation, so they never wait and never lower the music. */
-const CRY = new Set(['attack', 'heavy', 'hurtLight', 'hurt', 'hurtHeavy', 'hurtSpecial', 'down', 'rise', 'block', 'fall']), ELSE: Record<string, string> = { hurtLight: 'hurt', hurtSpecial: 'hurtHeavy', down: 'hurt' };
+const CRY = new Set(['attack', 'heavy', 'hurtLight', 'hurt', 'hurtHeavy', 'hurtSpecial', 'down', 'rise', 'block', 'fall', 'power']), ELSE: Record<string, string> = { hurtLight: 'hurt', hurtSpecial: 'hurtHeavy', down: 'hurt', power: 'heavy' };
+/** What the mouth has to do at this moment: the shape before, the shape after, how far between them, and how wide (0 to 1). `id` is new for every line. */
+export interface Lips { id: number; ev: string; a: string; b: string; u: number; wide: number; /** Shouted: the whole face opens. */ loud: boolean }
+interface Mouth { id: number; ev: string; track: string; from: number; to: number; rate: number; loud: boolean }
 interface Speech { slot: 0 | 1 | 2; who: string; ev: string; prio: number; pan: number; from: number; to: number; src: AudioBufferSourceNode; gain: GainNode }
 interface Waiting { slot: 0 | 1 | 2; who: string; ev: string; prio: number; pan: number; until: number }
-const LEVEL: Record<Bus, number> = { music: .60, voice: 1.12, sfx: .95, amb: .5, power: .82, ui: .8 };
+const LEVEL: Record<Bus, number> = { music: .60, voice: 1.42, sfx: .92, amb: .5, power: .80, ui: .8 };
 /** What the other channels fall to while someone speaks. The more the line matters, the more room it gets. */
-const room = (prio: number): Partial<Record<Bus, number>> => prio >= 8 ? { music: .26, amb: .30, sfx: .50, power: .45 } : prio >= 5 ? { music: .38, amb: .45, sfx: .80, power: .75 } : { music: .55, amb: .7 };
+const room = (prio: number): Partial<Record<Bus, number>> => prio >= 8 ? { music: .22, amb: .26, sfx: .36, power: .32 } : prio >= 5 ? { music: .30, amb: .38, sfx: .50, power: .44 } : { music: .42, amb: .55, sfx: .72, power: .68 };
+/** The mouth begins a sound a little before it is heard. */ const EARLY = .045;
 export class GameAudio {
   ctx: AudioContext | null = null; ready = false; /** What played, newest last. */ log: { t: number; n: string }[] = []; /** Every spoken line with its start and end, for checking that nobody talks over anybody. */ spoken: { who: string; ev: string; prio: number; from: number; to: number; cut?: boolean }[] = [];
   /** Called when a line starts, so the screen can show the words. */ onLine: ((who: string, text: string, sec: number) => void) | null = null;
   private buf: Record<string, AudioBuffer> = {}; private bus = {} as Record<Bus, GainNode>; private duckG = {} as Record<Bus, GainNode>; private duckV: Record<Bus, number> = { music: 1, voice: 1, sfx: 1, amb: 1, power: 1, ui: 1 }; private master!: GainNode; private musicLP!: BiquadFilterNode; private last: Record<string, number[]> = {};
-  private tracks: Record<string, Track> = {}; private state: MusicState = 'none'; private wanted: MusicState = 'none'; private mix: [number, number] = [1, 0]; private an: AnalyserNode[] = []; private anBuf = new Float32Array(512); private amb: Record<string, Track> = {};
-  private floor: Speech | null = null; private queue: Waiting | null = null; private cry: ({ src: AudioBufferSourceNode; to: number; prio: number } | null)[] = [null, null, null]; private holds: { bus: Bus; to: number; until: number }[] = []; private paused = false;
+  private tracks: Record<string, Track> = {}; private state: MusicState = 'none'; private wanted: MusicState = 'none'; private mix: [number, number] = [1, 0]; private an: AnalyserNode[] = []; private amb: Record<string, Track> = {};
+  private floor: Speech | null = null; private queue: Waiting | null = null; private cry: ({ src: AudioBufferSourceNode; to: number; prio: number } | null)[] = [null, null, null]; private holds: { bus: Bus; to: number; until: number }[] = []; private paused = false; private mouths: (Mouth | null)[] = [null, null, null]; private lineNo = 0; private carve!: BiquadFilterNode; private carved = 0; private bedOut!: GainNode; private wet: GainNode[] = []; private hall = .10;
   constructor(private a: Assets, private s: () => Settings) { }
   /** Browsers only allow sound after a click or key press, so this runs from the title screen. */
   async start() {
     if (this.ctx) { void this.ctx.resume(); return; } const c = (this.ctx = new AudioContext({ latencyHint: 'interactive' })); this.master = c.createGain();
-    const lim = c.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 5; lim.ratio.value = 14; lim.attack.value = .002; lim.release.value = .14; this.master.connect(lim).connect(c.destination); this.musicLP = c.createBiquadFilter(); this.musicLP.type = 'lowpass'; this.musicLP.frequency.value = 20000;
-    for (const b of Object.keys(LEVEL) as Bus[]) { this.bus[b] = c.createGain(); this.duckG[b] = c.createGain(); if (b === 'music') this.bus[b].connect(this.musicLP).connect(this.duckG[b]); else this.bus[b].connect(this.duckG[b]); this.duckG[b].connect(this.master); }
+    // Two halls that never touch: everything that is not a voice goes through its own limiter, so the hardest blow cannot push a voice down. Only a last safety net stands behind both.
+    const net = c.createDynamicsCompressor(); net.threshold.value = -2.5; net.knee.value = 0; net.ratio.value = 20; net.attack.value = .001; net.release.value = .09; this.master.connect(net).connect(c.destination);
+    const bed = c.createDynamicsCompressor(); bed.threshold.value = -12; bed.knee.value = 6; bed.ratio.value = 9; bed.attack.value = .003; bed.release.value = .16; this.carve = c.createBiquadFilter(); this.carve.type = 'peaking'; this.carve.frequency.value = 2400; this.carve.Q.value = .65; this.carve.gain.value = 0; this.bedOut = c.createGain(); this.bedOut.gain.value = .50; /* the browser's compressor adds about 6 dB of its own; taken off again */ this.carve.connect(bed).connect(this.bedOut).connect(this.master);      // the carve lowers exactly the tones that carry words, only while there are words
+    this.musicLP = c.createBiquadFilter(); this.musicLP.type = 'lowpass'; this.musicLP.frequency.value = 20000;
     // blows are glued together by their own compressor, so a flurry sounds heavy instead of loud
-    const glue = c.createDynamicsCompressor(); glue.threshold.value = -16; glue.ratio.value = 3.5; glue.attack.value = .006; glue.release.value = .10; this.duckG.sfx.disconnect(); this.duckG.sfx.connect(glue).connect(this.master);
-    for (let i = 0; i < 3; i++) { const n = c.createAnalyser(); n.fftSize = 512; n.connect(this.bus.voice); this.an.push(n); } this.volumes(); void c.resume();
+    const glue = c.createDynamicsCompressor(); glue.threshold.value = -16; glue.ratio.value = 3.5; glue.attack.value = .006; glue.release.value = .10; glue.connect(this.carve);
+    for (const b of Object.keys(LEVEL) as Bus[]) { this.bus[b] = c.createGain(); this.duckG[b] = c.createGain(); if (b === 'music') this.bus[b].connect(this.musicLP).connect(this.duckG[b]); else this.bus[b].connect(this.duckG[b]); this.duckG[b].connect(b === 'voice' ? this.master : b === 'sfx' ? glue : this.carve); }
+    // a little of the place around every voice: early reflections and a short tail, made here instead of downloaded
+    const len = Math.round(c.sampleRate * .75), ir = c.createBuffer(2, len, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++) { const t = i / c.sampleRate, k = .25 + .5 * Math.min(1, t * 3); lp += ((Math.random() * 2 - 1) - lp) * (1 - k); d[i] = t < .011 ? 0 : lp * Math.exp(-t * 8.5) * .55; } for (const [t, g] of [[.013, .50], [.021, -.36], [.034, .28], [.049, -.20]]) d[Math.round((t + ch * .0017) * c.sampleRate)] += g; }
+    const conv = c.createConvolver(); conv.normalize = true; conv.buffer = ir; const cut = c.createBiquadFilter(); cut.type = 'highpass'; cut.frequency.value = 240; cut.connect(conv).connect(this.bus.voice);
+    for (let i = 0; i < 3; i++) { const n = c.createAnalyser(); n.fftSize = 512; n.connect(this.bus.voice); const w = c.createGain(); w.gain.value = this.hall * (i === 2 ? 2.2 : 1); n.connect(w).connect(cut); this.wet.push(w); this.an.push(n); } this.volumes(); void c.resume();
     await Promise.all(Object.keys(this.a.audio).filter(k => !/_(drums|melody|critical)$/.test(k)).map(k => this.add(k))); this.ready = true; const st = this.wanted; this.wanted = this.state = 'none'; this.music(st); this.ambience();
   }
   /** Decode something that arrived after the sound system started. */
@@ -49,40 +59,46 @@ export class GameAudio {
   }
   /** One particular recording from a set, such as a line of the story. Shows the words even if the recording is missing. Returns how long it takes, or 0. */
   clip(slot: 0 | 1 | 2, set: string, i: number, who: string, text: string, prio = 8, pan = 0, delay = 0): number {
-    const c = this.ctx, s = (this.a.json[set]?.clips as Slice[] | undefined)?.[i]; if (!c || !this.buf[set] || !s) { this.onLine?.(who, text, 1.1 + text.length * .055); return 0; } if (this.speaking) { if (prio < this.floor!.prio) return 0; this.hush1(this.floor!, c.currentTime); } return this.voice(slot, who, `${set}#${i}`, prio, pan, delay, set, s, text);
+    const c = this.ctx, s = (this.a.json[set]?.clips as Slice[] | undefined)?.[i]; if (!c || !this.buf[set] || !s) { this.onLine?.(who, text, 1.1 + text.length * .055); return 0; } if (this.speaking) { if (prio < this.floor!.prio) return 0; this.hush1(this.floor!, c.currentTime); } return this.voice(slot, who, `${set}#${i}`, prio, pan, delay, set, s, text, this.a.json[set]?.lip?.[i]);
   }
   /** Forget the recordings of chapters that are over: decoded speech takes a lot of memory. */
   keepOnly(set: string) { for (const k of Object.keys(this.buf)) if (k.startsWith('story_') && k !== set) delete this.buf[k]; }
   /** Longest version of a line, so a scene can leave enough time for it. */
   lengthOf(who: string, ev: string) { return Math.max(0, ...((this.a.json['voice_' + who]?.[ev] as Slice[] | undefined) ?? []).map(s => s[1])); }
-  private hush1(f: Speech, now: number) { f.gain.gain.setTargetAtTime(0, now, .035); try { f.src.stop(now + .2); } catch { /* ended */ } const r = this.spoken[this.spoken.length - 1]; if (r) { r.to = now + .1; r.cut = true; } this.floor = null; }
+  private hush1(f: Speech, now: number) { this.mouths[f.slot] = null; f.gain.gain.setTargetAtTime(0, now, .035); try { f.src.stop(now + .2); } catch { /* ended */ } const r = this.spoken[this.spoken.length - 1]; if (r) { r.to = now + .1; r.cut = true; } this.floor = null; }
   private speak(slot: 0 | 1 | 2, who: string, ev: string, prio: number, pan: number, delay: number): number {
-    const hit = this.pick('voice_' + who, ev); if (!hit) return 0; const [s, i] = hit; return this.voice(slot, who, ev, prio, pan, delay, 'voice_' + who, s, (LINES as Record<string, Record<string, string[]>>)[who]?.[ev]?.[i]);
+    const hit = this.pick('voice_' + who, ev); if (!hit) return 0; const [s, i] = hit; return this.voice(slot, who, ev, prio, pan, delay, 'voice_' + who, s, (LINES as Record<string, Record<string, string[]>>)[who]?.[ev]?.[i], this.a.json['voice_' + who]?.lip?.[ev]?.[i]);
   }
-  private voice(slot: 0 | 1 | 2, who: string, ev: string, prio: number, pan: number, delay: number, file: string, s: Slice, text?: string): number {
+  private voice(slot: 0 | 1 | 2, who: string, ev: string, prio: number, pan: number, delay: number, file: string, s: Slice, text?: string, track?: string): number {
     const c = this.ctx!, now = c.currentTime + delay, n = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); n.buffer = this.buf[file]; p.pan.value = pan * .4; n.connect(g).connect(p).connect(this.an[slot]); n.start(now, s[0], s[1]);
-    const k = this.cry[slot]; if (k && k.to > now) { try { k.src.stop(now + .04); } catch { /* ended */ } } this.floor = { slot, who, ev, prio, pan, from: now, to: now + s[1], src: n, gain: g }; this.spoken.push({ who, ev, prio, from: now, to: now + s[1] }); if (this.spoken.length > 200) this.spoken.shift(); this.note(`${who}:${ev}`);
+    const k = this.cry[slot]; if (k && k.to > now) { try { k.src.stop(now + .04); } catch { /* ended */ } } this.floor = { slot, who, ev, prio, pan, from: now, to: now + s[1], src: n, gain: g }; this.spoken.push({ who, ev, prio, from: now, to: now + s[1] }); if (this.spoken.length > 200) this.spoken.shift(); this.note(`${who}:${ev}`); this.mouth(slot, ev, track, now, s[1], 1, !!text && /!\s*$/.test(text));
     if (text) this.onLine?.(who, text, delay + s[1]); return delay + s[1];
   }
   private shout(slot: 0 | 1 | 2, who: string, ev: string, prio: number, pan: number, delay: number): number {
-    const c = this.ctx!, now = c.currentTime, f = this.floor && this.floor.to > now ? this.floor : null; if (f?.slot === slot) { if (ev === 'fall' && f.prio < 9) this.hush1(f, now); else return 0; } const k = this.cry[slot]; if (k && k.to > now && prio <= k.prio) return 0; const hit = this.pick('voice_' + who, ev) ?? (ELSE[ev] ? this.pick('voice_' + who, ELSE[ev]) : null); if (!hit) return 0; const s = hit[0]; try { k?.src.stop(now + .03); } catch { /* ended */ }
-    const n = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); n.buffer = this.buf['voice_' + who]; n.playbackRate.value = .96 + Math.random() * .08; g.gain.value = (f ? .55 : .9) * (ev === 'attack' || ev === 'block' ? .7 : 1); p.pan.value = pan * .5; n.connect(g).connect(p).connect(this.an[slot]); n.start(now + delay, s[0], s[1]); this.cry[slot] = { src: n, to: now + delay + s[1], prio }; this.note(`${who}:${ev}`); return s[1];
+    const c = this.ctx!, now = c.currentTime, f = this.floor && this.floor.to > now ? this.floor : null; if (f?.slot === slot) { if (ev === 'fall' && f.prio < 9) this.hush1(f, now); else return 0; } const k = this.cry[slot]; if (k && k.to > now && prio <= k.prio) return 0; const own = this.pick('voice_' + who, ev), hit = own ?? (ELSE[ev] ? this.pick('voice_' + who, ELSE[ev]) : null); if (!hit) return 0; const s = hit[0], rate = .97 + Math.random() * .06; try { k?.src.stop(now + .03); } catch { /* ended */ }
+    const n = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); n.buffer = this.buf['voice_' + who]; n.playbackRate.value = rate; g.gain.value = f ? .62 : 1; p.pan.value = pan * .5; n.connect(g).connect(p).connect(this.an[slot]); n.start(now + delay, s[0], s[1]); this.cry[slot] = { src: n, to: now + delay + s[1], prio }; this.note(`${who}:${ev}`); this.mouth(slot, ev, this.a.json['voice_' + who]?.lip?.[own ? ev : ELSE[ev]]?.[hit[1]], now + delay, s[1], rate, true); return s[1];
   }
   /** Is someone in the middle of a line? */
   get speaking() { return !!this.ctx && !!this.floor && this.floor.to > this.ctx.currentTime; }
   /** Drops whatever is being said and whatever was waiting. Used when a scene is skipped. */
   silence() { this.queue = null; if (this.ctx && this.speaking) this.hush1(this.floor!, this.ctx.currentTime); }
-  /** Current loudness of a fighter's voice, 0 to 1. Drives the jaw. */
-  level(slot: 0 | 1) { const c = this.ctx; if (!c || !this.an[slot]) return 0; const t = c.currentTime; if (!((this.floor?.slot === slot && this.floor.to + .1 > t) || (this.cry[slot]?.to ?? 0) + .1 > t)) return 0; this.an[slot].getFloatTimeDomainData(this.anBuf); let m = 0; for (const v of this.anBuf) m += v * v; return Math.min(1, Math.sqrt(m / 512) * 2.6); }
+  private mouth(slot: 0 | 1 | 2, ev: string, track: string | undefined, from: number, sec: number, rate: number, loud: boolean) { this.mouths[slot] = track ? { id: ++this.lineNo, ev, track, from, to: from + sec / rate, rate, loud } : null; }
+  /** How late the listener hears what is played now: the sound card, or wireless headphones. */
+  get late() { const c = this.ctx; return c ? Math.min(.35, (c.outputLatency || 0) || c.baseLatency || 0) : 0; }
+  /** Where the mouth of a fighter has to be right now, read from the recording's own timetable by the clock of the sound card. Null as soon as nothing is heard. */
+  lips(slot: 0 | 1): Lips | null {
+    const m = this.mouths[slot], c = this.ctx; if (!m || !c) return null; const t = c.currentTime - this.late; if (t > m.to + .02) { this.mouths[slot] = null; return null; } const x = (t + EARLY - m.from) * m.rate * 50 - .5; if (x < -2) return null;
+    const i = Math.floor(x), at = (k: number) => k >= 0 && k * 2 + 1 < m.track.length ? [m.track[k * 2], +m.track[k * 2 + 1] / 9] as const : ['_', 0] as const, p = at(i), q = at(i + 1), u = x - i; return { id: m.id, ev: m.ev, a: p[0], b: q[0], u, wide: p[1] + (q[1] - p[1]) * u, loud: m.loud };
+  }
 
   // ---------- the mixer: runs every frame ----------
   /** Lowers the other channels quickly when a line begins and lets them come back slowly after it. */
   update(dt: number) {
     const c = this.ctx; if (!c) return; const now = c.currentTime; if (this.queue && !this.speaking) { const q = this.queue; this.queue = null; if (q.until > now) this.speak(q.slot, q.who, q.ev, q.prio, q.pan, .06); }
-    const f = this.floor && this.floor.from < now + .12 && this.floor.to > now ? room(this.floor.prio) : null; this.holds = this.holds.filter(h => h.until > now);
-    for (const b of Object.keys(LEVEL) as Bus[]) { let to = Math.min(1, f?.[b] ?? 1); for (const h of this.holds) if (h.bus === b) to = Math.min(to, h.to); if (this.paused && (b === 'music' || b === 'amb')) to *= b === 'amb' ? .15 : .5; const v = this.duckV[b], n = to + (v - to) * Math.exp(-dt / (to < v ? .055 : .42)); this.duckV[b] = n; if (Math.abs(n - this.duckG[b].gain.value) > .002) this.duckG[b].gain.setTargetAtTime(n, now, .012); }
+    const f = this.floor && this.floor.from < now + .12 && this.floor.to > now ? room(this.floor.prio) : null, cry = this.cry.some(k => k && k.to > now), deep = f ? -7.5 : cry ? -3.5 : 0; this.carved = deep + (this.carved - deep) * Math.exp(-dt / (deep < this.carved ? .035 : .22)); if (Math.abs(this.carved - this.carve.gain.value) > .1) this.carve.gain.setTargetAtTime(this.carved, now, .012); this.holds = this.holds.filter(h => h.until > now);
+    for (const b of Object.keys(LEVEL) as Bus[]) { let to = Math.min(1, f?.[b] ?? (cry && b === 'music' ? .72 : 1)); for (const h of this.holds) if (h.bus === b) to = Math.min(to, h.to); if (this.paused && (b === 'music' || b === 'amb')) to *= b === 'amb' ? .15 : .5; const v = this.duckV[b], n = to + (v - to) * Math.exp(-dt / (to < v ? .055 : .42)); this.duckV[b] = n; if (Math.abs(n - this.duckG[b].gain.value) > .002) this.duckG[b].gain.setTargetAtTime(n, now, .012); }
   }
-  get ducking() { return { ...this.duckV }; }
+  get ducking() { return { ...this.duckV, carve: this.carved }; }
   duck(to: number, sec: number) { if (this.ctx) this.holds.push({ bus: 'music', to, until: this.ctx.currentTime + sec }); }
   /** Music and air drop away for a moment, so a knock-out rings out alone. */
   hush(sec: number) { if (!this.ctx) return; const until = this.ctx.currentTime + sec; this.holds.push({ bus: 'music', to: .02, until }, { bus: 'amb', to: .03, until }); }
@@ -114,7 +130,7 @@ export class GameAudio {
   // ---------- surroundings ----------
   private ambience() { if (!this.ctx || !this.buf.sfx) return; for (const n of ['wind', 'murmur', 'birds', 'waves', 'lava', 'traffic']) { const s = (this.a.json.sfx?.[n] as Slice[])?.[0]; if (!s) continue; const c = this.ctx, b = c.createBufferSource(), g = c.createGain(); b.buffer = this.buf.sfx; b.loop = true; b.loopStart = s[0]; b.loopEnd = s[0] + s[1]; g.gain.value = 0; b.connect(g).connect(this.bus.amb); b.start(0, s[0]); this.amb[n] = { src: b, gain: g, vol: 1 }; } this.place(this.air); }
   /** Each place has its own air: birds, waves, fire, traffic or only wind. */
-  place(air: Record<string, number>) { this.air = air; if (!this.ctx) return; const t = this.ctx.currentTime; for (const n in this.amb) this.amb[n].gain.gain.setTargetAtTime(air[n] ?? 0, t, .5); }
+  place(air: Record<string, number>) { this.air = air; this.hall = air.birds ? .07 : air.waves ? .05 : air.lava ? .15 : air.traffic ? .12 : .10; this.wet.forEach((w, i) => w.gain.setTargetAtTime(this.hall * (i === 2 ? 2.2 : 1), this.ctx!.currentTime, .3)); if (!this.ctx) return; const t = this.ctx.currentTime; for (const n in this.amb) this.amb[n].gain.gain.setTargetAtTime(air[n] ?? 0, t, .5); }
   private air: Record<string, number> = { wind: .55, murmur: .38 };
   crowd(v: number) { if (this.ctx) this.amb.murmur?.gain.gain.setTargetAtTime(v, this.ctx.currentTime, .4); }
 }

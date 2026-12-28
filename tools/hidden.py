@@ -7,6 +7,7 @@ def S(name, input, parts, hits, hint, shot, start, rec=26, **k): return dict(nam
 def table():
     try: from choreo import jab, cross, hook, uppercut, overhand, palm, backfist, hammer, push_kick, roundhouse, side_kick, spin_heel, axe_kick, sweep, low_kick, slash_flat, slash_down, slash_kesa, slash_moon, slash_rise, slash_thrust, slash_leap
     except Exception: raise
+    from movesets import spin_arm, stomp
     L, R, l, r, X = "LP", "RP", "LK", "RK", "SW"; kn = dict(knock=1); up = lambda v=7.4: dict(launch=v)
     return dict(
      zaryab=[
@@ -74,7 +75,31 @@ def table():
       S("Crown Splitter", "KK", [(l, push_kick("L", 14, h=1.06), 26), (r, axe_kick(22, 31, h=1.44), 0)], [(46, "mid", dict(push=.8)), (110, "mid", dict(knock=1, push=3.6, slam=1))], "The same kick, twice.", "under", 15, rec=30, lunge=.46),
       S("Earthbreaker", "P+K", [(R, hammer(23, 34, h=1.30), 0)], [(160, "mid", dict(knock=1, push=4, slam=1))], "A punch and a kick at the same moment.", "over", 22, rec=32, armor=[5, 21], lunge=.70),
       S("The Beast Runs", "FFP", [(R, cross(18, 32, dip=.12, h=1.24, long=.30), 0)], [(138, "mid", dict(knock=1, push=9))], "Dash, then punch.", "side", 18, rec=32, armor=[2, 16], lunge=1.90),
-      S("Undisputed", "PPK", [(L, jab(10, h=1.52), 10), (R, cross(12, h=1.50), 12), (L, hook("L", 12, body=.40), 13), (R, uppercut(14, h=1.52), 24), (R, hammer(20, 34, h=1.34), 0)], [(24, "high", {}), (30, "high", {}), (34, "mid", {}), (38, "mid", {}), (98, "mid", dict(knock=1, push=7))], "Two punches are the undercard.", "three", 11, rec=34, lunge=.46)])
+      S("Undisputed", "PPK", [(L, jab(10, h=1.52), 10), (R, cross(12, h=1.50), 12), (L, hook("L", 12, body=.40), 13), (R, uppercut(14, h=1.52), 24), (R, hammer(20, 34, h=1.34), 0)], [(24, "high", {}), (30, "high", {}), (34, "mid", {}), (38, "mid", {}), (98, "mid", dict(knock=1, push=7))], "Two punches are the undercard.", "three", 11, rec=34, lunge=.46)],
+     titan=[
+      S("Twin Pistons", "PP", [(L, jab(11, h=1.20), 12), (R, cross(14, 28, h=1.18, long=.14), 0)], [(42, "high", {}), (92, "mid", dict(push=4.8))], "The same punch, twice.", "fist", 12, lunge=.44),
+      S("Pile Bunker", "P+K", [(R, hammer(23, 34, h=1.02), 0)], [(152, "mid", dict(knock=1, push=3.4, slam=1))], "A punch and a kick at the same moment.", "over", 22, rec=32, armor=[4, 20], lunge=.60),
+      S("Rail Drive", "FFP", [(R, cross(19, 33, h=1.18, long=.24), 0)], [(140, "mid", dict(knock=1, push=9, effect="shock"))], "Dash, then punch.", "side", 19, rec=33, armor=[2, 14], lunge=2.0),
+      S("Intercept Protocol", "BP", [(R, uppercut(17, 29, h=1.24), 0)], [(130, "mid", up(7.4))], "Step back and punch. It has already worked out the angle.", "face", 17, parry=[1, 12], lunge=.36),
+      S("Demolition Sequence", "PPK", [(L, jab(11, h=1.20), 10), (R, cross(12, h=1.20), 12), (L, hook("L", 13, h=1.0), 14), (R, uppercut(15, h=1.22), 24), (R, hammer(21, 35, h=.98), 0)], [(26, "high", {}), (30, "high", {}), (34, "mid", {}), (38, "mid", {}), (96, "mid", dict(knock=1, push=6, slam=1, effect="shock"))], "Two punches start the sequence.", "three", 12, rec=34, lunge=.44)],
+     vorga=[
+      S("Wing Over Wing", "PP", [(L, backfist(13, h=1.08, reach=1.0), 17), (R, hook("R", 17, 32, h=1.04, reach=1.0, step=.28), 0)], [(52, "mid", {}), (104, "mid", dict(knock=1, push=5.5))], "The same swing, twice.", "side", 14, rec=32, lunge=.46),
+      S("Falling Nest", "P+K", [(R, hammer(26, 38, h=.90), 0)], [(168, "mid", dict(knock=1, push=3, slam=1))], "A punch and a kick at the same moment.", "over", 25, rec=36, armor=[3, 24], lunge=.62),
+      S("Migration", "FFP", [(R, spin_arm(23, 34, h=1.0), 0)], [(146, "mid", dict(knock=1, push=8.5))], "Dash, then punch. Mind the wings.", "side", 23, rec=34, armor=[2, 18], lunge=1.80),
+      S("Mating Call", "BP", [(R, uppercut(19, 31, h=1.14), 0)], [(136, "mid", up(8.0))], "Step back and punch.", "under", 19, armor=[1, 16], rec=31, lunge=.42),
+      S("Murmuration", "KKP", [(l, push_kick("L", 18, h=.78), 26), (L, backfist(15, h=1.06, reach=1.0), 19), (R, spin_arm(22, 34, h=1.0), 0)], [(46, "mid", dict(push=.7)), (44, "mid", {}), (98, "mid", dict(knock=1, push=7))], "Two kicks, and then the whole flock.", "three", 18, rec=34, lunge=.50)],
+     drakor=[
+      S("No Quarter", "PP", [(L, hook("L", 11, h=1.26), 13), (R, overhand(15, 27, h=1.26), 0)], [(42, "high", {}), (92, "mid", dict(push=4, crumple=1))], "The same punch, twice.", "fist", 12, lunge=.46),
+      S("Headsman", "P+K", [(R, hammer(21, 32, h=1.12), 0)], [(144, "mid", dict(knock=1, push=3, slam=1))], "A punch and a kick at the same moment.", "over", 20, rec=31, armor=[4, 18], lunge=.62),
+      S("Charge of One", "FFK", [(l, push_kick("L", 16, 28, h=.96), 0)], [(128, "mid", dict(knock=1, push=9))], "Dash, then kick.", "low", 16, rec=30, lunge=1.90),
+      S("Blood Price", "BP", [(R, uppercut(16, 28, h=1.28), 0)], [(126, "mid", dict(launch=7.4, drain=16))], "Step back and punch. He takes something for himself.", "face", 16, armor=[1, 12], lunge=.38),
+      S("Five Conquered Cities", "PPK", [(L, jab(10, h=1.28), 10), (R, cross(12, h=1.26), 12), (L, hook("L", 12, h=1.04), 13), (R, hook("R", 14, h=1.24), 18), (R, hammer(19, 34, h=1.10), 0)], [(26, "high", {}), (30, "high", {}), (32, "mid", {}), (38, "mid", {}), (98, "mid", dict(knock=1, push=6))], "Two punches are a declaration of war.", "side", 11, rec=33, lunge=.46)],
+     magnar=[
+      S("Rockfall", "PP", [(L, hook("L", 14, h=1.12, reach=.90), 18), (R, overhand(18, 33, h=1.12, reach=.94), 0)], [(56, "mid", {}), (108, "mid", dict(push=4.4, crumple=1))], "The same punch, twice.", "fist", 15, rec=32, lunge=.42),
+      S("Continental Drift", "P+K", [(R, hammer(27, 40, h=.86), 0)], [(178, "mid", dict(knock=1, push=3, slam=1, effect="burn"))], "A punch and a kick at the same moment.", "over", 26, rec=38, armor=[2, 25], lunge=.52),
+      S("Landslide", "FFP", [(R, cross(21, 36, h=1.06, long=.26), 0)], [(150, "mid", dict(knock=1, push=9.5))], "Dash, then punch. Nothing stops it.", "side", 21, rec=35, armor=[2, 19], lunge=1.70),
+      S("Aftershock", "CFK", [(l, stomp(20, 26), 28), (R, uppercut(18, 32, h=1.10, reach=.80), 0)], [(48, "low", dict(push=.05)), (98, "mid", up(7.6))], "Down, forward, kick.", "low", 20, rec=32, lunge=.44),
+      S("Tectonic Verdict", "KKP", [(l, push_kick("L", 18, h=.80), 27), (L, hook("L", 16, h=1.08, reach=.90), 20), (R, overhand(22, 38, h=.98, reach=1.0), 0)], [(50, "mid", dict(push=.7)), (48, "mid", dict(push=.1)), (106, "mid", dict(knock=1, push=5, slam=1, effect="burn"))], "Two kicks, and the plate moves.", "three", 19, rec=36, lunge=.44)])
 def backfist_r(I, r=24, h=1.45, reach=.94):
     from movesets import backfist_r as f
     try: return f(I, r, h=h, reach=reach)

@@ -5,7 +5,9 @@
 | Base bodies, face rigs, run and victory clips, spectators | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), (c) 2020 Microsoft. Fighter meshes resculpted and repainted | MIT (`licenses/ROCKETBOX-MIT.txt`) |
 | Falls and get-ups | [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), BVH conversion by B. Hahne. The data was created with funding from NSF EIA-0196217 | Free for research and commercial projects |
 | Instrument samples | FluidR3 GM by Frank Wen, via midi-js-soundfonts | CC BY 3.0 |
-| Voices | Generated locally with Kokoro 1.0 through sherpa-onnx | Apache 2.0 |
+| Voices | Generated locally with Supertonic 3 (every fighter's own mix of voice styles), shaped by `tools/voices/desk.py` | Code MIT, model OpenRAIL-M |
+| Mouth movement | Timed from the recordings with PocketSphinx | BSD 2-Clause |
+| Earlier voice pieces | Kokoro 1.0 through sherpa-onnx | Apache 2.0 |
 | Sky lighting | Poly Haven, via @pmndrs/assets | CC0 |
 | Trees (fir_tree_01, fir_sapling_medium), ferns (fern_02), shrubs (shrub_02), grass (grass_medium_01), rocks (rock_moss_set_01/02, rock_07, rock_09, stone_01), logs, stumps and branches (dead_tree_trunk, tree_stump_01/02, dry_branches_medium_01). Cut down to size with `tools/scenery/pack.mjs` | [Poly Haven](https://polyhaven.com) | CC0 1.0 |
 | Skies: kloofendal_48d_partly_cloudy_puresky, kloppenheim_06_puresky, belfast_sunset_puresky, table_mountain_2. Sharpened, coloured and joined to computed landscapes with `tools/scenery/pano.py` | [Poly Haven](https://polyhaven.com) | CC0 1.0 |

@@ -7,23 +7,29 @@
   ],
   "counter": [
    "Too slow!",
-   "I saw that coming!"
+   "I saw that coming!",
+   "Too late!"
   ],
   "combo": [
    "Feel that?",
-   "Come on, keep up!"
+   "Come on, keep up!",
+   "Again! And again!"
   ],
   "special1": [
-   "Burn!"
+   "Burn!",
+   "Feel the fire!"
   ],
   "special2": [
-   "Now catch fire!"
+   "Now catch fire!",
+   "Nothing left but ash!"
   ],
   "ultimate": [
-   "Bring down the firestorm!"
+   "Bring down the firestorm!",
+   "This whole roof will burn!"
   ],
   "rage": [
-   "Now you have made me angry!"
+   "Now you have made me angry!",
+   "Enough! No more mercy!"
   ],
   "low": [
    "Not here. Not on my roof.",
@@ -45,6 +51,10 @@
   ],
   "secret2": [
    "This is for my brother!"
+  ],
+  "final": [
+   "Burn to ashes!",
+   "It ends in fire!"
   ]
  },
  "aya": {
@@ -55,23 +65,29 @@
   ],
   "counter": [
    "Predictable.",
-   "There you are."
+   "There you are.",
+   "Already done."
   ],
   "combo": [
    "One. Two. Three.",
-   "Stay still, please."
+   "Stay still, please.",
+   "Colder. And colder."
   ],
   "special1": [
-   "Freeze where you stand!"
+   "Freeze where you stand!",
+   "Not one step more!"
   ],
   "special2": [
-   "Watch your step."
+   "Watch your step.",
+   "The ice is under you."
   ],
   "ultimate": [
-   "Winter does not forgive!"
+   "Winter does not forgive!",
+   "Let everything stop!"
   ],
   "rage": [
-   "No more mercy!"
+   "No more mercy!",
+   "You have woken the winter!"
   ],
   "low": [
    "Stay calm. Stay cold.",
@@ -93,6 +109,10 @@
   ],
   "secret2": [
    "Be still."
+  ],
+  "final": [
+   "Break like glass!",
+   "Silence!"
   ]
  },
  "dorian": {
@@ -103,23 +123,29 @@
   ],
   "counter": [
    "Walked right into it.",
-   "Bad habit, kid."
+   "Bad habit, kid.",
+   "Saw it a mile off!"
   ],
   "combo": [
    "Stay down!",
-   "Somebody start counting."
+   "Somebody start counting.",
+   "Eat this one!"
   ],
   "special1": [
-   "Lights out!"
+   "Lights out!",
+   "Say goodnight!"
   ],
   "special2": [
-   "Ring the bell!"
+   "Ring the bell!",
+   "Feel that in your bones!"
   ],
   "ultimate": [
-   "Twelve rounds! Right now!"
+   "Twelve rounds! Right now!",
+   "Last round, kid! Here it comes!"
   ],
   "rage": [
-   "Alright! The gloves are off!"
+   "Alright! The gloves are off!",
+   "Now you made the old man mad!"
   ],
   "low": [
    "I have been down worse than this.",
@@ -141,6 +167,10 @@
   ],
   "secret2": [
    "That is the bell!"
+  ],
+  "final": [
+   "Knock out!",
+   "Go to sleep!"
   ]
  },
  "seoyeon": {
@@ -151,23 +181,29 @@
   ],
   "counter": [
    "You are too slow!",
-   "Really? That again?"
+   "Really? That again?",
+   "Way too slow!"
   ],
   "combo": [
    "That was easy points.",
-   "Are you still counting?"
+   "Are you still counting?",
+   "Zap! Zap! Zap!"
   ],
   "special1": [
-   "Behind you!"
+   "Behind you!",
+   "Missed me!"
   ],
   "special2": [
-   "Live wire!"
+   "Live wire!",
+   "Ten thousand volts!"
   ],
   "ultimate": [
-   "I am going to break the sky!"
+   "I am going to break the sky!",
+   "Thunder! Right now!"
   ],
   "rage": [
-   "Okay! Now I am awake!"
+   "Okay! Now I am awake!",
+   "No more playing around!"
   ],
   "low": [
    "Ow. That one actually hurt.",
@@ -189,6 +225,10 @@
   ],
   "secret2": [
    "Catch me if you can!"
+  ],
+  "final": [
+   "Lightning strikes!",
+   "And you are done!"
   ]
  },
  "matteo": {
@@ -199,23 +239,29 @@
   ],
   "counter": [
    "Too slow.",
-   "I was never there."
+   "I was never there.",
+   "Behind you."
   ],
   "combo": [
    "Do not look for the blade.",
-   "Stay down."
+   "Stay down.",
+   "One. Two. Dead."
   ],
   "special1": [
-   "Behind you."
+   "Behind you.",
+   "Into the dark."
   ],
   "special2": [
-   "Now, disappear."
+   "Now, disappear.",
+   "Vanish."
   ],
   "ultimate": [
-   "A thousand cuts. You will hear only one."
+   "A thousand cuts. You will hear only one.",
+   "The night belongs to me!"
   ],
   "rage": [
-   "Now I stop holding back."
+   "Now I stop holding back.",
+   "No more shadows. Look at me!"
   ],
   "low": [
    "Good. That one I felt.",
@@ -241,6 +287,10 @@
   ],
   "secret2": [
    "Fall like a shadow."
+  ],
+  "final": [
+   "Fall!",
+   "Die in silence!"
   ]
  },
  "camille": {
@@ -251,23 +301,29 @@
   ],
   "counter": [
    "So obvious.",
-   "Oh, please."
+   "Oh, please.",
+   "Missed me, darling!"
   ],
   "combo": [
    "Am I going too fast for you?",
-   "Hold still, darling."
+   "Hold still, darling.",
+   "Oh, do keep up!"
   ],
   "special1": [
-   "Over here."
+   "Over here.",
+   "Boo!"
   ],
   "special2": [
-   "Say hello to my shadow."
+   "Say hello to my shadow.",
+   "Meet my other half!"
   ],
   "ultimate": [
-   "Somebody turn out the lights!"
+   "Somebody turn out the lights!",
+   "Now you see me. Now you do not!"
   ],
   "rage": [
-   "No more games!"
+   "No more games!",
+   "You have ruined my evening!"
   ],
   "low": [
    "How careless of me.",
@@ -289,6 +345,10 @@
   ],
   "secret2": [
    "Look behind you!"
+  ],
+  "final": [
+   "Goodnight, darling!",
+   "Curtain down!"
   ]
  },
  "vikram": {
@@ -299,23 +359,29 @@
   ],
   "counter": [
    "Correct your guard.",
-   "Predictable."
+   "Predictable.",
+   "Sloppy!"
   ],
   "combo": [
    "Target is failing.",
-   "Pressure. More pressure."
+   "Pressure. More pressure.",
+   "Fire! Fire! Fire!"
   ],
   "special1": [
-   "Get over here!"
+   "Get over here!",
+   "Come here!"
   ],
   "special2": [
-   "Full charge!"
+   "Full charge!",
+   "Maximum output!"
   ],
   "ultimate": [
-   "Iron orbit, now!"
+   "Iron orbit, now!",
+   "All weapons free!"
   ],
   "rage": [
-   "Safety limits off!"
+   "Safety limits off!",
+   "Overload! Now!"
   ],
   "low": [
    "Damage noted.",
@@ -337,6 +403,10 @@
   ],
   "secret2": [
    "Full power!"
+  ],
+  "final": [
+   "Target destroyed!",
+   "Execute!"
   ]
  },
  "thiago": {
@@ -347,23 +417,29 @@
   ],
   "counter": [
    "Too stiff, my friend!",
-   "Listen to the drum!"
+   "Listen to the drum!",
+   "Off beat!"
   ],
   "combo": [
    "And one, and two!",
-   "You are dancing now!"
+   "You are dancing now!",
+   "Faster! Faster!"
   ],
   "special1": [
-   "Up you go!"
+   "Up you go!",
+   "Fly, my friend!"
   ],
   "special2": [
-   "Catch the wind!"
+   "Catch the wind!",
+   "Here comes the storm!"
   ],
   "ultimate": [
-   "Now the whole street dances!"
+   "Now the whole street dances!",
+   "Everybody, on your feet!"
   ],
   "rage": [
-   "Now the music gets loud!"
+   "Now the music gets loud!",
+   "You stopped the music! Big mistake!"
   ],
   "low": [
    "Ha! Good rhythm!",
@@ -385,6 +461,10 @@
   ],
   "secret2": [
    "Feel the rhythm!"
+  ],
+  "final": [
+   "Last dance!",
+   "And that is the show!"
   ]
  },
  "lin": {
@@ -395,23 +475,29 @@
   ],
   "counter": [
    "You leaned.",
-   "Too far forward."
+   "Too far forward.",
+   "Predictable."
   ],
   "combo": [
    "Again. Slower.",
-   "You see your mistake now."
+   "You see your mistake now.",
+   "Lesson one. Lesson two."
   ],
   "special1": [
-   "That is your weight, not mine."
+   "That is your weight, not mine.",
+   "Carry your own weight!"
   ],
   "special2": [
-   "Kneel before the earth!"
+   "Kneel before the earth!",
+   "Down on your knees!"
   ],
   "ultimate": [
-   "The ground is calling you home!"
+   "The ground is calling you home!",
+   "Mountains fall for me!"
   ],
   "rage": [
-   "Then I will stop being patient."
+   "Then I will stop being patient.",
+   "The lesson is over!"
   ],
   "low": [
    "I lost my centre. Briefly.",
@@ -433,6 +519,10 @@
   ],
   "secret2": [
    "Back to the earth."
+  ],
+  "final": [
+   "Return to the earth!",
+   "Kneel!"
   ]
  },
  "nadia": {
@@ -443,23 +533,29 @@
   ],
   "counter": [
    "You step too loudly.",
-   "I saw your feet move."
+   "I saw your feet move.",
+   "I hear every step!"
   ],
   "combo": [
    "The desert is swallowing you.",
-   "There is no way back."
+   "There is no way back.",
+   "Drown in the sand!"
   ],
   "special1": [
-   "You go no further!"
+   "You go no further!",
+   "The dead say no!"
   ],
   "special2": [
-   "The ground is mine!"
+   "The ground is mine!",
+   "Sink!"
   ],
   "ultimate": [
-   "Let the desert take you!"
+   "Let the desert take you!",
+   "Rise, desert! Bury them all!"
   ],
   "rage": [
-   "You have woken the desert!"
+   "You have woken the desert!",
+   "You will answer to the dead!"
   ],
   "low": [
    "The desert is patient. So am I.",
@@ -481,6 +577,10 @@
   ],
   "secret2": [
    "The desert wins!"
+  ],
+  "final": [
+   "Be buried!",
+   "The tomb is yours!"
   ]
  },
  "ahmed": {
@@ -491,23 +591,29 @@
   ],
   "counter": [
    "I saw that yesterday.",
-   "You already tried that."
+   "You already tried that.",
+   "Pathetic!"
   ],
   "combo": [
    "Is this your best?",
-   "Look at me when you fall."
+   "Look at me when you fall.",
+   "You are nothing to me!"
   ],
   "special1": [
-   "I will break you in half!"
+   "I will break you in half!",
+   "Break!"
   ],
   "special2": [
-   "That was your move. Now it is mine."
+   "That was your move. Now it is mine.",
+   "Bow down!"
   ],
   "ultimate": [
-   "This is the main event!"
+   "This is the main event!",
+   "Witness the undefeated!"
   ],
   "rage": [
-   "Good. Now I can stop pretending."
+   "Good. Now I can stop pretending.",
+   "Now you will see a god!"
   ],
   "low": [
    "You made me bleed. Be proud. It is the last thing you will do.",
@@ -528,9 +634,10 @@
    "Enough. I have read every page of you."
   ],
   "phase3": [
-   "You wanted the champion! Here he is!"
+   "You wanted the champion! Here he is!",
+   "No more mercy! No more games!"
   ],
-  "rise": [
+  "comeback": [
    "Down? No. I decide when this ends."
   ],
   "entrance": [
@@ -553,6 +660,242 @@
    "The sky belongs to me now!",
    "You cannot run from me!",
    "Do not look away from me!"
+  ],
+  "final": [
+   "Fall before your king!",
+   "It is over!"
+  ]
+ },
+ "titan": {
+  "intro": [
+   "Target acquired. Survival is not required.",
+   "Demolition order confirmed. The structure is you.",
+   "Scanning. Weakness found. Weakness found. Weakness found."
+  ],
+  "counter": [
+   "Impact absorbed.",
+   "Calculated.",
+   "Error. Yours."
+  ],
+  "combo": [
+   "Structural failure imminent.",
+   "Continue. Continue. Continue.",
+   "Resistance is decreasing."
+  ],
+  "special1": [
+   "Arc ram, engaged!",
+   "Drive forward!"
+  ],
+  "special2": [
+   "Ground breaker!",
+   "Foundation removed!"
+  ],
+  "ultimate": [
+   "Electromagnetic overdrive! Full power!",
+   "Overdrive! There is no shelter!"
+  ],
+  "rage": [
+   "Limiters destroyed!",
+   "Red line! Red line!"
+  ],
+  "low": [
+   "Damage report. Irrelevant.",
+   "Core exposed. Still standing."
+  ],
+  "win": [
+   "Order complete. Awaiting the next one.",
+   "Target reduced."
+  ],
+  "lose": [
+   "Power. Falling.",
+   "Order. Not. Complete."
+  ],
+  "tag": [
+   "Built to end wars. Point me at one."
+  ],
+  "secret1": [
+   "Demolished!"
+  ],
+  "secret2": [
+   "Intercept!"
+  ],
+  "final": [
+   "Total erasure!",
+   "Terminate!"
+  ]
+ },
+ "vorga": {
+  "intro": [
+   "Small thing. You broke my mountain.",
+   "I can hear your heart. It is running already.",
+   "Come. Be carried home in pieces."
+  ],
+  "counter": [
+   "Too small!",
+   "Flap harder!",
+   "You bite like a chick."
+  ],
+  "combo": [
+   "Break! Break! Break!",
+   "The nest falls on you!",
+   "Feathers and bones!"
+  ],
+  "special1": [
+   "Wing of the storm!",
+   "Turn, sky, turn!"
+  ],
+  "special2": [
+   "The mountain comes down!",
+   "Fall with me!"
+  ],
+  "ultimate": [
+   "Featherstorm! Let the sky come apart!",
+   "Apocalypse! Hear the wings!"
+  ],
+  "rage": [
+   "Now I am angry!",
+   "The storm is awake!"
+  ],
+  "low": [
+   "Only feathers. I have more.",
+   "You have hurt an old thing. Old things remember."
+  ],
+  "win": [
+   "Sleep, small thing.",
+   "The sky is quiet again."
+  ],
+  "lose": [
+   "The wind. Has stopped.",
+   "Too heavy. To fly."
+  ],
+  "tag": [
+   "The birds went quiet before I came down."
+  ],
+  "secret1": [
+   "Swept away!"
+  ],
+  "secret2": [
+   "Crushed!"
+  ],
+  "final": [
+   "Fall out of my sky!",
+   "Torn from the earth!"
+  ]
+ },
+ "drakor": {
+  "intro": [
+   "Kneel, or be made to.",
+   "I have buried better men with my bare hands.",
+   "Your name will not be written down."
+  ],
+  "counter": [
+   "Is that a blow?",
+   "Pathetic.",
+   "Again. Harder."
+  ],
+  "combo": [
+   "Bleed! Bleed for me!",
+   "No mercy! No quarter!",
+   "This is what conquest sounds like!"
+  ],
+  "special1": [
+   "Come here, and suffer!",
+   "Mine!"
+  ],
+  "special2": [
+   "Crimson lance!",
+   "Run it through!"
+  ],
+  "ultimate": [
+   "Blood dominion! You belong to me!",
+   "Your blood answers to my name!"
+  ],
+  "rage": [
+   "Now you die screaming!",
+   "Blood! More blood!"
+  ],
+  "low": [
+   "Good. I had almost forgotten pain.",
+   "My blood fights on without me."
+  ],
+  "win": [
+   "Another city. Another silence.",
+   "Take his banner. Leave the rest."
+  ],
+  "lose": [
+   "At last. A war I cannot win.",
+   "The crown. Was always empty."
+  ],
+  "tag": [
+   "I won every war. I kept fighting."
+  ],
+  "secret1": [
+   "On your knees!"
+  ],
+  "secret2": [
+   "Executed!"
+  ],
+  "final": [
+   "Die on your knees!",
+   "Conquered!"
+  ]
+ },
+ "magnar": {
+  "intro": [
+   "You are standing on me.",
+   "I was old when the sea was young. Move.",
+   "Slowly, now. I want to feel this one break."
+  ],
+  "counter": [
+   "Pebble.",
+   "The mountain did not notice.",
+   "Stone does not bleed."
+  ],
+  "combo": [
+   "The ground is falling on you.",
+   "Crack. Crumble. Dust.",
+   "Deeper. Deeper."
+  ],
+  "special1": [
+   "Molten hammer!",
+   "Burn, and be stone!"
+  ],
+  "special2": [
+   "The earth opens!",
+   "Split!"
+  ],
+  "ultimate": [
+   "Volcanic cataclysm! The mountain wakes!",
+   "Fire beneath! Fire above!"
+  ],
+  "rage": [
+   "The mountain! Is! Angry!",
+   "Erupt!"
+  ],
+  "low": [
+   "A chip. A crack. No more.",
+   "Fire is what holds me together."
+  ],
+  "win": [
+   "Dust. As always.",
+   "The ground is quiet."
+  ],
+  "lose": [
+   "I will. Lie down. A while.",
+   "Even mountains. Fall."
+  ],
+  "tag": [
+   "The mountain got up. Pray that it lies down again."
+  ],
+  "secret1": [
+   "Buried!"
+  ],
+  "secret2": [
+   "Shattered!"
+  ],
+  "final": [
+   "Be buried with your world!",
+   "Return to the earth!"
   ]
  }
 }

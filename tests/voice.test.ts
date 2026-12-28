@@ -1,0 +1,8 @@
+import { describe, expect, it } from 'vitest'; import fs from 'node:fs'; import LINES from '../src/characters/lines.json';
+type Set = Record<string, [number, number][]> & { lip: Record<string, string[]> }; const read = (n: string) => JSON.parse(fs.readFileSync(`public/audio/${n}.json`, 'utf8')); const CRIES = ['attack', 'heavy', 'hurtLight', 'hurt', 'hurtHeavy', 'hurtSpecial', 'down', 'fall', 'rise', 'block', 'power'];
+/** One letter for the shape and one digit for how wide, every 20 ms. */
+const fits = (t: string, sec: number) => /^([_MFTDKSCRWOAEIH][0-9])+$/.test(t) && Math.abs(t.length / 100 - sec) < .06;
+describe('voices', () => {
+  for (const id of Object.keys(LINES)) it(`${id}: words, recordings and mouth belong together`, () => { const J = read('voice_' + id) as Set, L = (LINES as unknown as Record<string, Record<string, string[]>>)[id]; for (const ev in L) { expect(J[ev]?.length, ev).toBe(L[ev].length); J[ev].forEach(([, d], i) => { expect(fits(J.lip[ev][i], d), `${ev} ${i}`).toBe(true); expect(new globalThis.Set(J.lip[ev][i].replace(/[0-9]/g, '')).size, `${ev} ${i} is spoken, not flapped`).toBeGreaterThan(L[ev][i].length > 16 ? 3 : 1); }); } for (const ev of CRIES) { expect(J[ev]?.length, ev).toBeGreaterThan(1); J[ev].forEach(([, d], i) => expect(fits(J.lip[ev][i], d)).toBe(true)); } });
+  it('every chapter of the story has a mouth for every line', () => { for (const f of fs.readdirSync('public/audio').filter(x => /^story_.*json$/.test(x))) { const J = read(f.slice(0, -5)); expect(J.lip?.length, f).toBe(J.clips.length); J.clips.forEach((c: [number, number], i: number) => expect(fits(J.lip[i], c[1]), `${f} ${i}`).toBe(true)); } });
+});

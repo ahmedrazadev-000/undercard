@@ -11,7 +11,7 @@ export type HiddenId = 'h1' | 'h2' | 'h3' | 'h4' | 'h5';
 /** One contact of a move that strikes more than once. `at` counts frames from the first one. */
 export interface Blow { at: number; limb: Limb; damage: number; height: Height; push?: number; launch?: number; knockdown?: boolean; effect?: Move['effect']; slam?: boolean; crumple?: boolean; drain?: number; chip?: number }
 
-export type Element = 'smoke' | 'fire' | 'ice' | 'shock' | 'bolt' | 'stone' | 'shadow' | 'metal' | 'wind' | 'gravity' | 'sand' | 'gold';
+export type Element = 'smoke' | 'fire' | 'ice' | 'shock' | 'bolt' | 'stone' | 'shadow' | 'metal' | 'wind' | 'gravity' | 'sand' | 'gold' | 'plasma' | 'plume' | 'blood' | 'lava';
 export type SpawnKind = 'fireball' | 'trap' | 'firestorm' | 'icewave' | 'quake' | 'flurry' | 'bolts' | 'shade' | 'pull' | 'orbit' | 'colosso' | 'wall' | 'well' | 'zero' | 'storm';
 export interface Move {
   id: MoveId; name: string; clip: string; input: string;
@@ -50,7 +50,7 @@ export type StateId = 'gone' | 'reign' | 'idle' | 'walkF' | 'walkB' | 'side' | '
 export interface FighterState {
   x: number; z: number; y: number; vx: number; vz: number; vy: number; fx: number; fz: number;
   st: StateId; f: number; move: MoveId | null; contact: number; dur: number; /** How the last blow is taken: picks the reaction. */ hitKind: 'high' | 'mid' | 'light' | 'heavy' | 'body' | 'low'; /** Knocked out by a hook or a kick: turns while falling. */ spin: boolean; crouching: boolean; sideDir: number; jumpDir: number;
-  hp: number; meter: number; cd1: number; cd2: number; burn: number; slow: number; shock: number; heavy: number; haste: number; armored: boolean; grab: MoveId; rage: number; rageUsed: boolean; ultUsed: boolean;
+  hp: number; meter: number; cd1: number; cd2: number; burn: number; slow: number; shock: number; heavy: number; haste: number; armored: boolean; grab: MoveId; rage: number; rageUsed: boolean; /** Frames for which a press of the rage button is still remembered. */ wantRage: number; ultUsed: boolean;
   combo: number; comboDamage: number; juggle: number; invuln: number; wins: number;
   prev: InputBits; buf: number; bufMove: MoveId | null; tapF: number; tapB: number; /** Frames left in which the other punch button still turns this one into a throw. */ lpT: number; rpT: number; clipT: number; /** The last few attacks thrown, newest first, and how predictable the current one is (0 = fresh). */ recent: MoveId[]; stale: number; /** 100 is fresh, 0 is gasping. Swinging costs breath, everything else gives it back. */ breath: number; /** Presses waiting behind the first one. */ next: MoveId[]; /** The last few buttons and when they went down. */ log: [string, number][]; /** Frame of the last tap back. */ back: number; /** Last blow of a multi-hit move that has already connected. */ blow: number; /** Frames until each hidden move is ready again. */ hcd: number[]; /** The blade is in the hand, not on the back. */ sword: boolean; /** Boss only: what the body shows during a great power. */ act?: { clip: string; t: number };
 }
@@ -60,7 +60,7 @@ export type FightEvent =
   | { t: 'secret'; p: 0 | 1; move: MoveId } | { t: 'film'; p: 0 | 1 } | { t: 'filmHit'; p: 0 | 1; n: number; dmg: number; last: boolean } | { t: 'filmEnd'; p: 0 | 1 } | { t: 'draw'; p: 0 | 1 } | { t: 'sheathe'; p: 0 | 1 } | { t: 'veil'; p: 0 | 1; x: number; z: number; out: boolean } | { t: 'clash'; p: 0 | 1; x: number; y: number; z: number }
   | { t: 'block'; p: 0 | 1; x: number; y: number; z: number; heavy: boolean } | { t: 'throwEscape' } | { t: 'stale'; p: 0 | 1 } | { t: 'winded'; p: 0 | 1 } | { t: 'cast'; p: 0 | 1; move: MoveId } | { t: 'super'; p: 0 | 1 }
   | { t: 'spawn'; kind: Projectile['kind']; x: number; z: number } | { t: 'burst'; kind: Projectile['kind']; x: number; z: number } | { t: 'land'; p: 0 | 1; hard: boolean } | { t: 'step'; p: 0 | 1 } | { t: 'jump'; p: 0 | 1 }
-  | { t: 'wall'; p: 0 | 1 } | { t: 'blink'; p: 0 | 1; x: number; z: number } | { t: 'parry'; p: 0 | 1 } | { t: 'armor'; p: 0 | 1 } | { t: 'reign'; id: ReignId; on: string; x: number; z: number; dx?: number; dz?: number } | { t: 'phase'; n: number } | { t: 'rise'; p: 0 | 1 } | { t: 'rage'; p: 0 | 1 } | { t: 'round'; n: number } | { t: 'fight' } | { t: 'ko'; winner: 0 | 1 | -1; perfect: boolean; timeout: boolean } | { t: 'match'; winner: 0 | 1 };
+  | { t: 'wall'; p: 0 | 1 } | { t: 'blink'; p: 0 | 1; x: number; z: number } | { t: 'parry'; p: 0 | 1 } | { t: 'armor'; p: 0 | 1 } | { t: 'reign'; id: ReignId; on: string; x: number; z: number; dx?: number; dz?: number } | { t: 'phase'; n: number } | { t: 'rise'; p: 0 | 1 } | { t: 'rage'; p: 0 | 1 } | { t: 'norage'; p: 0 | 1; used: boolean } | { t: 'round'; n: number } | { t: 'fight' } | { t: 'ko'; winner: 0 | 1 | -1; perfect: boolean; timeout: boolean } | { t: 'match'; winner: 0 | 1 };
 /** The long version of an ultimate, once it has truly connected: how long it runs, in frames, and when which share of its damage is dealt. */
 export interface FilmPlan { len: number; damage: number; beats: [number, number][] }
 export type Phase = 'intro' | 'fight' | 'roundEnd' | 'matchEnd';

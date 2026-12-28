@@ -1,4 +1,4 @@
-import { arm } from './hidden'; import type { FighterDef, Move, MoveId } from '../combat/types'; import { AHMED, CAMILLE, LIN, MATTEO, NADIA, THIAGO, VIKRAM } from './roster2';
+import { arm } from './hidden'; import type { FighterDef, Move, MoveId } from '../combat/types'; import { AHMED, CAMILLE, LIN, MATTEO, NADIA, THIAGO, VIKRAM } from './roster2'; import { DRAKOR, MAGNAR, TITAN, VORGA } from './roster3';
 
 const NORMALS: MoveId[] = ['special1', 'special2', 'ultimate'];
 type M = Omit<Move, 'id'>;
@@ -50,7 +50,7 @@ export const DORIAN: FighterDef = {
   id: 'dorian', body: 0.45, name: 'Dorian Kade', short: 'DORIAN', country: 'USA', age: 31, style: 'Boxing', element: 'shock', accent: '#f0c060', glow: 0xffc766,
   tagline: 'Twelve rounds. He has never needed all of them.',
   bio: 'Lost his licence for refusing to lose on purpose. When the Meridian surged under New York it left the punch in his hands and took the referee out of the room.',
-  health: 1000, attack: 1.06, defense: 1.05, walkF: 1.75, walkB: 1.45, dash: 5.6, stats: { speed: 5, power: 9, defence: 7, reach: 5 },
+  health: 1000, attack: 1.03, defense: 1.03, walkF: 1.75, walkB: 1.45, dash: 5.6, stats: { speed: 5, power: 9, defence: 7, reach: 5 },
   moves: set({
     lp: { name: 'Stiff jab', input: 'J', clip: 'lp', startup: 10, active: 2, recovery: 13, damage: 42, height: 'high', limb: 'handL', radius: .13, hitAdv: 8, blockAdv: 2, push: 1.5, lunge: .16, cancel: ['rp', 'lk', 'low', 'upper', ...NORMALS] },
     rp: { name: 'Straight right', input: 'K', clip: 'rp', startup: 14, active: 3, recovery: 21, damage: 76, height: 'high', limb: 'handR', radius: .14, hitAdv: 7, blockAdv: -5, push: 2.2, lunge: .24, cancel: ['lk', 'rk', 'low', ...NORMALS] },
@@ -87,6 +87,6 @@ export const SEOYEON: FighterDef = {
     ultimate: { name: 'Skybreaker', input: 'E', clip: 'ultimate', startup: 44, active: 4, recovery: 64, damage: 290, height: 'mid', radius: .72, hitAdv: 0, blockAdv: -10, push: 4, lunge: 0, cost: 100, chip: 40, spawn: 'bolts', launch: 7, heavy: true },
   }),
 };
-/** The ten who were invited. The boss is kept apart: he is met, not chosen, until he has been beaten once. */
-export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON, MATTEO, CAMILLE, VIKRAM, THIAGO, LIN, NADIA].map(arm), BOSS = arm(AHMED);
+/** The ten who were invited, and the four who came anyway. The boss is kept apart: he is met, not chosen, until he has been beaten once. */
+export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON, MATTEO, CAMILLE, VIKRAM, THIAGO, LIN, NADIA, TITAN, VORGA, DRAKOR, MAGNAR].map(arm), BOSS = arm(AHMED);
 export const fighterById = (id: string) => (id === BOSS.id ? BOSS : ROSTER.find(f => f.id === id)) ?? ZARYAB;
