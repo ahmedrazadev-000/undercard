@@ -22,12 +22,14 @@ export const mainDone = (s: StorySave) => reached(MAIN, s) >= MAIN.fights.length
 export const chapterOpen = (c: Chapter, s: StorySave) => c.who !== 'ahmed' || mainDone(s);
 export const fightOpen = (c: Chapter, i: number, s: StorySave) => c.id === 'rivals' ? !(c.fights[i].a === 'ahmed' || c.fights[i].b === 'ahmed') || mainDone(s) : chapterOpen(c, s) && i <= reached(c, s);
 export const fightOf = (t: Tale) => chapter(t.ch).fights[t.i];
-export const sides = (t: Tale): [string, string] => { const f = fightOf(t); return t.side ? [f.b, f.a] : [f.a, f.b]; };
+/** Ahmed Raza belongs to the computer in every story, his own included: whoever stands across from him is the one who is played. */
+export const sides = (t: Tale): [string, string] => { const f = fightOf(t); return f.a !== 'ahmed' && (f.b === 'ahmed' || !t.side) ? [f.a, f.b] : [f.b, f.a]; };
+export const canSwap = (f: Fight) => f.a !== 'ahmed' && f.b !== 'ahmed';
 export const isLastStand = (t: Tale) => fightOf(t).tone === 'final' && sides(t)[1] === 'ahmed';
 /** The road gets steeper with every fight, and a little easier after every loss, so nobody is locked out of the ending. */
 export const storyLevel = (t: Tale, difficulty: number): AiLevel => { if (isLastStand(t)) return bossLevel(Math.max(0, difficulty - t.losses)); const step = t.ch === 'main' ? t.i * .8 : t.ch === 'rivals' ? 5 : 1.5 + t.i * 1.8; return ladder(Math.min(3, difficulty), Math.max(0, step - t.losses * 1.2)); };
 /** What is said after the bell, from the side of whoever won. */
-export const afterLines = (t: Tale): Line[] => { const f = fightOf(t); if (f.winb.length) return (t.won ? t.side : 1 - t.side) ? f.winb : f.win; return t.won ? f.win : f.lost; };
+export const afterLines = (t: Tale): Line[] => { const f = fightOf(t), first = (sides(t)[0] === f.a) === !!t.won; return first ? f.win : f.winb.length ? f.winb : f.lost; };
 export const placeName = (id: string) => arenaById(id).name;
 export const KIND = { main: 'Main Story', ep: 'Character Episode', rival: 'Rivalry Battle', special: 'Special Encounter' } as const;
 /** Every recording a chapter needs is one file. */

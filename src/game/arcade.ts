@@ -3,7 +3,7 @@ import { BOSS, ROSTER } from '../characters/roster'; import type { Move } from '
 export interface Run { /** Told as a story, with a prologue. */ story?: boolean; me: string; order: string[]; i: number; level: number; retries: number }
 export interface ArcadeSave { run: Run | null; cleared: string[]; bossSeen: boolean; bossBeaten: boolean }
 const KEY = 'undercard.arcade.v1', EMPTY: ArcadeSave = { run: null, cleared: [], bossSeen: false, bossBeaten: false };
-export const loadArcade = (): ArcadeSave => { try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...EMPTY }; } };
+export const loadArcade = (): ArcadeSave => { try { const s: ArcadeSave = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; /* A climb saved while Ahmed Raza could still be played is let go. */ return s.run?.me === BOSS.id ? { ...s, run: null } : s; } catch { return { ...EMPTY }; } };
 export const saveArcade = (s: ArcadeSave) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window: the climb lasts for this visit */ } };
 export const RIVAL: Record<string, string> = { zaryab: 'aya', aya: 'zaryab', dorian: 'matteo', matteo: 'dorian', seoyeon: 'vikram', vikram: 'seoyeon', nadia: 'camille', camille: 'nadia', thiago: 'lin', lin: 'thiago', ahmed: 'zaryab' };
 export const HOME: Record<string, string> = { zaryab: 'lahore', aya: 'snow', nadia: 'desert', lin: 'forest', thiago: 'beach', dorian: 'newyork', seoyeon: 'snow', camille: 'newyork', vikram: 'volcano', matteo: 'forest', ahmed: 'final' };

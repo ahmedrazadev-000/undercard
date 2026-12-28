@@ -1,0 +1,9 @@
+// Textures, compression and output of outfits: public/models/outfits/<fighter>-<n>.glb. usage: node tools/wardrobe/pack.mjs <workDir> <fighter-n ...>
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions'; import { prune, quantize, reorder, weld } from '@gltf-transform/functions'; import { MeshoptEncoder } from 'meshoptimizer'; import sharp from 'sharp'; import fs from 'node:fs';
+await MeshoptEncoder.ready; const [W, ...ids] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }), D = 'public/models/outfits'; fs.mkdirSync(D, { recursive: true });
+for (const id of ids) {
+  const doc = await io.read(`${W}/${id}.glb`), root = doc.getRoot(), tex = async (n, q, size) => doc.createTexture(n).setMimeType('image/webp').setImage(await sharp(`${W}/${id}_${n}.png`).resize(size, size).webp({ quality: q, smartSubsample: true }).toBuffer());
+  for (const m of root.listMaterials()) { const p = m.getName(), z = p === 'body' ? 1536 : 1024; m.setBaseColorTexture(await tex(p, 86, z)).setNormalTexture(await tex(p + '_n', 88, z)).setMetallicRoughnessTexture(await tex(p + '_orm', 84, z / 2)).setMetallicFactor(1).setRoughnessFactor(1); }
+  await doc.transform(weld(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizeNormal: 10, quantizeWeight: 8, pattern: /^(NORMAL|TEXCOORD_\d|JOINTS_\d|WEIGHTS_\d)$/, patternTargets: /^$/ }), reorder({ encoder: MeshoptEncoder, target: 'performance' })); doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
+  await io.write(`${D}/${id}.glb`, doc); console.log(id, (fs.statSync(`${D}/${id}.glb`).size / 1e6).toFixed(2), 'MB', root.listMeshes().map(m => m.getName() + ' ' + m.listPrimitives().reduce((s, p) => s + p.getIndices().getCount() / 3, 0)).join(', '));
+}

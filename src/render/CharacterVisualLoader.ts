@@ -11,6 +11,7 @@ export function complete(own: T.AnimationClip[], want: string[], shared: Partial
 export class CharacterVisualLoader {
   private clips: Partial<Record<Shared, Promise<T.AnimationClip | null>>> = {}; /** Fighters shown with a borrowed body. */ borrowed: string[] = [];
   constructor(private read: Read, private parse: Parse, private warn: (path: string) => void, private have: Set<string> = HAVE) { }
+  there(path: string) { return this.have.has(path); }
   private file(path: string) { return this.read(path).then(this.parse); }
   private shared(n: Shared) { return this.clips[n] ??= !this.have.has(`models/animations/${n}.glb`) ? Promise.resolve(null) : this.file(`models/animations/${n}.glb`).then(g => g.animations[0] ?? null).catch(() => { this.warn(`models/animations/${n}.glb`); return null; }); }
   /** The fighter's own model if there is one, otherwise a borrowed body, so a match can always be played. `tracks` is the fighter's own move data and stays in charge of every hit. */

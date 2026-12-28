@@ -187,11 +187,14 @@ def shoes(top):
                     dt = np.abs((th - th[i] + np.pi) % (2 * np.pi) - np.pi); g_ = np.exp(-(dt / .32) ** 2 - ((h - h[i]) / .013) ** 2); near = g_ > .10; R2[i] = (g_[near] * np.maximum(r[near], np.percentile(r[near], 72))).sum() / g_[near].sum()
                 rn = np.maximum(r * .55 + R2 * .45, R2) + .005; A2 = A.copy(); A2[:, o] = cen + d / r[:, None] * rn[:, None]; V[K] = A2
             fade = 1 - sm(P[idv][:, 1], top - .02, top + .01); V[:, 1] = np.maximum(V[:, 1], .001); q["P"][idv] = P[idv] * (1 - fade[:, None]) + V * fade[:, None]
+BARE = os.environ.get("BARE")      # write the naked body for tools/wardrobe.py instead of the finished fighter
+if BARE: shoes = lambda t: None; PANTS_ON = False
+else: PANTS_ON = True
 if WHO == "dorian": shoes(.27)
 if WHO == "seoyeon": shoes(.13)
 if WHO in ("matteo", "vikram", "ahmed", "camille"): shoes(.30)
 if WHO in ("lin", "nadia"): shoes(.12)
-if WHO == "ahmed":      # heavy boots: the toes are smoothed into one cap, then the whole foot grows outwards and forwards
+if WHO == "ahmed" and not BARE:      # heavy boots: the toes are smoothed into one cap, then the whole foot grows outwards and forwards
     for q in prims:
         if "body" not in q["mat"]: continue
         w_ = q["weld"]; n_ = q["adj"].shape[0]; P = q["P"]; cnt = np.bincount(w_, minlength=n_)[:, None]; V = np.stack([np.bincount(w_, P[:, k], n_) for k in range(3)], 1) / cnt; F_ = np.zeros((n_, 1)); cen = np.zeros((n_, 3)); toe = np.zeros((n_, 1))
@@ -203,7 +206,7 @@ if WHO == "ahmed":      # heavy boots: the toes are smoothed into one cap, then 
             j = np.where((toe[:, 0] > .02) & (cen[:, 0] == jt[f"{s} Foot"][0]))[0]; z0 = jt[f"{s} Toe0"][2] - .035; dx = V[j, 0]; xa, xb = np.percentile(dx, [1, 99]); xm, hw = (xa + xb) / 2, (xb - xa) / 2 + .004; h_ = np.percentile(V[j, 1][V[j, 2] < z0 + .02], 97) - .012; zm = V[j, 2].max() - z0; e_ = (V[j] - [xm, .012, z0]) / [hw, max(h_, .03), zm]; e_[:, 1] = np.where(e_[:, 1] < 0, e_[:, 1] * 2.2, e_[:, 1]); rho = (np.abs(e_) ** 2.5).sum(1) ** (1 / 2.5) + 1e-6; tg = [xm, .012, z0] + (V[j] - [xm, .012, z0]) / rho[:, None]; k_ = sm(V[j, 2], z0, z0 + .03)[:, None] * .92; V[j] = V[j] * (1 - k_) + tg * k_
         N_ = L2(np.c_[V[:, 0] - cen[:, 0], (V[:, 1] - .045) * 1.0, (V[:, 2] - np.clip(V[:, 2], cen[:, 2] - .03, cen[:, 2] + .11))] + 1e-9); V = V + F_ * N_ * .020 + F_ * np.c_[0 * top0, 0 * top0, np.clip(V[:, 2] - cen[:, 2], -.05, .3) * .16] + toe * np.c_[0 * top0, sm(V[:, 1], .02, .05) * .010, 0 * top0]; V[:, 1] = np.where(F_[:, 0] > .3, np.maximum(V[:, 1], .001), V[:, 1]); q["P"] = P + (V - np.stack([np.bincount(w_, P[:, k], n_) for k in range(3)], 1) / cnt)[w_]
 PANTS = dict(vikram=(.012, .022, .020, .008), thiago=(.040, .030, .017, .006), ahmed=(.014, .036, .060, .026), lin=(.034, .028, .014, .006), nadia=(.014, .026, .014, .006))      # cloth standing off the leg at ankle, shin, thigh, hip
-if WHO in PANTS:
+if WHO in PANTS and PANTS_ON:
     for q in prims:
         if "body" not in q["mat"]: continue
         a0, a1, a2, a3 = PANTS[WHO]; x, y, z = q["P"].T; hy = jt["L Thigh"][1]; an = jt["L Foot"][1]; lw = np.clip(wsum(q, ["L Thigh", "R Thigh", "L Calf", "R Calf"]) * 1.4, 0, 1) * sm(y, an - .02, an + .015); lw = np.maximum(lw, wsum(q, ["Pelvis"]) * (1 - sm(y, hy + .02, hy + .10)))
@@ -215,7 +218,7 @@ if WHO == "vikram":      # alloy right arm: hard plates instead of muscle
         if "body" not in q["mat"]: continue
         for a, b, lo, hi in (("R UpperArm", "R Forearm", .10, 1.0), ("R Forearm", "R Hand", .0, .97)):
             A0, A1 = jt[a], jt[b]; ax_ = A1 - A0; Ln = np.linalg.norm(ax_); ax_ = ax_ / Ln; rr = q["P"] - A0; t = rr @ ax_ / Ln; w = wsum(q, [a]) * sm(t, lo, lo + .04); rad = rr - (t * Ln)[:, None] * ax_; d_ = np.linalg.norm(rad, axis=1); plate = (t * (4 if "Upper" in a else 5)) % 1; tgt = np.interp(t, [0, .25, .7, 1], [.072, .074, .066, .058] if "Upper" in a else [.064, .070, .058, .046]) + .006 * (plate > .10) - .006 * (plate <= .10); q["P"] = q["P"] + (np.clip(w, 0, 1) * (tgt - d_))[:, None] * L2(rad + 1e-9) * .85
-if WHO in ("zaryab", "dorian", "matteo"):   # loose fight shorts: a real cloth layer standing off the thigh
+if PANTS_ON and WHO in ("zaryab", "dorian", "matteo"):   # loose fight shorts: a real cloth layer standing off the thigh
     for q in prims:
         if "body" not in q["mat"]: continue
         UVv = q["UV"][:, 1]; UVu = q["UV"][:, 0]; col = (UVu < .305) | (UVu > .695); s = col * sm(UVv, .036, .046) * (1 - sm(UVv, .232, .238)); flare = np.interp(UVv, [.04, .10, .235], [.004, .014, .030] if WHO == 'zaryab' else ([.007, .022, .046] if WHO == 'dorian' else [.006, .010, .012])); x = q["P"][:, 0]; Lg = np.where(x > 0, jt["L Thigh"][0], jt["R Thigh"][0]); r = q["P"] - np.c_[Lg, q["P"][:, 1], np.full(len(x), jt["L Thigh"][2])]; inn = (np.sign(x) * r[:, 0] < 0) * .75; q["P"] = q["P"] + (s * flare * (1 - inn))[:, None] * L2(np.c_[r[:, 0], 0 * x, r[:, 2]] + 1e-9)
@@ -256,6 +259,10 @@ for q in prims:
 for q in prims:
     if "R0" in q: q["N"] = L2(acc_n[inv[q["o"]:q["o"] + len(q["P"])]] + 1e-12)
     else: q["N"] = L2(q["N"])
+if BARE:
+    W2 = W0.copy()
+    for k, a in enumerate(jn): W2[k][:3, 3] = j1[a] * SCALE
+    np.savez_compressed(BARE, scale=SCALE, jn=np.array(jn), jt=np.array([j1[a] for a in jn]), ibm=np.linalg.inv(W2), P=bq["P"], N=bq["N"], R0=bq["R0"], UV=bq["UV"], W=bq["W"], F=bq["F"], weld=bq["weld"], hP=hq["P"], hN=hq["N"], hW=hq["W"], hUV=hq["UV"], hF=hq["F"]); print("bare", len(bq["P"]), len(bq["F"])); sys.exit()
 # ---------- new skeleton rest pose ----------
 if SCALE != 1:
     for q in prims: q["P"] = q["P"] * SCALE; q["M"] = q["M"] * SCALE if q["M"] is not None else None
