@@ -91,3 +91,11 @@ After: 0 misses in 9,680 normal attacks at 0 to 1 m (upper 3 of 1,936, special 2
 - Hair strands: `tools/strands.py`, 2048 x 2048 per fighter, long fibres along the comb direction. Replaces square noise cells.
 - Hair, lashes and brows use alpha to coverage. Close-ups: 4x MSAA and at least 92% of the screen's own pixels, less only if the computer drops under 27 fps. Fights on Low: 2x MSAA and FSR 1.0 or cubic enlargement.
 - Portraits: path traced in Blender at 1200 x 1470, never enlarged from smaller pictures.
+
+## Overhaul of places, ground, legs and powers (28 Dec 2026)
+
+- **Engine:** stays on Three.js. Unreal Engine 5 would look better on a strong graphics card, but Lumen, Nanite and MetaHumans do not run on the owner's Intel UHD 620, cannot be played from a link, and would mean building the game again.
+- **Places:** scanned plants, rocks and ground from Poly Haven (CC0), cut down with `tools/scenery/pack.mjs`; photographed skies joined to computed land with `tools/scenery/pano.py`; distant trees are pictures of the same scans (`cards.mjs`, then `shade_cards.py`). Wind and blasts move the plants (`src/arenas/flora.ts`).
+- **Craters:** `src/arenas/crater.ts` bends the floor's own triangles. The same sums run for the bodies and stones, so they lie in the hole. Four strengths, at most six at once, and they close after some seconds.
+- **Legs:** feet are planted and step by inverse kinematics (`Avatar.stand`), and a hit moves hips, knees and the struck leg (`Avatar.stagger`). Hit tests and timings of the simulation did not change. Foot sliding, old to new: walking forward 210 to 22 cm, sidestep 90 to 13 cm, hit by a mid kick 105 to 4 cm.
+- **Powers:** glow fastened to the fists (`src/effects/fist.ts`), raymarched fire (`src/effects/blaze.ts`).
