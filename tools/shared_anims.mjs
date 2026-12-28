@@ -1,0 +1,8 @@
+// Writes the seven shared fighting clips, taken from Zaryab's own skeleton: public/models/animations/<name>.glb (bones and movement only). usage: node tools/shared_anims.mjs
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions'; import { prune, dedup, resample } from '@gltf-transform/functions'; import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'; import fs from 'node:fs';
+await MeshoptDecoder.ready; await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder }), D = 'public/models/animations'; fs.mkdirSync(D, { recursive: true });
+for (const [name, from] of Object.entries({ idle: 'idle', walk: 'walkF', punch: 'rp', kick: 'rk', block: 'block', hit: 'hitHigh', ko: 'knockdown' })) {
+  const doc = await io.read('public/models/fighters/zaryab.glb'), root = doc.getRoot(); for (const a of root.listAnimations()) if (a.getName() === from) a.setName(name); else { a.listSamplers().forEach(s => s.dispose()); a.listChannels().forEach(c => c.dispose()); a.dispose(); }
+  for (const n of root.listNodes()) { n.setMesh(null); n.setSkin(null); } for (const L of [root.listMeshes(), root.listSkins(), root.listMaterials(), root.listTextures()]) L.forEach(x => x.dispose());
+  await doc.transform(resample(), dedup(), prune({ keepLeaves: true })); doc.createExtension(EXTMeshoptCompression).setRequired(true); await io.write(`${D}/${name}.glb`, doc); console.log(name, (fs.statSync(`${D}/${name}.glb`).size / 1e3).toFixed(0), 'KB', root.listAnimations()[0].listChannels().length, 'channels');
+}

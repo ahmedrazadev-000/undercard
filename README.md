@@ -39,3 +39,14 @@ See `DEVELOPMENT_PLAN.md` for the architecture and roadmap, and `CREDITS.md` for
 - Close-ups: `impact` and `hitShot` in `src/game/engine.ts`. The fall of the boss: `lastBlow` and `fallCam`.
 - Sounds: `tools/secret_voice.py` (calls), `tools/monster.py` (the boss's roars and voice).
 - Measurements: `npx vitest run --config dev/bench/vitest.config.ts`. Tests: `tests/hidden.test.ts`, `node tests/hidden.mjs`.
+
+## Fighter models
+
+`src/characters/fighters.ts` lists every fighter's look: model file, scale, height offset, turn and aura colour. `src/render/CharacterVisualLoader.ts` loads it.
+
+- Models: `public/models/fighters/<id>.glb`
+- Shared clips: `public/models/animations/{idle,walk,punch,kick,block,hit,ko}.glb` (made by `node tools/shared_anims.mjs`)
+
+A model's own clips are always used first, because the hitboxes in `public/data/<id>_tracks.json` were measured on them. A shared clip only fills a move that the model does not bring. If a fighter's file is missing, or its skeleton does not match, the fighter borrows another body and can still be played.
+
+A replacement model needs a skinned body on the same skeleton: bone names start with `Bip01` (for example `Bip01_Head`), and the materials are called `body` and `head`. The list of files is read when the dev server or the build starts, so restart after adding one.

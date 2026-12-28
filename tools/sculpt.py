@@ -12,7 +12,7 @@ BUILDS = {
     "matteo": dict(shoulder=.054, arm=.24, fore=.27, neck=.27, delt=.033, bi=.021, tri=.024, brach=.017, trap=.043, pec=.033, lat=.043, back=.029, abs=.0034, obl=.021, waist=.028, glute=.018, quad=.026, ham=.018, calf=.020, thigh=.18, shin=.12, hand=.27, hip=.0),
     "vikram": dict(shoulder=.044, arm=.22, fore=.22, neck=.21, delt=.034, bi=.024, tri=.026, brach=.016, trap=.040, pec=.036, lat=.036, back=.024, abs=.0060, obl=.010, waist=.004, glute=.014, quad=.024, ham=.017, calf=.018, thigh=.12, shin=.08, hand=.10, hip=.0),
     "thiago": dict(shoulder=.030, arm=.14, fore=.13, neck=.12, delt=.033, bi=.022, tri=.022, brach=.012, trap=.026, pec=.024, lat=.034, back=.020, abs=.0092, obl=.006, waist=-.010, glute=.012, quad=.020, ham=.017, calf=.022, thigh=.05, shin=.05, hand=.05, hip=.0),
-    "ahmed": dict(shoulder=.102, arm=.46, fore=.46, neck=.40, delt=.070, bi=.052, tri=.056, brach=.034, trap=.064, pec=.090, lat=.096, back=.076, abs=.0125, obl=.046, waist=.052, glute=.026, quad=.044, ham=.036, calf=.036, thigh=.22, shin=.20, hand=.34, hip=.0),
+    "ahmed": dict(shoulder=.086, arm=.40, fore=.40, neck=.36, delt=.064, bi=.052, tri=.056, brach=.034, trap=.060, pec=.058, lat=.080, back=.060, abs=.0190, obl=.028, waist=.026, glute=.026, quad=.034, ham=.036, calf=.030, thigh=.14, shin=.20, hand=.34, hip=.0),
     "camille": dict(shoulder=.014, arm=.07, fore=.07, neck=.03, delt=.017, bi=.009, tri=.010, brach=.006, trap=.010, pec=.003, lat=.014, back=.009, abs=.0050, obl=.003, waist=-.008, glute=.004, quad=.009, ham=.008, calf=.016, thigh=-.03, shin=.04, hand=.01, hip=.0),
     "lin": dict(shoulder=.014, arm=.09, fore=.12, neck=.05, delt=.015, bi=.009, tri=.010, brach=.009, trap=.013, pec=.003, lat=.018, back=.013, abs=.0030, obl=.004, waist=-.003, glute=.006, quad=.012, ham=.010, calf=.016, thigh=.02, shin=.06, hand=.02, hip=.0),
     "nadia": dict(shoulder=.022, arm=.13, fore=.14, neck=.07, delt=.022, bi=.013, tri=.014, brach=.011, trap=.019, pec=.005, lat=.025, back=.015, abs=.0072, obl=.005, waist=-.004, glute=.008, quad=.015, ham=.012, calf=.017, thigh=.04, shin=.06, hand=.04, hip=.0),
@@ -191,7 +191,18 @@ if WHO == "dorian": shoes(.27)
 if WHO == "seoyeon": shoes(.13)
 if WHO in ("matteo", "vikram", "ahmed", "camille"): shoes(.30)
 if WHO in ("lin", "nadia"): shoes(.12)
-PANTS = dict(vikram=(.012, .022, .020, .008), thiago=(.040, .030, .017, .006), ahmed=(.010, .017, .020, .008), lin=(.034, .028, .014, .006), nadia=(.014, .026, .014, .006))      # cloth standing off the leg at ankle, shin, thigh, hip
+if WHO == "ahmed":      # heavy boots: the toes are smoothed into one cap, then the whole foot grows outwards and forwards
+    for q in prims:
+        if "body" not in q["mat"]: continue
+        w_ = q["weld"]; n_ = q["adj"].shape[0]; P = q["P"]; cnt = np.bincount(w_, minlength=n_)[:, None]; V = np.stack([np.bincount(w_, P[:, k], n_) for k in range(3)], 1) / cnt; F_ = np.zeros((n_, 1)); cen = np.zeros((n_, 3)); toe = np.zeros((n_, 1))
+        for s in "LR":
+            f = np.zeros(n_); np.maximum.at(f, w_, wsum(q, [f"{s} Foot", f"{s} Toe0"])); an = jt[f"{s} Foot"]; f = f * (1 - sm(V[:, 1], an[1] - .005, an[1] + .05)); hit = f > .3; cen[hit] = an; F_[:, 0] = np.maximum(F_[:, 0], f); toe[:, 0] = np.maximum(toe[:, 0], f * sm(V[:, 2], jt[f"{s} Toe0"][2] - .035, jt[f"{s} Toe0"][2] + .01))
+        top0 = V[:, 1].copy()
+        for _ in range(60): V = V + toe * .6 * ((q["adj"] @ V) - V)
+        for s in "LR":      # one round cap instead of a row of toes
+            j = np.where((toe[:, 0] > .02) & (cen[:, 0] == jt[f"{s} Foot"][0]))[0]; z0 = jt[f"{s} Toe0"][2] - .035; dx = V[j, 0]; xa, xb = np.percentile(dx, [1, 99]); xm, hw = (xa + xb) / 2, (xb - xa) / 2 + .004; h_ = np.percentile(V[j, 1][V[j, 2] < z0 + .02], 97) - .012; zm = V[j, 2].max() - z0; e_ = (V[j] - [xm, .012, z0]) / [hw, max(h_, .03), zm]; e_[:, 1] = np.where(e_[:, 1] < 0, e_[:, 1] * 2.2, e_[:, 1]); rho = (np.abs(e_) ** 2.5).sum(1) ** (1 / 2.5) + 1e-6; tg = [xm, .012, z0] + (V[j] - [xm, .012, z0]) / rho[:, None]; k_ = sm(V[j, 2], z0, z0 + .03)[:, None] * .92; V[j] = V[j] * (1 - k_) + tg * k_
+        N_ = L2(np.c_[V[:, 0] - cen[:, 0], (V[:, 1] - .045) * 1.0, (V[:, 2] - np.clip(V[:, 2], cen[:, 2] - .03, cen[:, 2] + .11))] + 1e-9); V = V + F_ * N_ * .020 + F_ * np.c_[0 * top0, 0 * top0, np.clip(V[:, 2] - cen[:, 2], -.05, .3) * .16] + toe * np.c_[0 * top0, sm(V[:, 1], .02, .05) * .010, 0 * top0]; V[:, 1] = np.where(F_[:, 0] > .3, np.maximum(V[:, 1], .001), V[:, 1]); q["P"] = P + (V - np.stack([np.bincount(w_, P[:, k], n_) for k in range(3)], 1) / cnt)[w_]
+PANTS = dict(vikram=(.012, .022, .020, .008), thiago=(.040, .030, .017, .006), ahmed=(.014, .036, .060, .026), lin=(.034, .028, .014, .006), nadia=(.014, .026, .014, .006))      # cloth standing off the leg at ankle, shin, thigh, hip
 if WHO in PANTS:
     for q in prims:
         if "body" not in q["mat"]: continue
@@ -224,7 +235,7 @@ if len(he):
     print("left", [np.round(bq["R0"][i], 3).tolist() for i in loose if min(np.linalg.norm(A_ + (B_ - A_) * np.clip(((bq["R0"][i] - A_) * (B_ - A_)).sum(1) / np.maximum(((B_ - A_) ** 2).sum(1), 1e-12), 0, 1)[:, None] - bq["R0"][i], axis=1)) >= .012]); print(WHO, "border points closed", moved, "of", len(loose))
 # ---------- a harder face: bone structure pushed out of the head. Metres, measured on the head before it is scaled ----------
 FACES = {
-    "ahmed": dict(brow=.0046, frown=.0030, cheek=.0040, hollow=.0036, jaw=.0056, chin=.0044, chinw=.0028, nose=.0016, temple=.0020, size=.0),
+    "ahmed": dict(brow=.0052, frown=.0036, cheek=.0052, hollow=.0056, jaw=.0062, chin=.0044, chinw=.0028, nose=.0016, temple=.0020, size=.0),
     "matteo": dict(brow=.0072, frown=.0040, cheek=.0050, hollow=.0030, jaw=.0095, chin=.0062, chinw=.0062, nose=.0022, temple=.0010, size=.085),
 }
 if WHO in FACES:
@@ -250,7 +261,7 @@ if SCALE != 1:
     for q in prims: q["P"] = q["P"] * SCALE; q["M"] = q["M"] * SCALE if q["M"] is not None else None
     j1 = {k: v * SCALE for k, v in j1.items()}
 if WHO == "ahmed":      # lacquer plates: smooth shells cut out of the body surface, so they bend with it and never float
-    from armour import fields
+    from armour import fields, spikes, GOLD_UV, STRAP_UV
     q = next(q for q in prims if "body" in q["mat"]); w_ = q["weld"]; m_ = w_.max() + 1; V = np.zeros((m_, 3)); V[w_] = q["P"]; Nv = np.zeros((m_, 3)); Nv[w_] = q["N"]; under = {}
     def bed(n_):
         if n_ in under: return under[n_]
@@ -268,7 +279,7 @@ if WHO == "ahmed":      # lacquer plates: smooth shells cut out of the body surf
         sup_ = RG((hs, gd), ext); rad = np.full(len(Q), 9.0)      # distance to the convex outline along each vertex's own direction
         for t_ in np.linspace(-1.2, 1.2, 49): b_ = (a_ + t_ + np.pi) % (2 * np.pi) - np.pi; rad = np.minimum(rad, sup_(np.c_[hh_, b_]) / np.cos(t_))
         n_ = np.c_[np.cos(a_), 0 * a_, np.sin(a_)]; return np.c_[n_[:, 0] * rad, Q[:, 1], c[1] + n_[:, 2] * rad], n_
-    skinp = q["P"]; add = dict(P=[], N=[], UV=[], W=[], F=[]); count = len(q["P"]); F0 = q["F"]
+    tops = {}; skinp = q["P"]; add = dict(P=[], N=[], UV=[], W=[], F=[]); count = len(q["P"]); F0 = q["F"]
     for name, (f, high, flare, soft) in fields(q["R0"]).items():
         base, Ns = bed(soft) if soft < 100 else wrapped(); fin = np.where(f < -.5, -1.0, f); inside = fin[F0] > 0; use = F0[inside.any(1) & (fin[F0] > -.5).all(1)]; cols = np.c_[base, Ns, q["UV"], q["W"], skinp, fin]; rows, faces, rim, memo = [], [], [], {}
         def vert(i, j=None):
@@ -291,7 +302,31 @@ if WHO == "ahmed":      # lacquer plates: smooth shells cut out of the body surf
         for k in range(2): np.add.at(side, [inn[t] for t in ed[:, k]], sn)
         side = L2(side + 1e-9); mid = np.array([out[f_].mean(0).mean(0)]); P_ = np.concatenate([out, out[top], low]); N_ = np.concatenate([on, side, side]); U_ = np.concatenate([uv_, uv_[top], uv_[top]]); Wt = np.concatenate([ww_, ww_[top], ww_[top]]); m1 = len(top); st = []
         for a, b in ed: a1, b1 = r0 + inn[a], r0 + inn[b]; a2, b2 = a1 + m1, b1 + m1; st += [(a1, a2, b1), (b1, a2, b2)]
-        st = np.array(st); fc = np.cross(P_[st[:, 1]] - P_[st[:, 0]], P_[st[:, 2]] - P_[st[:, 0]]); st = np.where(((fc * N_[st[:, 0]]).sum(1) < 0)[:, None], st[:, ::-1], st); add["P"].append(P_); add["N"].append(N_); add["UV"].append(U_); add["W"].append(Wt); add["F"].append(np.concatenate([f_, st]) + count); count += len(P_); print("  plate", name, len(f_) + len(st), "triangles")
+        st = np.array(st); fc = np.cross(P_[st[:, 1]] - P_[st[:, 0]], P_[st[:, 2]] - P_[st[:, 0]]); st = np.where(((fc * N_[st[:, 0]]).sum(1) < 0)[:, None], st[:, ::-1], st); add["P"].append(P_); add["N"].append(N_); add["UV"].append(U_); add["W"].append(Wt); add["F"].append(np.concatenate([f_, st]) + count); tops[name] = (out, on, ww_, R_[:, 6:6 + nu], None); count += len(P_); print("  plate", name, len(f_) + len(st), "triangles")
+    for name, score, rad, hgt in spikes(q["R0"]):      # studs: twelve-sided cones on a small collar, standing on the plate
+        i = np.argmin(score); out, on, ww_, uv_, _ = tops[name]; near = np.argsort(np.linalg.norm(out - (q["P"][i] + q["N"][i] * .02), axis=1))[:10]; c = out[near].mean(0); n0 = L2(on[near].mean(0)[None])[0]; w0 = ww_[near[0]]; t1 = L2(np.cross(n0, [0, 1, .1])[None])[0]; t2 = np.cross(n0, t1); a_ = np.arange(12) / 12 * 2 * np.pi; ring = np.cos(a_)[:, None] * t1 + np.sin(a_)[:, None] * t2; k_ = SCALE
+        rings = [(1.28, -.004), (1.28, .004), (1.0, .0065), (.62, .0065 + hgt * .40), (.05, .0065 + hgt)]; P_, N_, F_ = [], [], []
+        for a, b in zip(rings, rings[1:]):
+            o_ = len(P_) * 12; slope = np.array([(b[1] - a[1]), (a[0] - b[0]) * rad]); slope = slope / np.linalg.norm(slope); nn = ring * slope[0] + n0 * slope[1]
+            for q_ in (a, b): P_.append(c + (ring * rad * q_[0] + n0 * q_[1]) * k_); N_.append(nn)
+            for i_ in range(12): j_ = (i_ + 1) % 12; F_ += [(o_ + i_, o_ + j_, o_ + 12 + i_), (o_ + j_, o_ + 12 + j_, o_ + 12 + i_)]
+        P_, N_, F_ = np.concatenate(P_), np.concatenate(N_), np.array(F_); fc = np.cross(P_[F_[:, 1]] - P_[F_[:, 0]], P_[F_[:, 2]] - P_[F_[:, 0]]); F_ = np.where(((fc * N_[F_[:, 0]]).sum(1) < 0)[:, None], F_[:, ::-1], F_)
+        U_ = np.zeros((len(P_), q["UV"].shape[1])); sp_ = np.repeat(np.linspace(.006, .024, len(P_) // 12), 12)[:, None]; U_[:, :2] = np.array(GOLD_UV) + np.tile(np.c_[np.cos(a_), np.sin(a_)], (len(P_) // 12, 1)) * sp_; add["P"].append(P_); add["N"].append(N_); add["UV"].append(U_); add["W"].append(np.repeat(w0[None], len(P_), 0)); add["F"].append(F_ + count); count += len(P_)
+    def belt_loop():      # one broad belt from the armoured shoulder, over the chest and back, under the other arm. It spans hollows like real leather, and it crosses the seam between head and body, so it is built on its own.
+        hq = next(p for p in prims if "head" in p["mat"]); no_arm = [k for k, a in enumerate(jn) if any(t in a for t in ("UpperArm", "Forearm", "Hand", "Finger"))]; hk = hq["R0"][:, 1] < 1.52; A = np.concatenate([q["P"], hq["P"][hk]]) / SCALE; Wa = np.concatenate([q["W"], hq["W"][hk]]); ok = Wa[:, no_arm].sum(1) < .45; A, Wa = A[ok], Wa[ok]
+        nrm = L2(np.array([[.66, 1, 0]]))[0]; e1 = np.array([nrm[1], -nrm[0], 0]); e3 = np.array([0, 0, 1.]); off_ = A @ nrm - 1.392 * nrm[1]; slab = np.abs(off_) < .05; c0 = np.array([-.015, 1.392 + .66 * .015, np.median(A[slab][:, 2])]); M_ = 112; ph = np.arange(M_) / M_ * 2 * np.pi; D_ = np.c_[np.cos(ph), np.sin(ph)]; S_ = np.linspace(-.026, .026, 6); rad = []
+        for s_ in S_:
+            k = np.abs(off_ - s_) < .010; pl = np.c_[(A[k] - c0) @ e1, (A[k] - c0) @ e3]; sup_ = (pl @ D_.T).max(0); r_ = np.full(M_, 9.0)
+            for t in range(-26, 27): r_ = np.minimum(r_, np.roll(sup_, -t) / np.cos(t / M_ * 2 * np.pi))
+            for _ in range(3): r_ = .25 * np.roll(r_, 1) + .5 * r_ + .25 * np.roll(r_, -1)
+            rad.append(r_)
+        rad = np.array(rad); rad = rad * .5 + rad.max(0) * .5; bow = np.array([.0045, .008, .009, .009, .008, .0045]); grid = c0 + (rad + bow[:, None])[..., None] * (D_[:, :1] * e1 + D_[:, 1:] * e3)[None] + S_[:, None, None] * nrm; inn_ = grid[[0, -1]] - .016 * (D_[:, :1] * e1 + D_[:, 1:] * e3)[None]; G_ = np.concatenate([inn_[:1], grid[:1], grid, grid[-1:], inn_[1:]]); G_ = np.concatenate([G_, G_[:, :1]], 1); nr, nc = G_.shape[:2]
+        du_ = np.gradient(G_, axis=1); du_[:, 0] = du_[:, -1] = (G_[:, 1] - G_[:, -2]); dv_ = np.gradient(G_, axis=0); dv_[0] = dv_[1] = G_[1] - G_[0]; dv_[-1] = dv_[-2] = G_[-1] - G_[-2]; dv_[2] = G_[3] - G_[2]; dv_[-3] = G_[-3] - G_[-4]; Ng = L2(np.cross(du_, dv_).reshape(-1, 3)); outw = np.concatenate([D_, D_[:1]]); ref = (outw[:, :1] * e1 + outw[:, 1:] * e3)[None].repeat(nr, 0).reshape(-1, 3); sg_ = np.sign((Ng.reshape(nr, nc, 3)[4] * ref.reshape(nr, nc, 3)[4]).sum()); Ng = Ng * sg_
+        u0, u1, v0, v1 = STRAP_UV; vt = np.array([.01, .02, .02, .2, .4, .6, .8, .98, .98, .99]); t_ = np.arange(nc) / (nc - 1) * 6; UVg = []; Pg, Nn, Fg = [], [], []; Pf, Nf = G_.reshape(nr, nc, 3), Ng.reshape(nr, nc, 3); from scipy.spatial import cKDTree; tr_ = cKDTree(A); cnt = 0
+        for i_ in range(6):      # six lengths, each with the whole tile
+            j0 = round(i_ * (nc - 1) / 6); j1_ = round((i_ + 1) * (nc - 1) / 6); m_ = j1_ - j0 + 1; Pg.append(Pf[:, j0:j1_ + 1].reshape(-1, 3)); Nn.append(Nf[:, j0:j1_ + 1].reshape(-1, 3)); uu_, vv_ = np.meshgrid(np.linspace(0, 1, m_), vt); UVg.append(np.c_[(u0 + (u1 - u0) * uu_).ravel(), (v0 + (v1 - v0) * vv_).ravel()]); ii = (np.arange(nr - 1)[:, None] * m_ + np.arange(m_ - 1)).ravel() + cnt; Fg.append(np.concatenate([np.c_[ii, ii + 1, ii + m_], np.c_[ii + 1, ii + m_ + 1, ii + m_]])); cnt += nr * m_
+        Pg, Nn, UVg, Fg = map(np.concatenate, (Pg, Nn, UVg, Fg)); fc = np.cross(Pg[Fg[:, 1]] - Pg[Fg[:, 0]], Pg[Fg[:, 2]] - Pg[Fg[:, 0]]); Fg = np.where(((fc * Nn[Fg[:, 0]]).sum(1) < 0)[:, None], Fg[:, ::-1], Fg); dd, ni = tr_.query(Pg, k=24); wt = (1 / (dd + .01))[..., None]; Wg = (Wa[ni] * wt).sum(1) / wt.sum(1); return Pg * SCALE, Nn, UVg, Wg, Fg
+    P_, N_, uv2, Wt, F_ = belt_loop(); U_ = np.zeros((len(P_), q["UV"].shape[1])); U_[:, :2] = uv2; add["P"].append(P_); add["N"].append(N_); add["UV"].append(U_); add["W"].append(Wt); add["F"].append(F_ + count); count += len(P_); print("  shoulder belt", len(F_), "triangles")
     q["bare"] = dict(R0=q["R0"], UV=q["UV"], W=q["W"], F=q["F"], P=q["P"])
     for k in ("P", "N", "UV", "W", "F"): q[k] = np.concatenate([q[k]] + add[k])
 if WHO == "ahmed":      # spiky hair, fixed to the skull

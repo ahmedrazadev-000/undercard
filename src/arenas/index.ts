@@ -9,6 +9,6 @@ export const ARENAS: ArenaInfo[] = [
   { id: 'snow', name: 'Mountain', line: 'A shrine above the clouds', music: 'battle', air: { wind: .85, murmur: .20 }, tex: SCENERY.snow, make: (a, q) => new Snow(a, q) },
   { id: 'volcano', name: 'Volcano', line: 'Nobody comes here to watch', music: 'ny', air: { lava: .95, wind: .25 }, tex: SCENERY.volcano, make: (a, q) => new Volcano(a, q) },
   { id: 'beach', name: 'Beach', line: 'White sand, warm water, no mercy', music: 'battle', air: { waves: .95, murmur: .26 }, tex: SCENERY.beach, make: (a, q) => new Beach(a, q) },
-  { id: 'final', name: 'The last rooftop', line: 'Every lantern out but one', music: 'ny', air: { wind: .5 }, hidden: true, tex: [], make: (a, q) => { const x = new LahoreRooftop(a, q); x.mood = { key: [0xffe2b8, 3.7], rim: [0xffb638, 3.4], hemi: [0x5a6490, 0x2a1a14, .95], fog: [0x0b0a14, .016], exposure: 1.30, env: .50, fill: [0xb9c4ff, 1.35] }; x.tint.setRGB(.96, .92, .98); return x; } },
+  { id: 'final', name: 'The last rooftop', line: 'Every lantern out but one', music: 'ny', air: { wind: .5 }, hidden: true, tex: [], make: (a, q) => { const x = new LahoreRooftop(a, q); x.mood = { key: [0xffd9a4, 3.6], rim: [0xffb030, 4.2], hemi: [0x5f5f9c, 0x2e1c14, .95], fog: [0x3a2440, .0088], exposure: 1.30, env: .50, fill: [0xa9b0f6, 1.35] }; x.tint.setRGB(.96, .92, .98); return x; } },
 ];
 export const arenaById = (id: string) => ARENAS.find(x => x.id === id) ?? ARENAS[0];
