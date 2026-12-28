@@ -38,7 +38,7 @@ export function photoSky(a: Assets, name: string, wind: { value: number }, drift
 vec3 dec(vec3 c){c*=c;return c/max(vec3(1.)-c,vec3(.004));}vec3 pn(vec2 q){return dec(textureLod(uP,q,0.).rgb);}
 void main(){vec3 v=normalize(d);float az=atan(v.z,v.x)/6.2831853;az=az<0.?az+1.:az;float el=asin(clamp(v.y,-1.,1.))*57.29578;vec3 lo=dec(textureLod(uS,vec2(az,el/180.+.5),0.).rgb),o=lo;
 if(el<63.){vec2 q=vec2(az,(el+4.)/67.5);float land=texture2D(uR,vec2(az,.5)).r*127.5*.5+1.;float f=smoothstep(land+.6,land+7.,el)*${(.0024 * drift).toFixed(5)};vec2 w=vec2(-1.,.12)*f;float a=fract(uT*.021),b=fract(uT*.021+.5),k=abs(a*2.-1.);vec3 h=mix(pn(q+w*(a-.5)),pn(q+w*(b-.5)),k);o=mix(h,lo,smoothstep(57.,62.5,el));}
-o*=uTint*${gain.toFixed(3)};o=o/(1.+o*.42);o+=vec3(.55,.62,.95)*uF*.42*smoothstep(-.1,.35,v.y);gl_FragColor=vec4(o,1.);
+o*=uTint*${gain.toFixed(3)};o=mix(o,.62+.50*(1.-exp(-(o-.62)/.50)),step(vec3(.62),o));o+=vec3(.55,.62,.95)*uF*.42*smoothstep(-.1,.35,v.y);gl_FragColor=vec4(o,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
