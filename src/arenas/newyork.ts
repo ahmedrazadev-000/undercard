@@ -3,7 +3,7 @@ const S = 13;
 /** A city roof on a clear night, the tar still shining from an earlier shower: water tower, lit skylight, steam vents, a painted sign and an invented skyline. */
 export class NewYorkRooftop extends ArenaBase {
   mood: Mood = { key: [0xdde8ff, 2.9], rim: [0xffbe8a, 1.5], hemi: [0x5f7196, 0x33241f, .72], fog: [0x141a26, .0085], exposure: 1.30, env: 1.0, fill: [0xdfe6ff, 1.15], own: true };
-  private sky!: T.ShaderMaterial; private fans: T.Object3D[] = []; private train!: T.Group; private sign!: T.MeshBasicMaterial; private neon: T.MeshBasicMaterial[] = []; private neonC: T.Color[] = []; private skyl!: T.MeshBasicMaterial; private beacon!: T.MeshBasicMaterial;
+   private fans: T.Object3D[] = []; private train!: T.Group; private sign!: T.MeshBasicMaterial; private neon: T.MeshBasicMaterial[] = []; private neonC: T.Color[] = []; private skyl!: T.MeshBasicMaterial; private beacon!: T.MeshBasicMaterial;
   constructor(a: Assets, q: Quality) {
     super(a); this.embers = false; this.prop = 'crate';
     const M = { brick: this.pbr('brick', q, .8, { color: 0x9a7f78 }), roof: this.pbr('roof', q, 1, { color: 0xb8bcc6, name: 'keep' }), stone: new T.MeshStandardMaterial({ color: 0x5b5a5c, roughness: .75 }), wood: new T.MeshStandardMaterial({ color: 0x4a3526, roughness: .8 }), metal: new T.MeshStandardMaterial({ color: 0x6d747c, roughness: .42, metalness: .85 }), rust: new T.MeshStandardMaterial({ color: 0x5a3223, roughness: .8, metalness: .3 }), dark: new T.MeshStandardMaterial({ color: 0x101216, roughness: .6 }), hot: new T.MeshBasicMaterial({ color: new T.Color(2.4, 1.2, .45) }), lamp: new T.MeshBasicMaterial({ color: new T.Color(3.0, 3.1, 3.3) }) };

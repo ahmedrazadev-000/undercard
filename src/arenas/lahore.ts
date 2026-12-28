@@ -2,7 +2,7 @@ import * as T from 'three'; import { mergeGeometries } from 'three/addons/utils/
 
 export class LahoreRooftop extends ArenaBase {
   mood: Mood = { key: [0xffd6a0, 2.55], rim: [0xffb45e, 2.30], hemi: [0x7f86b8, 0x5e3a26, .62], fog: [0x2c1a18, .0068], exposure: 1.18, env: .55, fill: [0xb4bcf0, .80] };
-  private kites: T.Mesh[] = []; private kiteLine: { x: number; y: number; z: number; p: number }[] = []; private sky: T.ShaderMaterial; private bulbs: T.MeshBasicMaterial;
+  private kites: T.Mesh[] = []; private kiteLine: { x: number; y: number; z: number; p: number }[] = [];  private bulbs: T.MeshBasicMaterial;
   constructor(a: Assets, q: Quality) {
     super(a);
     const tex = (n: string, rep = 1, srgb = false) => { const t = a.textures[n].clone(); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = q === 'low' ? 2 : 8; if (srgb) t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t; };
