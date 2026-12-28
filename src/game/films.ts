@@ -61,6 +61,8 @@ const TMP = new T.Vector3();
 export const every = (t0: number, t1: number, gap: number, fn: (F: Film, i: number) => void): [number, (F: Film) => void][] => Array.from({ length: Math.max(1, Math.floor((t1 - t0) / gap)) }, (_, i) => [t0 + i * gap, (F: Film) => fn(F, i)]);
 const sort = (c: Script): Script => { c.cues.sort((a, b) => a[0] - b[0]); c.acts.sort((a, b) => a.t - b.t); return c; }, R = (a: number, b: number) => a + Math.random() * (b - a);
 const FIRE = 0xff5a14, ICE = 0x7fd8ff, SHOCK = 0xffc04a, BOLT = 0x9a6bff, STEEL = 0xc8e0ff, BLOOD = 0xd01c48, METAL = 0xff7a28, WIND = 0x58f0a0, GRAV = 0x3fd8e8, SAND = 0xf0a838, GOLD = 0xffa81e;
+/** The sky each of them calls up, so that it can be made ready before the fight. */
+export const SKY_OF: Record<string, Sky> = { zaryab: 'comets', aya: 'aurora', dorian: 'hole', seoyeon: 'storm', matteo: 'cut', camille: 'eclipse', vikram: 'halo', thiago: 'vortex', lin: 'lens', nadia: 'sand', ahmed: 'split' };
 /** Eleven endings to an argument. No two share a sky, a rhythm or a last image. */
 export const SCRIPTS: Record<string, () => Script> = {
   // fire is called down from the sky onto one rooftop

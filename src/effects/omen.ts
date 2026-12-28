@@ -49,6 +49,7 @@ export class Omen {
       case 'broken': F.puff('gold', { x, y: 1.4, z }, 40, 4); this.charging = 0; F.hitPulse = 1.4; break;
       case 'end': R.dim(F.lasting ? .30 : 0, 0xffb050); R.sky(F.lasting ? 'split' : null, GOLD, F.yaw, .55, 1.2); this.charging = 0; break; }
   }
+  /** Same idea as in Ruin.warm. */ warm() { const L = [this.spots[0], this.line, this.head, this.tail].map(m => [m, m.scale.clone()] as const); L.forEach(([m]) => { m.visible = true; m.scale.setScalar(.0001); }); return () => L.forEach(([m, c]) => { m.visible = false; m.scale.copy(c); }); }
   clear() { this.charging = 0; this.update(0, null); }
 }
 const V = new T.Vector3();

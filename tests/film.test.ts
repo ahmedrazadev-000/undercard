@@ -14,3 +14,5 @@ describe('ultimates in full', () => {
   it('the boss still gets his second bell when a film brings him down', () => { const s = start(1, true); s.a[0].wins = 1; s.a[1].hp = 50; s.a[1].x = .75; expect(land(s)).toBe(true); while (s.cinema) s.step(0, 0); expect(s.a[1].hp).toBeGreaterThan(0); });
   it('without films nothing changes', () => { const f = ALL[0], o = ALL[1], s = new FightSim([f, o], [T[f.id], T[o.id]], {}); while (s.phase !== 'fight') s.step(0, 0); s.a[0].x = -.7; s.a[1].x = .7; s.a[0].meter = 100; s.step(I.ULT, 0); for (let i = 0; i < 260; i++) { s.step(0, 0); expect(s.cinema).toBeNull(); } });
 });
+import { freeKeys, DEFAULT_KEYS } from '../src/game/settings';
+it('a new action never takes a key the player already uses', () => { const { STANCE, ...old } = DEFAULT_KEYS; expect(freeKeys(old).STANCE).toBe(STANCE); const own = freeKeys({ ...old, RK: 'KeyF' }); expect(own.RK).toBe('KeyF'); expect(own.STANCE).not.toBe('KeyF'); expect(new Set(Object.values(own)).size).toBe(Object.keys(own).length); });
