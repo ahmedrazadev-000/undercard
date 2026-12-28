@@ -1,5 +1,5 @@
 import { I, type InputBits, type Move, type MoveId } from '../combat/types';
-import type { FightSim } from '../combat/sim'; import { HIDDEN, STEPS } from '../characters/hidden';
+import type { FightSim } from '../combat/sim'; import { threat } from '../combat/reign'; import { HIDDEN, STEPS } from '../characters/hidden';
 
 export interface AiLevel { name: string; /** Frames before it notices what you did. */ delay: number; block: number; lowRead: number; attack: number; combo: number; special: number; tech: number; idle: number; /** Hits back after a blocked or missed attack. */ punish: number; /** Notices habits and prepares the answer. */ read: number; /** Attacks someone who is getting up or hiding behind a guard. */ press: number }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -18,7 +18,7 @@ interface Way { poke: number; upper: number; low: number; kick: number; cross: n
 const W = (w: Partial<Way>): Way => ({ poke: 30, upper: 13, low: 13, kick: 12, cross: 10, grab: 8, big: 10, push: 1, guard: 1, step: 1, far: 1, ...w });
 export const WAY: Record<string, Way> = {
   zaryab: W({ poke: 38, big: 16, push: 1.35, guard: .8 }), aya: W({ poke: 24, low: 16, push: .75, guard: 1.2, far: 1.5 }), dorian: W({ poke: 46, cross: 18, low: 6, push: 1.25, step: .6 }), seoyeon: W({ kick: 24, big: 18, low: 16, poke: 16, step: 1.4 }),
-  matteo: W({ grab: 26, poke: 20, upper: 16, push: 1.1, step: .5 }), camille: W({ low: 24, kick: 18, step: 1.9, poke: 22 }), vikram: W({ cross: 22, upper: 18, poke: 26, step: .6 }), thiago: W({ low: 24, kick: 20, big: 16, poke: 14, step: 1.6 }),
+  matteo: W({ poke: 24, low: 20, upper: 15, cross: 16, push: 1.05, guard: .95, step: 1.8, far: 1.4 }), camille: W({ low: 24, kick: 18, step: 1.9, poke: 22 }), vikram: W({ cross: 22, upper: 18, poke: 26, step: .6 }), thiago: W({ low: 24, kick: 20, big: 16, poke: 14, step: 1.6 }),
   lin: W({ poke: 24, upper: 16, push: .7, guard: 1.15 }), nadia: W({ low: 20, poke: 24, push: .8, far: 1.7 }), ahmed: W({ upper: 16, low: 14, grab: 11, push: 1.15 }),
 };
 interface Snap { move: MoveId | null; st: string; f: number; d: number; y: number; m: Move | null }
@@ -28,7 +28,7 @@ type Step = [InputBits, number];
 export class AiController {
   private seen: Snap[] = []; private plan: Step[] = []; private seed: number; private guard = 0; private guardLow = false; private judged = -99; private habits: MoveId[] = []; private wait = 0; private owed = 0; private felt = false; private route: MoveId[] = []; private guardy = 0; private rush = 0; private duck = 0; private expect: Move | null = null; private expectT = 0; private oki = false; private count: Record<string, number> = {};
   /** Boss: remembers the whole match and needs fewer repeats before he answers. */ study = false;
-  private hush = 200; /** Which hidden moves it has thrown, newest first, so it does not repeat itself. */ private used: string[] = [];
+  private feared = -1; private hush = 200; /** Which hidden moves it has thrown, newest first, so it does not repeat itself. */ private used: string[] = [];
   constructor(private p: 0 | 1, public level: AiLevel, seed = 1) { this.seed = seed >>> 0 || 1; }
   private rnd() { let t = (this.seed += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   private do(...s: Step[]) { for (const [b, n] of s) this.plan.push([b, n]); }
@@ -48,11 +48,14 @@ export class AiController {
   /** What it presses. It finishes a step before it goes the other way, so it never twitches back and forth. */
   next(sim: FightSim): InputBits { const b = this.think(sim), m = b & 15; if (!m || b & ~(15 | I.DASH) || sim.phase !== 'fight') return b; if (m !== this.way && sim.frame - this.wayT < 16 && !(b & I.DASH)) return 0; this.way = m; this.wayT = sim.frame; return b; }
   private think(sim: FightSim): InputBits {
-    const p = this.p, me = sim.a[p], op = sim.a[1 - p], def = sim.defs[p], od = sim.defs[1 - p], L = this.level, d = sim.dist(), way = WAY[def.id] ?? WAY.ahmed;
+    const p = this.p, me = sim.a[p], op = sim.a[1 - p], def = sim.defs[p], od = sim.defs[1 - p], L = this.level, d = sim.dist() - (me.sword ? .34 : 0), way = WAY[def.id] ?? WAY.ahmed;
     this.seen.push({ move: op.move, st: op.st, f: op.f, d, y: op.y, m: op.move ? od.moves[op.move] : null }); if (this.seen.length > 44) this.seen.shift(); const s = this.seen[Math.max(0, this.seen.length - 1 - L.delay)]; if (sim.phase !== 'fight') { this.plan = []; this.guard = this.wait = 0; this.route = []; this.expect = null; return 0; }
     if (d < 2) this.guardy += ((s.st === 'block' || s.st === 'blockstun' ? 1 : 0) - this.guardy) * .012; if (d < 2.2) this.rush += ((s.st === 'attack' ? 1 : 0) - this.rush) * .010; if (this.expectT > 0 && --this.expectT === 0) this.expect = null;
     if (this.hush > 0) this.hush--; const wary = Math.max(0, Math.min(1, (this.rush - .24) * 6)) * L.read; const free = ['idle', 'walkF', 'walkB', 'block', 'crouch', 'side', 'dashF', 'dashB', 'run'].includes(me.st);
 
+    // ---- a great power of the boss: see it coming, or not
+    if (p === 0 && sim.reign) { const q = threat(sim); if (q && q.id !== this.feared && q.t < 26) { this.feared = q.id; if (this.rnd() < mix(.25, .92, L.block)) { this.plan = []; this.guard = 0; if (free) { if (q.how === 'side' && q.t > 5) this.do([this.rnd() < .5 ? I.L : I.R, 26]); else if (q.how === 'jump' && q.t < 14) this.do([I.JUMP, 3]); else if (q.how === 'jump') { this.feared = -1; } else { this.guard = 30; this.guardLow = false; } } } } if (op.st === 'gone' && !this.plan.length && this.guard <= 0) return this.rnd() < .1 ? (this.rnd() < .5 ? I.L : I.R) : 0; }
+    if (p === 0 && sim.reign?.guard === 'open' && sim.reign.seen && free && !this.plan.length && !sim.reign.ball && !sim.reign.wave) { if (d > 1.3 && d < 3) return I.F; if (d <= 1.3 && this.rnd() < L.punish * .3) this.hitBack(24, def.moves, d); }
     // ---- noticing: one decision for every attack it has seen
     const id = sim.frame - s.f; if (s.st === 'attack' && s.m && Math.abs(id - this.judged) > 3) {
       this.judged = id; this.habits = [s.move!, ...this.habits].slice(0, 6); this.count[s.move!] = (this.count[s.move!] ?? 0) + 1; const same = this.habits.filter(x => x === s.move).length, need = this.study && sim.bossPhase > 1 ? 2 : L.read > .75 ? 3 : L.read > .45 ? 3 : 4;
@@ -91,10 +94,12 @@ export class AiController {
     const r = this.rnd(), power = this.rnd() < L.special;
     if (me.meter >= 100 && !me.ultUsed && power && d < 3.2 && (s.st === 'attack' || s.st === 'hitstun' || this.rnd() < .12)) { this.do([I.ULT, 2]); return 0; }
     if (this.rnd() < L.idle * .5) { this.wait = 8 + (this.rnd() * 26 | 0); return 0; }
-    if (d > 1.7 && (el === 'shadow' || el === 'metal') && sp1 && power && r < .30) { this.do([I.SPECIAL, 2]); if (el === 'metal') this.do([0, 34], [I.LP, 2], [0, 10], [I.RP, 2], [0, 14], [I.LK, 2]); return 0; }
-    if (el === 'stone' && sp2 && power && d > 1.2 && d < 2.4 && r < .30 + this.guardy * .3) { this.do(...this.key('special2')); return 0; }
+    if (d > 1.7 && (el === 'shadow' || el === 'smoke' || el === 'metal') && sp1 && power && r < .30) { this.do([I.SPECIAL, 2]); if (el === 'metal') this.do([0, 34], [I.LP, 2], [0, 10], [I.RP, 2], [0, 14], [I.LK, 2]); return 0; }
+    // ---- a sword is drawn early, when there is room for it, and now and then put back to surprise with the hands
+    if (def.sword && !me.sword && ((d > 1.3 && d < 3 && r < .10 + L.special * .22) || (d < 1.3 && r < .05))) { this.do([I.STANCE, 2], [0, 6]); return 0; } if (def.sword && me.sword && d > 3 && r < .02) { this.do([I.STANCE, 2], [0, 40]); return 0; }
+    if (def.sword && me.sword && s.st === 'attack' && s.d < 1.9 && s.f < (s.m?.startup ?? 0) && r < L.punish * .16) { this.do([I.B, 3], [I.B | I.RP, 2], [0, 8]); return 0; }
     if (d > 1.4 && d < 2.6 && this.rnd() < L.special * .07 && this.secret(sim, d, 'far')) return 0;
-    if (d > 2.5) { if (el !== 'stone' && el !== 'metal' && power && sp2 && r < .25 * way.far) this.do([I.CROUCH, 2], [I.CROUCH | I.SPECIAL, 2]); else if (r < .30 * way.push) this.do([I.DASH | I.F, 2], [I.F, 12]); else if (r < .30 * way.push + .06) this.do([I.F | I.JUMP, 4], [0, 22], [I.RK, 2]); else if (way.push < .9 && r > .86) this.wait = 14; else this.do([I.F, 12 + (this.rnd() * 14 | 0)]); return 0; }
+    if (d > 2.5) { if (el !== 'metal' && power && sp2 && r < .25 * way.far) this.do([I.CROUCH, 2], [I.CROUCH | I.SPECIAL, 2]); else if (r < .30 * way.push) this.do([I.DASH | I.F, 2], [I.F, 12]); else if (r < .30 * way.push + .06) this.do([I.F | I.JUMP, 4], [0, 22], [I.RK, 2]); else if (way.push < .9 && r > .86) this.wait = 14; else this.do([I.F, 12 + (this.rnd() * 14 | 0)]); return 0; }
     if (d > 1.32) { if (r < .36 * way.push) this.do([I.F, 10]); else if (r < .36 * way.push + .09) { this.go('rk'); this.do([0, 12]); } else if (r < .36 * way.push + .16 && power && sp1 && el !== 'gravity') this.do([I.SPECIAL, 2]); else if (r < .36 * way.push + .16 + .10 * way.step) this.do([this.rnd() < .5 ? I.L : I.R, 10]); else if (r > .92) this.do([I.B, 10]); else if (r > .87) this.do([I.DASH | I.B, 2], [0, 10]); else this.do([I.F, 8]); return 0; }
     if (this.rnd() > L.attack * Math.min(1.12, .6 + way.push * .45) * (1 - wary * .45) || (me.breath < 45 && this.rnd() < L.punish)) {   // it catches its breath on purpose, once it is good enough to know better
       if (r < .3) this.do([I.B, 10]); else if (r < .65 + wary * .3) this.do([I.BLOCK, 16]); else if (r < .65 + .2 * way.step) this.do([this.rnd() < .5 ? I.L : I.R, 10]); else this.wait = 8; return 0; }

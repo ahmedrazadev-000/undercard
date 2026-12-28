@@ -14,7 +14,7 @@ class Outfit(Gear):
         f = g["f"][s.w]; F0 = s.F; hid = np.zeros(s.m, bool)
         for o in later: hid |= o["f"] > o["hide"]
         hid |= s.veil
-        inside = f[F0] > 0; use = F0[inside.any(1) & ~hid[s.w][F0].all(1)]; cols = np.c_[g["P"][s.w], g["Nb"][s.w], s.UV, s.W[s.w], f]; rows, faces, rim, memo = [], [], [], {}
+        inside = f[F0] > 0; use = F0[inside.any(1) & ~hid[s.w][F0].all(1)]; off_ = np.linalg.norm(g["P"] - s.P, axis=1); soft_ = 0. if (g.get("plate") or g["bevel"] or g["name"] in ("boots", "tabi", "sandal", "sandals", "waraji", "shoes")) else 1.; loose = soft_ * np.clip((off_ - .006) / .030, 0, 1); cols = np.c_[g["P"][s.w], g["Nb"][s.w], s.UV, s.W[s.w], loose[s.w], f]; rows, faces, rim, memo = [], [], [], {}
         full = inside[inside.any(1) & ~hid[s.w][F0].all(1)].all(1); whole = use[full]; ids, inv = np.unique(whole, return_inverse=True); rows = list(cols[ids]); faces = list(map(tuple, inv.reshape(-1, 3))); memo = {(int(i), int(i)): k for k, i in enumerate(ids)}
         def vert(i, j=None):
             k = (i, i) if j is None else (min(i, j), max(i, j))
@@ -28,11 +28,11 @@ class Outfit(Gear):
                 if (f[a] > 0) != (f[b] > 0): v_ = vert(a, b); poly.append(v_); cut.append((v_, f[a] > 0))
             faces += [(poly[0], poly[i], poly[i + 1]) for i in range(1, len(poly) - 1)]
             if len(cut) == 2: rim.append((cut[0][0], cut[1][0]) if cut[0][1] else (cut[1][0], cut[0][0]))
-        R = np.array(rows); P, Nb, UV, W, ff = R[:, :3], L2(R[:, 3:6]), R[:, 6:8], R[:, 8:-1], np.maximum(R[:, -1], 0); Fc = np.array(faces); th = g["thick"]
+        R = np.array(rows); P, Nb, UV, W, lo_, ff = R[:, :3], L2(R[:, 3:6]), R[:, 6:8], R[:, 8:-2], R[:, -2], np.maximum(R[:, -1], 0); hv = float(np.clip((th_ := g["thick"]) - .0028, 0, .007) / .007); Fc = np.array(faces); th = g["thick"]
         if g["bevel"]: b = np.sqrt(np.clip(1 - (1 - np.clip(ff / .007, 0, 1)) ** 2, 0, 1)); P = P + Nb * (g["bevel"] * (b - 1))[:, None]
-        on = s.norm(P, Fc, Nb); out_ = [(P, on, UV, W, Fc)]
+        on = s.norm(P, Fc, Nb); out_ = [(P, on, UV, W, Fc)]; two_ = lambda a: np.c_[a, np.full(len(a), hv)]; s.lo.append(two_(lo_))
         if len(rim):      # the hem: an edge as thick as the cloth and a strip of lining, so that nobody sees through a sleeve
-            near = (ff[Fc] < g["lining"]).any(1); L = Fc[near]; ids, inv = np.unique(L, return_inverse=True); Pi = P[ids] - Nb[ids] * th; out_.append((Pi, -on[ids], UV[ids], W[ids], inv.reshape(-1, 3)[:, ::-1])); ed = np.array(rim); back = {int(i): k for k, i in enumerate(ids)}; ed = ed[[int(a) in back and int(b) in back for a, b in ed]]; a, b = P[ed[:, 0]], P[ed[:, 1]]; ia, ib = np.array([back[int(i)] for i in ed[:, 0]]), np.array([back[int(i)] for i in ed[:, 1]]); sn = L2(np.cross(b - a, Nb[ed[:, 0]])); acc = np.zeros_like(P); np.add.at(acc, ed[:, 0], sn); np.add.at(acc, ed[:, 1], sn); acc = L2(acc); top, k = np.unique(ed, return_inverse=True); k = k.reshape(-1, 2); n = len(top); Pr = np.concatenate([P[top], Pi[[back[int(i)] for i in top]]]); q = np.c_[k[:, 0], k[:, 0] + n, k[:, 1], k[:, 1], k[:, 0] + n, k[:, 1] + n].reshape(-1, 3); Nr = np.concatenate([acc[top], acc[top]]); fc = np.cross(Pr[q[:, 1]] - Pr[q[:, 0]], Pr[q[:, 2]] - Pr[q[:, 0]]); q = np.where(((fc * Nr[q[:, 0]]).sum(1) < 0)[:, None], q[:, ::-1], q); out_.append((Pr, Nr, np.concatenate([UV[top]] * 2), np.concatenate([W[top]] * 2), q))
+            near = (ff[Fc] < g["lining"]).any(1); L = Fc[near]; ids, inv = np.unique(L, return_inverse=True); Pi = P[ids] - Nb[ids] * th; out_.append((Pi, -on[ids], UV[ids], W[ids], inv.reshape(-1, 3)[:, ::-1])); s.lo.append(two_(lo_[ids])); ed = np.array(rim); back = {int(i): k for k, i in enumerate(ids)}; ed = ed[[int(a) in back and int(b) in back for a, b in ed]]; a, b = P[ed[:, 0]], P[ed[:, 1]]; ia, ib = np.array([back[int(i)] for i in ed[:, 0]]), np.array([back[int(i)] for i in ed[:, 1]]); sn = L2(np.cross(b - a, Nb[ed[:, 0]])); acc = np.zeros_like(P); np.add.at(acc, ed[:, 0], sn); np.add.at(acc, ed[:, 1], sn); acc = L2(acc); top, k = np.unique(ed, return_inverse=True); k = k.reshape(-1, 2); n = len(top); Pr = np.concatenate([P[top], Pi[[back[int(i)] for i in top]]]); q = np.c_[k[:, 0], k[:, 0] + n, k[:, 1], k[:, 1], k[:, 0] + n, k[:, 1] + n].reshape(-1, 3); Nr = np.concatenate([acc[top], acc[top]]); fc = np.cross(Pr[q[:, 1]] - Pr[q[:, 0]], Pr[q[:, 2]] - Pr[q[:, 0]]); q = np.where(((fc * Nr[q[:, 0]]).sum(1) < 0)[:, None], q[:, ::-1], q); out_.append((Pr, Nr, np.concatenate([UV[top]] * 2), np.concatenate([W[top]] * 2), q)); s.lo.append(two_(np.concatenate([lo_[top]] * 2)))
         return out_
     def norm(s, P, F, like=None):
         k = np.unique(np.round(P * 30000).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); a = np.zeros((k.max() + 1, 3)); n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
@@ -78,16 +78,17 @@ class Outfit(Gear):
         s.pic.update(gear=col, gear_n=nor * .5 + .5, gear_orm=np.dstack([me, ro, np.zeros((A, A))])); at = {i: (x / A, y / A, w / A, h / A) for i, (x, y, w, h) in spot.items()}; return {i: at[same.get(i, i)] for i in range(len(g))}
     # ---------- the mesh ----------
     def build(s, path):
-        parts = []; hid = np.zeros(s.m, bool)
+        parts = []; s.lo = []; hid = np.zeros(s.m, bool)
         for g in s.shells: hid |= g["f"] > g["hide"]
         hid |= s.veil
         keep = s.F[:s.nskin]; keep = keep[~hid[s.w][keep].all(1)]
-        if len(keep): ids, inv = np.unique(keep, return_inverse=True); Fk = inv.reshape(-1, 3); parts.append((s.bare()[ids], s.N[s.w][ids], s.UV[ids], s.W[s.w][ids], Fk))
+        if len(keep): ids, inv = np.unique(keep, return_inverse=True); Fk = inv.reshape(-1, 3); parts.append((s.bare()[ids], s.N[s.w][ids], s.UV[ids], s.W[s.w][ids], Fk)); s.lo.append(np.zeros((len(ids), 2)))
         for i, g in enumerate(s.shells): parts += s.cut(g, s.shells[i + 1:])
-        s.picture(); body = s.join(parts); prims = [("body", *body, None)]
+        s.picture(); body = s.join(parts); prims = [("body", *body, np.concatenate(s.lo))]
         if s.gear:
-            at = s.atlas(); parts, sway = [], []
+            at = s.atlas(); parts, sway, cnt = [], [], []
             for i, g in enumerate(s.gear):
+                was_ = len(sway)
                 P, W = g["P"], g["W"]; nr, nc = P.shape[:2]; du = np.gradient(P, axis=1); 
                 if g["closed"]: du[:, 0] = du[:, -1] = (P[:, 1] - P[:, -2]) / 2
                 dv = np.gradient(P, axis=0); N = L2(np.cross(dv, du)); x, y, w, h = at[i]; u, v = np.meshgrid(np.linspace(0, 1, nc), np.linspace(0, 1, nr)) if "uv" not in g else (g["uv"][..., 0], g["uv"][..., 1]); UV = np.stack([x + u * w, y + v * h], -1); k = np.arange(nr * nc).reshape(nr, nc); q = np.stack([k[:-1, :-1], k[1:, :-1], k[:-1, 1:], k[:-1, 1:], k[1:, :-1], k[1:, 1:]], -1).reshape(-1, 3); r = lambda a: a.reshape(nr * nc, -1); P1, N1 = r(P), r(N); fc = np.cross(P1[q[:, 1]] - P1[q[:, 0]], P1[q[:, 2]] - P1[q[:, 0]]); q = np.where(((fc * N1[q[:, 0]]).sum(1) < 0)[:, None], q[:, ::-1], q)
@@ -101,7 +102,8 @@ class Outfit(Gear):
                 if g["two"]:
                     P2 = P1 - N1 * g["thick"]; parts.append((P2, -N1, r(UV), r(W), q[:, ::-1])); sway.append(r(g["sway"])[:, 0]); lo = ([k[0], k[-1]] if g["closed"] else [np.concatenate([k[0], k[1:, -1], k[-1, ::-1][1:], k[::-1, 0][1:]])])
                     for e in lo: n = len(e); Pe = np.concatenate([P1[e], P2[e]]); i_ = np.arange(n - 1); qe = np.concatenate([np.c_[i_, i_ + n, i_ + 1], np.c_[i_ + 1, i_ + n, i_ + n + 1]]); c = P1.mean(0); mid = L2(P1[e] - np.where(True, P1.reshape(nr, nc, 3)[np.clip(e // nc, 1, nr - 2), np.clip(e % nc, 1, nc - 2)], 0)); Ne = np.concatenate([mid, mid]); fc = np.cross(Pe[qe[:, 1]] - Pe[qe[:, 0]], Pe[qe[:, 2]] - Pe[qe[:, 0]]); qe = np.where(((fc * Ne[qe[:, 0]]).sum(1) < 0)[:, None], qe[:, ::-1], qe); parts.append((Pe, Ne, np.concatenate([r(UV)[e]] * 2), np.concatenate([r(W)[e]] * 2), qe)); sway.append(np.concatenate([r(g["sway"])[e, 0]] * 2))
-            prims.append(("gear", *s.join(parts), np.concatenate(sway)))
+                cnt.append(sway[was_:])
+            hv_ = []; [hv_.append(np.full(len(a), np.clip((g["thick"] - .0028) / .007, 0, 1))) for g, n_ in zip(s.gear, cnt) for a in n_]; prims.append(("gear", *s.join(parts), np.c_[np.concatenate(sway), np.concatenate(hv_)]))
         s.write(path, prims); return {n: len(F) for n, _, _, _, _, F, _ in prims}
     def axis(s, P):
         """The nearest point on the skeleton's middle lines."""
@@ -124,7 +126,7 @@ class Outfit(Gear):
         meshes, mats = [], []
         for i, (n, P, N, UV, W, F, sw) in enumerate(prims):
             o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); w = w / w.sum(1, keepdims=True); at = dict(POSITION=put(P * s.scale, "VEC3", mm=True), NORMAL=put(N, "VEC3"), TEXCOORD_0=put(UV, "VEC2"), JOINTS_0=put(o, "VEC4", "<u2"), WEIGHTS_0=put(w, "VEC4"))
-            if sw is not None: at["TEXCOORD_1"] = put(np.c_[sw, 0 * sw], "VEC2")
+            if sw is not None: at["TEXCOORD_1"] = put(sw, "VEC2")
             meshes.append(dict(name=n, primitives=[dict(attributes=at, indices=put(F.reshape(-1, 1), "SCALAR", "<u4"), material=i)])); mats.append(dict(name=n, pbrMetallicRoughness={}))
         nb = len(s.jn); W = np.linalg.inv(s.ibm); nodes = [dict(name="Bip01 " + a if a != "Bip01" else a, matrix=W[i].T.reshape(-1).tolist()) for i, a in enumerate(s.jn)] + [dict(name=m["name"], mesh=i, skin=0) for i, m in enumerate(meshes)]; g = dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes, meshes=meshes, materials=mats, skins=[dict(joints=list(range(nb)), inverseBindMatrices=put(s.ibm.transpose(0, 2, 1).reshape(-1, 16), "MAT4"))], accessors=accs, bufferViews=views)
         g["buffers"] = [dict(byteLength=len(buf))]; js = json.dumps(g, separators=(",", ":")).encode(); js += b" " * (-len(js) % 4); buf += b"\0" * (-len(buf) % 4); open(path + ".glb", "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(buf)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(buf), 0x004E4942) + bytes(buf))

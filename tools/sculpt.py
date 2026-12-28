@@ -9,7 +9,7 @@ BUILDS = {
     "zaryab": dict(shoulder=.034, arm=.17, fore=.17, neck=.17, delt=.030, bi=.020, tri=.022, brach=.013, trap=.034, pec=.028, lat=.034, back=.020, abs=.0075, obl=.008, waist=-.004, glute=.014, quad=.026, ham=.018, calf=.021, thigh=.10, shin=.06, hand=.07, hip=.0),
     "aya":    dict(shoulder=.020, arm=.13, fore=.13, neck=.09, delt=.019, bi=.013, tri=.013, brach=.009, trap=.018, pec=.006, lat=.021, back=.011, abs=.0060, obl=.006, waist=-.003, glute=.013, quad=.024, ham=.015, calf=.016, thigh=.10, shin=.05, hand=.03, hip=.0),
     "dorian": dict(shoulder=.052, arm=.25, fore=.24, neck=.27, delt=.040, bi=.026, tri=.030, brach=.017, trap=.048, pec=.036, lat=.044, back=.028, abs=.0068, obl=.012, waist=.008, glute=.016, quad=.024, ham=.017, calf=.018, thigh=.12, shin=.07, hand=.14, hip=.0),
-    "matteo": dict(shoulder=.054, arm=.24, fore=.27, neck=.27, delt=.033, bi=.021, tri=.024, brach=.017, trap=.043, pec=.033, lat=.043, back=.029, abs=.0034, obl=.021, waist=.028, glute=.018, quad=.026, ham=.018, calf=.020, thigh=.18, shin=.12, hand=.27, hip=.0),
+    "matteo": dict(shoulder=.038, arm=.18, fore=.20, neck=.15, delt=.031, bi=.021, tri=.023, brach=.015, trap=.032, pec=.028, lat=.040, back=.022, abs=.0078, obl=.006, waist=-.006, glute=.014, quad=.024, ham=.018, calf=.021, thigh=.08, shin=.07, hand=.06, hip=.0),
     "vikram": dict(shoulder=.044, arm=.22, fore=.22, neck=.21, delt=.034, bi=.024, tri=.026, brach=.016, trap=.040, pec=.036, lat=.036, back=.024, abs=.0060, obl=.010, waist=.004, glute=.014, quad=.024, ham=.017, calf=.018, thigh=.12, shin=.08, hand=.10, hip=.0),
     "thiago": dict(shoulder=.030, arm=.14, fore=.13, neck=.12, delt=.033, bi=.022, tri=.022, brach=.012, trap=.026, pec=.024, lat=.034, back=.020, abs=.0092, obl=.006, waist=-.010, glute=.012, quad=.020, ham=.017, calf=.022, thigh=.05, shin=.05, hand=.05, hip=.0),
     "ahmed": dict(shoulder=.086, arm=.40, fore=.40, neck=.36, delt=.064, bi=.052, tri=.056, brach=.034, trap=.060, pec=.058, lat=.080, back=.060, abs=.0190, obl=.028, waist=.026, glute=.026, quad=.034, ham=.036, calf=.030, thigh=.14, shin=.20, hand=.34, hip=.0),
@@ -18,7 +18,7 @@ BUILDS = {
     "nadia": dict(shoulder=.022, arm=.13, fore=.14, neck=.07, delt=.022, bi=.013, tri=.014, brach=.011, trap=.019, pec=.005, lat=.025, back=.015, abs=.0072, obl=.005, waist=-.004, glute=.008, quad=.015, ham=.012, calf=.017, thigh=.04, shin=.06, hand=.04, hip=.0),
     "seoyeon": dict(shoulder=.012, arm=.08, fore=.09, neck=.05, delt=.014, bi=.008, tri=.009, brach=.006, trap=.011, pec=.003, lat=.014, back=.009, abs=.0066, obl=.004, waist=-.006, glute=.018, quad=.031, ham=.021, calf=.021, thigh=.13, shin=.06, hand=.02, hip=.0),
 }
-SCALE = dict(dorian=1.045, seoyeon=.985, matteo=1.085, camille=1.03, vikram=1.02, thiago=.985, lin=1.01, nadia=1.035, ahmed=1.12).get(WHO, 1.0)
+SCALE = dict(dorian=1.045, seoyeon=.985, matteo=1.03, camille=1.03, vikram=1.02, thiago=.985, lin=1.01, nadia=1.035, ahmed=1.12).get(WHO, 1.0)
 DONOR = sys.argv[5] if len(sys.argv) > 5 else None
 B = BUILDS[WHO]
 # The sheet above gave everybody the shoulders of a bodybuilder. These factors bring the shoulder girdle and arms back to what a trained fighter really has; only the boss stays larger than life.

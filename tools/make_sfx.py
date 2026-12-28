@@ -37,6 +37,20 @@ S["punchLight"] = [hit(0) * .8 for _ in range(5)]; S["punchHeavy"] = [hit(1) for
 S["counter"] = [room(sat(mix((hit(1), 0), (hp(N(.05), 2500) * env(.05, .0004, .008) * 2, 0), (glass(.05, 6, 1200, 3200, .09) * .5, .01)), 2.4), .2, .3) for _ in range(2)]
 S["block"] = [block(0) * .8 for _ in range(3)]; S["blockHeavy"] = [block(1) for _ in range(3)]; S["step"] = [step() * .5 for _ in range(6)]; S["jump"] = [mix((whoosh(.24, 260, 1200, .3) * .5, 0), (step() * .6, 0)) for _ in range(2)]; S["land"] = [mix((thump(.2, 120, 50, .045), 0), (step() * .8, .006)) * .7 for _ in range(2)]
 S["fall"] = [room(sat(mix((thump(.5, 95, 40, .12, 14), 0), (lp(N(.2), 700) * env(.2, .002, .05) * 1.3, 0), (step(), .07), (bp(N(.25), 1500, 5000) * env(.25, .02, .06) * .25, .02)), 2.2), .15, .25) for _ in range(3)]; S["wall"] = [room(sat(mix((hit(1), 0), (pops(.5, 90, 700, 4500, .012) * 1.6, .03)), 2), .2, .3)]
+def ring_(d, fs, r): t = T(d); return sum(a * np.sin(2 * np.pi * f * t + p) * np.exp(-t / (r * k)) for f, a, k, p in fs)
+def steel(d, base, r, bright=1): return ring_(d, [(base * m * u(.995, 1.005), a, k, u(0, 6)) for m, a, k in ((1, .7, 1), (1.52, .55, .8), (2.31, .5, .65), (3.17, .45 * bright, .5), (4.4, .32 * bright, .36), (5.9, .22 * bright, .25), (7.3, .14 * bright, .2))], r)
+def scrape(d, lo, hi, up=True): t = T(d) / d; n = N(d); c = np.clip(t / .12, 0, 1) * np.clip((1 - t) / .15, 0, 1); f = lo + (hi - lo) * (t if up else 1 - t); ph = 2 * np.pi * np.cumsum(f) / SR; return (bp(n, 2600, 9500) * .8 * (.6 + .4 * np.sin(ph * .02)) + np.sin(ph + 2.2 * lp(n, 400)) * .30 + np.sin(ph * 1.51) * .14) * c
+S["swordDraw"] = [room(mix((scrape(.30, 2100, 3900) * .8, 0), (steel(1.1, u(2150, 2350), .30) * .42, .24), (thump(.1, 160, 90, .02) * .4, 0)), .25, .3, .6) for _ in range(2)]
+S["swordSheath"] = [room(mix((scrape(.34, 1500, 3200, False) * .55, 0), (steel(.5, 1700, .10) * .22, .28), (thump(.14, 240, 110, .03) * .9, .36), (bp(N(.05), 1200, 4200) * env(.05, .0005, .008) * 1.2, .36)), .16, .25, .4) for _ in range(2)]
+S["swordClick"] = [room(mix((bp(N(.05), 1500, 5200) * env(.05, .0004, .007) * 1.4, 0), (thump(.12, 300, 140, .02) * .8, 0), (steel(1.6, 1980, .45, .5) * .20, .01)), .5, .45, 1.1)]
+S["swordSwing"] = [mix((whoosh(u(.20, .25), 1400, u(4200, 5600), .5) * .8, 0), (whoosh(.22, 400, 1600, .5) * .35, 0), (steel(.35, u(3000, 3400), .07) * .05, .08)) for _ in range(4)]
+S["swordHit"] = [room(sat(mix((bp(N(.10), 1800, 8000) * env(.10, .0005, .018) * 1.1, 0), (thump(.3, 170, 60, .05, 26) * .9, 0), (bp(N(.16), 500, 2400) * env(.16, .004, .04) * .8, .012), (steel(.6, u(2300, 2700), .10) * .20, .004)), 2.1), .12, .2, .3) for _ in range(4)]
+S["swordClash"] = [room(sat(mix((bp(N(.04), 2500, 12000) * env(.04, .0003, .006) * 1.6, 0), (steel(1.3, u(1750, 2150), .34) * .75, 0), (steel(1.0, u(2700, 3100), .22) * .45, .006), (thump(.12, 260, 120, .02) * .5, 0)), 1.5), .3, .3, .7) for _ in range(3)]
+S["smoke"] = [room(sat(mix((thump(.35, 130, 45, .06, 20) * .9, 0), (lp(N(.9), 1100) * env(.9, .01, .22) * 1.5, 0), (hp(N(.9), 3500) * env(.9, .03, .25) * .25, .02), (pops(.3, 50, 1500, 6000) * .5, 0)), 1.5), .2, .25, .5) for _ in range(2)]
+S["rubble"] = [room(sat(mix((thump(.6, 90, 34, .12, 14) * .8, 0), *[(lp(N(.12), u(500, 1600)) * env(.12, .001, u(.02, .05)) * u(.6, 1.8), u(0, .55) ** 1.4) for _ in range(16)], (pops(.9, 70, 900, 4200, .006) * .9, .05)), 1.8), .2, .25, .5) for _ in range(3)]
+S["thunder"] = [room(sat(mix((bp(N(.10), 800, 7000) * env(.10, .0005, .02) * 1.4, 0), *[(lp(N(1.4), u(120, 420)) * env(1.4, u(.01, .08), u(.25, .5)) * u(1.2, 3), d) for d in (0, .12, .34, .62)]), 1.7), .5, .4, 1.4) for _ in range(2)]
+S["wingpass"] = [room(mix((whoosh(1.15, 90, 520, .5) * 1.0, 0), (whoosh(1.0, 400, 1500, .52) * .35, .06), (lp(N(1.2), 110) * np.exp(-((T(1.2) - .6) / .25) ** 2) * 1.6, 0)), .35, .35, .8) for _ in range(2)]
+S["drum"] = [room(sat(mix((thump(.5, u(170, 190), 72, .11, 22), 0), (bp(N(.05), 900, 4200) * env(.05, .0005, .009) * .6, 0)), 1.8), .14, .22, .3) for _ in range(3)]
 S["throw"] = [mix((whoosh(.34, 200, 1200, .55), 0), (bp(N(.12), 900, 3000) * env(.12, .02, .03) * .4, .02))]
 S["fireCast"] = [sat(mix((fire(.9, .22, .22), 0), (whoosh(.5, 150, 900, .7), .1)), 1.7), sat(mix((fire(.8, .16, .24), 0), (whoosh(.4, 180, 1000, .6), .05)), 1.7)]
 S["fireBurst"] = [room(sat(mix((thump(1.0, 90, 30, .3, 9) * 1.3, 0), (fire(1.3, .004, .30) * 1.0, 0), (hp(N(.06), 2500) * env(.06, .0005, .012), 0)), 2.6), .3, .35, .8) for _ in range(2)]
@@ -108,7 +122,7 @@ kk, oo = ko_call(); gap = .80; big = lambda g: mix((thump(1.5, 72, 25, .5, 6) * 
 S["ko"] = [room(sat(mix((suck, 0), (big(.45), .42), (kk * 1.5, .43), (big(.75), .42 + gap), (oo * 1.7, .43 + gap), (bell(98, 2.4) * .22, .42 + gap)), 1.25), .55, .34, 1.6)]
 print("KO: K", round(len(kk) / SR, 2), "O", round(len(oo) / SR, 2), "gap", round(gap, 2))
 # ---------- places ----------
-for x in ("rain", "thunder"): S.pop(x)
+for x in ("rain",): S.pop(x, None)
 def birds(d=11.0):
     y = lp(N(d), 700) * .05
     for _ in range(26):

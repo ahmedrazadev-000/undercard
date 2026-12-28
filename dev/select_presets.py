@@ -1,14 +1,15 @@
 """Writes the presets of the pictures on the fighter select: dev/_sel/<fighter>-<outfit>.json, thigh up, and dev/art_<fighter>.json, head and shoulders. Every face is angry and every guard is low enough to show it."""
 import json, os; H = os.path.dirname(os.path.abspath(__file__)); os.makedirs(H + "/_sel", exist_ok=True); base = json.load(open(H + "/art_ahmed.json")); J = lambda o: json.loads(json.dumps(o))
-RIM = dict(zaryab='#ff5a22', aya='#59c8ff', dorian='#ffb43c', seoyeon='#7c5cff', camille='#ff2348', vikram='#ff6a24', thiago='#2fe08a', lin='#2fd8c4', nadia='#ffb23c', matteo='#d8a860')
+RIM = dict(zaryab='#ff5a22', aya='#59c8ff', dorian='#ffb43c', seoyeon='#7c5cff', camille='#ff2348', vikram='#ff6a24', thiago='#2fe08a', lin='#2fd8c4', nadia='#ffb23c', matteo='#9fc4ff')
 COMB = {'zaryab': dict(len=.075, lift=.005), 'dorian': dict(len=.012, lift=.003, curl=.0016, turns=2), 'vikram': dict(len=.075, lift=.005), 'aya': dict(len=.11, lift=.006), 'seoyeon': dict(len=.10, lift=.004), 'camille': dict(len=.10, lift=.004), 'nadia': dict(len=.10, lift=.004, curl=.0008, turns=2), 'lin': dict(len=.10, lift=.004), 'thiago': dict(len=.05, lift=.010, curl=.0042, turns=2.5, stray=.10)}
-TALL = dict(zaryab=1.0, aya=.94, dorian=1.05, seoyeon=.95, matteo=1.20, camille=.98, vikram=1.03, thiago=1.0, lin=.96, nadia=.98)
+TALL = dict(zaryab=1.0, aya=.94, dorian=1.05, seoyeon=.95, matteo=1.24, camille=.98, vikram=1.03, thiago=1.0, lin=.96, nadia=.98)
 # where the fists are: metres in front, above and to his left of the head (or of the hips when a 1 follows)
 HANDS = {'zaryab': dict(handL=[.36, -.36, .10], handR=[.24, -.42, -.13]), 'dorian': dict(handL=[.36, -.38, .13], handR=[.26, -.44, -.16]), 'matteo': dict(handL=[.28, .12, .33, 1], handR=[.28, .08, -.34, 1]), 'thiago': dict(handL=[.36, -.40, .14], handR=[.22, -.52, -.24]), 'vikram': dict(handR=[.34, -.36, -.08], handL=[.20, -.56, .24])}
 ANGRY = {'BrowDown': 1.7, 'NoseSneer': 1.7, 'EyeSquint': .12, 'EyeWide': .85, 'MouthFrown': .8, 'MouthPress': .5, 'CheekSquint': .25, 'JawForward': .4, 'MouthUpperUp': .15}; TEETH = {'BrowDown': 1.45, 'NoseSneer': 1.7, 'EyeSquint': .06, 'EyeWide': .95, 'MouthUpperUp': .85, 'MouthStretch': .6, 'MouthLowerDown': .75, 'CheekSquint': .25}; BARED = ('dorian', 'matteo', 'nadia', 'seoyeon', 'thiago')
 for who, rim in RIM.items():
     p = J(base); w = who in ('aya', 'seoyeon', 'camille', 'lin', 'nadia'); p.update(id=who, gold=0, sweat=.12, glint=0, yaw=.30 if w else .12, gain=2.25 if who == 'vikram' else 1.95, sat=1.05, eye=.35, melanin=.93, hairlight=1.7, rough=.17, hairs=330000 if who != 'matteo' else 230000); p['bones'] = {'Head': [.05, .32, 0], 'LEye': [.04, .14, 0], 'REye': [.04, .14, 0]}
     p['face'] = dict(TEETH if who in BARED else ANGRY); p['face'] = {k: v for k, v in p['face'].items() if 'Eye' in k} if who == 'vikram' else p['face']; p['hands'] = HANDS.get(who, {})
+    if who == 'matteo': p['face'] = {'BrowDown': 1.6, 'NoseSneer': .7, 'EyeSquint': .15, 'EyeWide': .7}; p['hairs'] = 1500; p['spikes'] = 0; p['gain'] = 2.5; p['hands'] = {}      # hood and mask: only the eyes speak
     if who in COMB: p['combed'] = COMB[who]
     p['lights'][0].update(n=8, color='#f3ece2'); p['lights'][1].update(color=rim, n=5); p['lights'][2].update(color='#5f86ff', n=4); q = J(p)
     d = {'matteo': 1.10, 'dorian': 1.04, 'thiago': 1.02}.get(who, .97) * .80; p['cam'] = [1.3456 * d, -.10, 2.4592 * d]; p['look'] = [.035, -.135, 0]; json.dump(p, open(f"{H}/art_{who}.json", "w"))

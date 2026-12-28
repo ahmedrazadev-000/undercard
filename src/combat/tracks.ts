@@ -12,10 +12,11 @@ export function clipFrame(clip: Clip, move: Move, f: number): number {
 }
 const REACT = { high: 'hitHigh', mid: 'hitMid', light: 'hitLight', heavy: 'hitHeavy', body: 'hitBody', low: 'hitLow' } as const;
 /** Clip name and frame that a fighter shows for its current state. Hit tests and rendering both use this. */
-export function pose(def: FighterDef, tr: Tracks, s: FighterState): { clip: string; t: number } {
+export function pose(def: FighterDef, tr: Tracks, s: FighterState): { clip: string; t: number } { const q = bare(def, tr, s); if (s.sword && s.st !== 'attack') { const n = 's_' + q.clip; if (tr.clips[n]) { if (tr.clips[n].frames !== tr.clips[q.clip].frames) q.t *= (tr.clips[n].frames - 1) / (tr.clips[q.clip].frames - 1); q.clip = n; } } return q; }
+function bare(def: FighterDef, tr: Tracks, s: FighterState): { clip: string; t: number } {
   const c = tr.clips, loop = (n: string, k = 1) => ({ clip: n, t: (s.clipT * k) % c[n].frames }), once = (n: string, len: number) => ({ clip: n, t: Math.min(c[n].frames - 1, s.f / len * (c[n].frames - 1)) });
   switch (s.st) {
-    case 'idle': return loop('idle');
+    case 'idle': return loop('idle'); case 'gone': case 'reign': return s.act ? { clip: s.act.clip, t: s.act.t } : loop('idle');
     case 'walkF': return loop('walkF', def.walkF / (c.walkF.speed ?? def.walkF));
     case 'walkB': return loop('walkB', def.walkB / (c.walkB.speed ?? def.walkB));
     case 'side': return loop('slip', 1.7);

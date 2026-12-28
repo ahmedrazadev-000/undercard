@@ -185,7 +185,7 @@ win D= That is right. It is mine. So I can do whatever I want with it. What is t
 lost M~ I won. I can take it now. Thank you. Thank you for not letting me.
 > The kids in the basement count to ten, very slowly, and then help both of them up.
 % newyork dorian matteo
-. The surgery takes nine hours. Dorian sits beside Matteo in a chair that is much too small for either of them.
+. The surgery takes nine hours. Dorian sits beside Matteo in the corridor. One of them cannot sit still. The other has not moved at all.
 D= You know what Sal used to say? The bell does not care who you were. It only cares if you stand up.
 M~ She is awake. She wants to know who the big sad man is.
 D^ Which one?

@@ -6,7 +6,7 @@ def movesets(who):
      aya=dict(lp=("LP", jab(10, 15, h=1.50)), rp=("RP", cross(13, 22, h=1.28, dip=.07)), lk=("LK", push_kick("L", 16, 24, h=1.18, snap=True)), rk=("RK", side_kick("R", 21, 30)), low=("RK", sweep(18)), upper=("RP", palm(15, 26, h=1.46, low=.10, reach=.86)), special1=("RP", palm(17, 28, step=.40, h=1.32)), special2=None),
      dorian=dict(lp=("LP", jab(10, 15, h=1.55)), rp=("RP", cross(14, 24, h=1.55)), lk=("LP", hook("L", 15, 25, body=.48, step=.20)), rk=("RP", overhand(21, 32, h=1.58)), low=("RP", cross(17, 27, h=.86, dip=.30, long=.10)), upper=("RP", uppercut(16, 27, h=1.55)), special1=("RP", cross(20, 32, long=.18, dip=.03, h=1.48)), special2=("RP", hammer(22, 34))),
      seoyeon=dict(lp=("LP", jab(9, 15, h=1.46)), rp=("RP", cross(13, 21, h=1.44)), lk=("LK", roundhouse("L", 14, 22, h=1.05, reach=.92, lean=-16)), rk=("RK", roundhouse("R", 19, 29, h=1.55, lean=-40, follow=.6)), low=("LK", low_kick("L", 16, 24)), upper=("RK", axe_kick(16, 27)), special1=("RP", cross(15, 28, long=.40, h=1.36)), special2=("RK", spin_heel(18, 29, h=1.42))),
-     matteo=dict(lp=("LP", palm(12, 18, side="L", h=1.52, step=.20, reach=.92)), rp=("RP", hook("R", 16, 24, h=1.50, step=.16)), lk=("LK", push_kick("L", 17, 26, h=1.16, reach=1.0, lean=-26)), rk=("RP", hammer(23, 32, h=1.34)), low=("RP", cross(18, 27, h=.84, dip=.30)), upper=("RP", uppercut(17, 28, h=1.52)), special1=("RP", hook("R", 20, 30, h=1.46, step=.46, reach=.78)), special2=("RP", palm(16, 34, both=True, step=.46, h=1.30, low=.06))),
+     matteo=dict(lp=("LP", jab(9, 14, h=1.47)), rp=("RP", backfist_r(13, 20)), lk=("LK", push_kick("L", 13, 21, h=1.20, snap=True, lean=-16)), rk=("RK", spin_heel(19, 27, h=1.46, lean=-26)), low=("RK", sweep(16, 25)), upper=("RP", palm(15, 24, h=1.50, low=.14, reach=.84)), special1=("SW", slash_kesa(21, 25)), special2=("SW", smoke_cut(46, 27))),
      camille=dict(lp=("LP", jab(9, 15, h=1.52)), rp=("RP", backfist_r(14, 22)), lk=("LK", push_kick("L", 14, 22, h=1.22, snap=True)), rk=("RK", spin_heel(20, 30, h=1.54)), low=("RK", low_kick("R", 16)), upper=("RK", push_kick("R", 16, 27, h=1.44, reach=.92, lean=-32)), special1=("RP", cross(22, 28, long=.12)), special2=("RP", palm(18, 30, h=1.36))),
      vikram=dict(lp=("LP", jab(10, 16, h=1.56)), rp=("RP", cross(14, 23, h=1.50)), lk=("LK", push_kick("L", 15, 24)), rk=("RP", hook("R", 20, 29, h=1.54, step=.24)), low=("LK", low_kick("L", 17)), upper=("RP", uppercut(16, 27)), special1=("RP", palm(18, 30, h=1.42, step=.16)), special2=("RP", cross(21, 33, long=.34, h=1.44))),
      thiago=dict(lp=("LP", backfist(10, 18)), rp=("RP", palm(14, 22, h=1.44)), lk=("LK", push_kick("L", 15, 24, h=1.14, lean=-26)), rk=("RK", spin_heel(23, 32, h=1.40, hands_down=True)), low=("RK", sweep(17, 28)), upper=("RK", axe_kick(17, 28)), special1=("RK", spin_heel(19, 31, h=1.46, lean=-42)), special2=("LK", roundhouse("L", 16, 26, h=1.30, reach=.94))),
@@ -16,7 +16,7 @@ def movesets(who):
     )[who]
     slam = lambda I: hammer(I, 26, h=1.1)
     U = dict(
-     matteo=lambda: ("RP", chain([(slam(20), 26), (slam(20), 26), (slam(20), 30)], charge=44)),
+     matteo=lambda: ("SW", chain([(slash_flat(9, 17), 9), (slash_kesa(9, 18), 10), (slash_flat(9, 17), 10), (slash_rise(9, 20), 18), (slash_down(16, 34), 34)], charge=44)),
      camille=lambda: ("RP", chain([(cross(9, 16), 13), (hook("L", 10, 18), 13), (roundhouse("R", 13, 24, h=1.2), 18), (push_kick("L", 11, 20, h=1.2), 16), (spin_heel(17, 30), 30)], charge=46)),
      vikram=lambda: ("RP", pose_ult([(20, dict(P=(0, -.12, -.06), yaw=-16, tw=-18, bend=14, Rg=(-.10, -.40, -.16), Lg=(0, -.10, .02))), (40, dict(P=(0, .02, .02), yaw=20, tw=14, bend=-12, Rw=(-.22, 2.10, .28), Rp=(-1, .2, .2), Lg=(.10, -.20, -.10))), (74, dict(P=(0, .02, .02), yaw=20, tw=14, bend=-12, Rw=(-.22, 2.10, .28), Rp=(-1, .2, .2), Lg=(.10, -.20, -.10))), (86, dict(P=(0, -.16, .12), yaw=30, tw=20, bend=24, Rw=(.0, 1.05, .74), Rp=(-1, 0, 0), Lf=(0, 0, .14))), (98, dict(P=(0, -.15, .11), yaw=28, tw=18, bend=22, Rw=(.0, 1.05, .72), Rp=(-1, 0, 0), Lf=(0, 0, .14)))], 124, 44)),
      thiago=lambda: ("RK", chain([(spin_heel(18, 30, h=1.2), 24), (roundhouse("R", 16, 28, h=1.3), 24), (spin_heel(18, 32, h=1.45, hands_down=True), 34)], charge=46)),
@@ -29,3 +29,7 @@ def movesets(who):
 def backfist_r(I, r):
     """Rear-hand version: a plain cross thrown bladed and loose, savate style."""
     return cross(I, r, reach=1.08, h=1.46, long=.04)
+
+def smoke_cut(I=46, r=27):
+    """Something small thrown at the floor; what comes out of the smoke is already swinging."""
+    n, k, i = slash_moon(I, r); return n, [(0, {}), (7, dict(P=(0, .02, -.03), Rw=(-.30, 1.70, .10), Rp=(-1, .2, -.2), Bd=(-.3, .8, -.5), B2=0, bend=-8)), (13, dict(P=(0, -.26, .04), Rw=(-.18, .70, .40), Bd=(-.6, -.2, .5), B2=0, bend=30, nod=8)), (22, dict(P=(0, -.30, 0), bend=26, Rw=(-.30, .9, .1), Bd=(-.8, -.1, -.4), B2=0))] + [(max(f, 34) if 0 < f < i * .8 else f, d) for f, d in k if f > 0], i

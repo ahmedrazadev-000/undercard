@@ -160,7 +160,7 @@ class Body:
         for q, sg in (("L", 1), ("R", -1)):      # one trouser leg never crosses into the other
             k = (s.wl[q] > .5) & (c["leg"][q]["t"] > .12); P[k, 0] = sg * np.maximum(sg * P[k, 0], .004)
         inside = f > -.02; h = ((P - s.out) * Nb).sum(1); need = np.where(s.cover > -.01, .0035, .0022) + (.0 if not plate else .001); P = P + Nb * np.maximum(0, need - h)[:, None] * inside[:, None]; P = s.smooth(P, 1, keep=s.edge | ~inside); h = ((P - s.out) * Nb).sum(1); P = P + Nb * np.maximum(0, need - h)[:, None] * inside[:, None]
-        P, f = s.knit(P), s.knit(f); g = dict(name=name, f=f, P=P, Nb=Nb, thick=thick, bevel=bevel, hide=hide, lining=lining); s.shells.append(g); s.out = np.where((f > .004)[:, None], P, s.out); s.cover = np.maximum(s.cover, f); return g
+        P, f = s.knit(P), s.knit(f); g = dict(name=name, f=f, P=P, Nb=Nb, thick=thick, bevel=bevel, hide=hide, lining=lining, plate=plate); s.shells.append(g); s.out = np.where((f > .004)[:, None], P, s.out); s.cover = np.maximum(s.cover, f); return g
     def folds(s, k):
         c = s.c; o = np.zeros(s.m); v = c["v"]
         for q in "LR":

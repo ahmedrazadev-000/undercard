@@ -21,7 +21,7 @@ export const ENDING: Record<string, string> = {
   aya: 'She sends the drawings to every newspaper in Japan, with her family name on the first page. Then she walks home the long way. It snows behind her, and nowhere else.',
   dorian: 'The commission offers his licence back. Dorian reads the letter to the kids in the basement, folds it into a paper boat, and rings the bell for round one.',
   seoyeon: 'The national team asks her to come back. She answers eleven seconds before the message arrives. The answer is no.',
-  matteo: 'The surgery takes nine hours. Matteo waits in a chair far too small for him. When his daughter wakes, he lifts her with one finger, because she asked him to.',
+  matteo: 'The surgery takes nine hours. Matteo waits on the hospital roof, where nobody asks about the mask. When his daughter wakes he comes in through the window, because she asked him to.',
   camille: 'The artefact goes back to Saqqara in a plain box with no return address. Under the lid is a card. It says only: borrowed.',
   vikram: 'He takes the arm off in the workshop and finds he can still feel it. He writes one letter, to a test pilot in Seoul. It takes him four days and it is two words long.',
   thiago: 'The hat is full before the first song ends. Thiago buys the whole street dinner and dances until the wind asks him to stop.',

@@ -10,7 +10,7 @@ export const filesOf = (s: string) => FIGHT.has(s) ? LAYERS.map(l => `${s}_${l}`
 const CRY = new Set(['attack', 'heavy', 'hurtLight', 'hurt', 'hurtHeavy', 'hurtSpecial', 'down', 'rise', 'block', 'fall']), ELSE: Record<string, string> = { hurtLight: 'hurt', hurtSpecial: 'hurtHeavy', down: 'hurt' };
 interface Speech { slot: 0 | 1 | 2; who: string; ev: string; prio: number; pan: number; from: number; to: number; src: AudioBufferSourceNode; gain: GainNode }
 interface Waiting { slot: 0 | 1 | 2; who: string; ev: string; prio: number; pan: number; until: number }
-const LEVEL: Record<Bus, number> = { music: .60, voice: 1.2, sfx: .95, amb: .5, power: .82, ui: .8 };
+const LEVEL: Record<Bus, number> = { music: .60, voice: 1.12, sfx: .95, amb: .5, power: .82, ui: .8 };
 /** What the other channels fall to while someone speaks. The more the line matters, the more room it gets. */
 const room = (prio: number): Partial<Record<Bus, number>> => prio >= 8 ? { music: .26, amb: .30, sfx: .50, power: .45 } : prio >= 5 ? { music: .38, amb: .45, sfx: .80, power: .75 } : { music: .55, amb: .7 };
 export class GameAudio {

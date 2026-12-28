@@ -193,50 +193,54 @@
  },
  "matteo": {
   "intro": [
-   "I do not want to hurt you. Please, sit down.",
-   "My daughter is watching. So I will be quick.",
-   "I have moved mountains. You are not a mountain."
+   "You did not hear me arrive. That was your warning.",
+   "My daughter is asleep. I will be quiet, and I will be quick.",
+   "Lower your hands, and you may still walk home."
   ],
   "counter": [
-   "Too light.",
-   "No. Sit down."
+   "Too slow.",
+   "I was never there."
   ],
   "combo": [
-   "Please, forgive me.",
-   "Stay on the floor. Please."
+   "Do not look for the blade.",
+   "Stay down."
   ],
   "special1": [
-   "Hit me! Go on!"
+   "Behind you."
   ],
   "special2": [
-   "Come here!"
+   "Now, disappear."
   ],
   "ultimate": [
-   "The mountain is coming down!"
+   "A thousand cuts. You will hear only one."
   ],
   "rage": [
-   "Now I am not gentle!"
+   "Now I stop holding back."
   ],
   "low": [
    "Good. That one I felt.",
-   "I have carried heavier than this."
+   "I have bled before. Quietly."
   ],
   "win": [
-   "Somebody, please, help him up.",
-   "It is finished. I am sorry."
+   "It was over before you moved.",
+   "Go home. Tell nobody what you saw."
   ],
   "lose": [
    "Tell her that I tried.",
-   "The mountain rests."
+   "The night was too short."
   ],
   "tag": [
-   "Mountains do not chase you. They fall."
+   "You will not hear the blade. Nobody ever has."
+  ],
+  "draw": [
+   "You asked for this.",
+   "One breath. One cut."
   ],
   "secret1": [
-   "Down you go!"
+   "One cut."
   ],
   "secret2": [
-   "The mountain falls!"
+   "Fall like a shadow."
   ]
  },
  "camille": {
@@ -543,6 +547,12 @@
   ],
   "notover": [
    "This is not over."
+  ],
+  "reign": [
+   "There is nowhere to hide!",
+   "The sky belongs to me now!",
+   "You cannot run from me!",
+   "Do not look away from me!"
   ]
  }
 }

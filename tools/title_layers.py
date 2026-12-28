@@ -5,7 +5,7 @@ fit = lambda a, s=(W, H): cv2.resize(a, s, interpolation=cv2.INTER_AREA) if a.sh
 al = 1 - fit(rd(D + "on1.png") - rd(D + "on0.png")).mean(2, keepdims=True).clip(0, 1); box = P.get("shutBox"); k = P.get("weights", [1] * len(P["lights"])); B = np.zeros((H, W, 3), np.float32); Rr = B.copy(); shut = [None, None]; HA = 0; hot = P["red"]
 if box: q = W / P["size"][0]; bx = [round(v * q) for v in box]; SB = [np.zeros((bx[3], bx[2], 3), np.float32) for _ in "br"]
 for i in range(len(P["lights"])):
-    f = glob.glob(D + f"L{i}_*.png"); L = fit(sum(rd(x) for x in f) / len(f)) * k[i]; L = np.maximum(L + (L - cv2.GaussianBlur(L, (0, 0), 1.7 * H / 1000)) * .55, 0); h = cv2.imread(D + f"H{i}.png", -1).astype(np.float32) / 65535; h = fit(np.dstack([S(h[..., :3]) * h[..., 3:], h[..., 3]])); HA = h[..., 3:]; hl = h[..., :3] * k[i] * P.get("hair", 1); (Rr if i in hot else B).__iadd__(L * (1 - HA) + hl)
+    f = glob.glob(D + f"L{i}_*.png"); L = fit(sum(rd(x) for x in f) / len(f)) * k[i]; L = np.maximum(L + (L - cv2.GaussianBlur(L, (0, 0), 1.7 * H / 1000)) * .55, 0); h = cv2.imread(D + f"H{i}.png", -1); h = (np.zeros((*L.shape[:2], 4), np.float32) if h is None else h.astype(np.float32) / 65535); h = fit(np.dstack([S(h[..., :3]) * h[..., 3:], h[..., 3]])); HA = h[..., 3:]; hl = h[..., :3] * k[i] * P.get("hair", 1); (Rr if i in hot else B).__iadd__(L * (1 - HA) + hl)
     if box: s = fit(rd(D + f"S{i}.png"), (bx[2], bx[3])) * k[i]; s = np.maximum(s + (s - cv2.GaussianBlur(s, (0, 0), 1.7 * H / 1000)) * .55, 0); c = (slice(bx[1], bx[1] + bx[3]), slice(bx[0], bx[0] + bx[2])); SB[i in hot] += s * (1 - HA[c]) + hl[c]
 al = np.maximum(al, HA)
 def shine(a, red, open_=True):      # the lamp mirrored in each eye

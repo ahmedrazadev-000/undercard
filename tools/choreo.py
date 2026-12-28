@@ -65,7 +65,31 @@ class Choreo:
             if np.abs(r).max() > 0: R, W = p.world(); ax = L2(W[:, ix[a + " Hand"]] - W[:, ix[a + " Forearm"]]); p.rotate(a + " Forearm", ax * np.radians(r * .5)[:, None]); p.rotate(a + " Hand", ax * np.radians(r * .5)[:, None])
             wb = g(a + "b", 1, 0)[:, 0]
             if np.abs(wb).max() > 0: R, W = p.world(); e = L2(np.cross(W[:, ix[a + " Hand"]] - W[:, ix[a + " Forearm"]], np.array([0, 1., 0]))); p.rotate(a + " Hand", e * np.radians(wb)[:, None])   # + bends the hand back: palm strikes
+        # a sword: Bd is where the blade points (world, or turned with the chest when the key also says Bt=1), B2 how firmly the other hand holds the grip
+        if any("Bd" in d for _, d in keys):
+            fr, fv = [], []
+            for k, d in keys:
+                if "Bd" in d: v = np.asarray(d["Bd"], float); fr.append(k); fv.append(Rel[k] @ v if d.get("Bt") else v)
+            df = s.blade0
+            if fr[0] > 0: fr.insert(0, 0); fv.insert(0, df)
+            if fr[-1] < n - 1: fr.append(n - 1); fv.append(df)
+            hold_blade(p, L2(PchipInterpolator(fr, L2(np.array(fv)))(t)), np.clip(g("B2", 1, s.two)[:, 0], 0, 1), g("Lp", 3, (.45, -1, .1)))
         return p
+    blade0 = np.array([.06, .62, .78]); two = 1.
+def grip_axes(rig, a="R"):
+    """In the hand's own frame: along the handle towards the blade (out of the fist on the thumb's side), and the way the knuckles look."""
+    H = rig.idx[a + " Hand"]; f = lambda k: rig.bindP[rig.idx[a + " Finger" + k]]; u = L2(f("1") - f("4")); k = L2((f("2") + f("3")) / 2 - rig.bindP[H]); u = L2(u - k * (u @ k)); return rig.bindR[H].T @ u, rig.bindR[H].T @ k
+def hold_blade(p, D, two, poleL=(.45, -1, .1)):
+    """Turns the right hand so that the blade points along D and lays the left hand on the end of the handle."""
+    rig, ix = p.rig, p.rig.idx; ub, kb = grip_axes(rig); R, W = p.world(); fore = L2(W[:, ix["R Hand"]] - W[:, ix["R Forearm"]]); k = fore - (fore * D).sum(1, keepdims=True) * D; side = L2(np.cross(D, np.array([0, 1., 0])) + 1e-6); m = np.linalg.norm(k, axis=1, keepdims=True); k = L2(k + side * np.clip(.25 - m, 0, 1) * .5)
+    A = np.stack([ub, kb, np.cross(ub, kb)], 1); Rn = np.stack([D, k, np.cross(D, k)], 2) @ A.T; p.set_world({"R Hand": Rn}); two = np.broadcast_to(two, (len(p),))
+    if two.max() > 0:
+        R, W = p.world(); g = W[:, ix["R Hand"]] + np.einsum("nij,j->ni", R[:, ix["R Hand"]], kb) * .075; tgt = g - D * .155; ul, kl = grip_axes(rig, "L"); h = W[:, ix["L Hand"]].copy(); end = tgt - L2(tgt - W[:, ix["L UpperArm"]]) * .07; p.ik(ARM["L"], h * (1 - two[:, None]) + end * two[:, None], poleL, keep_end=False); R, W = p.world(); fl = L2(W[:, ix["L Hand"]] - W[:, ix["L Forearm"]]); kk = L2(fl - (fl * D).sum(1, keepdims=True) * D); Al = np.stack([ul, kl, np.cross(ul, kl)], 1); Rl = np.stack([D, kk, np.cross(D, kk)], 2) @ Al.T; cur = Rot.from_matrix(R[:, ix["L Hand"]]); rel = (cur.inv() * Rot.from_matrix(Rl)).as_rotvec(); p.set_world({"L Hand": (cur * Rot.from_rotvec(rel * two[:, None])).as_matrix()})
+    return p
+def blade_points(rig, R, P):
+    """Where the guard and the tip are, for every frame."""
+    ub, kb = grip_axes(rig); H = rig.idx["R Hand"]; u = R[:, H] @ ub; g = P[:, H] + R[:, H] @ kb * .075; return g + u * BLADE[0], g + u * BLADE[1]
+BLADE = (.09, .80)      # guard and tip, metres from the middle of the right fist
 L2 = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 
 # ---------- technique library. I = impact frame, r = frames after impact. Returns (frames, keys, impact) ----------
@@ -167,3 +191,22 @@ def react_keys(kind):
 def ginga(n=80):
     """Capoeira's ground rhythm: never standing still, never square."""
     q = n // 4; return n, [(0, dict(P=(.0, -.02, 0))), (q, dict(P=(.13, -.10, -.03), yaw=-16, tw=-14, side=6, bend=8, Lg=(-.10, .06, .10), Rg=(-.06, -.12, -.10), Rf=(.12, .0, -.12), Lf=(.10, 0, .02), Rh=(-6, 18))), (2 * q, dict(P=(.0, -.02, .02), yaw=0, tw=0, Rf=(.0, .02, .0))), (3 * q, dict(P=(-.13, -.10, -.02), yaw=18, tw=16, side=-6, bend=8, Lg=(.08, -.14, -.12), Rg=(.10, .14, .14), Lf=(-.12, .0, -.10), Rf=(-.08, 0, .04), Lh=(8, 16))), (n - 1, dict(P=(.0, -.02, 0)))], None
+
+# ---------- the sword ----------
+def cut(I, r, load, hit, thru, step=.24, body={}, loadb={}, thrub={}, hold=5, two=1, stay=None):
+    """One stroke. load, hit and thru are (right hand, blade direction): drawn back, through the target, carried past it. The hip and the back foot drive it like any other blow."""
+    n = I + r; k = lambda h, **x: dict(Rw=h[0], Bd=h[1], B2=two, Rp=(-.8, -.6, -.2), Lp=(.7, -.7, 0), **x); a = int(I * .55)
+    return n, [(0, {}), (a, k(load, **{**dict(P=(0, -.06, -.08), yaw=-20, tw=-20, bend=2, Lf=(0, .05, .05)), **loadb})), (I, k(hit, **{**dict(P=(0, -.12, .16 + step * .3), yaw=20, tw=16, bend=12, Lf=(0, 0, step), Rh=(26, 24), Rf=(0, .06, .07)), **body})), (I + hold, k(thru, **{**dict(P=(0, -.13, .17 + step * .3), yaw=30, tw=24, bend=14, Lf=(0, 0, step), Rh=(28, 26), Rf=(0, .06, .07)), **thrub})), (I + int(r * .62), dict(P=(0, -.06, .07), yaw=6, tw=5, bend=3, Lf=(0, .02, step * .4))), (n - 1, dict(P=(0, 0, 0), yaw=0, tw=0, bend=0))], I
+def slash_flat(I=9, r=17): return cut(I, r, ((-.34, 1.36, .10), (-.80, .20, -.56)), ((-.04, 1.34, .52), (.05, .06, 1)), ((.34, 1.24, .30), (.93, -.10, .35)))
+def slash_down(I=14, r=22): return cut(I, r, ((-.04, 1.96, .02), (.05, .42, -.90)), ((-.03, 1.30, .54), (.0, .20, .98)), ((-.02, .86, .42), (.02, -.52, .85)), loadb=dict(yaw=-8, tw=-8, bend=-14), body=dict(yaw=8, tw=8, bend=18), thrub=dict(yaw=8, tw=8, bend=30))
+def slash_kesa(I=12, r=20): return cut(I, r, ((.18, 1.66, .10), (.62, .62, -.48)), ((-.05, 1.28, .52), (.05, .08, 1)), ((-.40, .86, .30), (-.76, -.46, .45)), loadb=dict(yaw=22, tw=26, bend=-4), body=dict(yaw=2, tw=0), thrub=dict(yaw=-20, tw=-24, bend=18))
+def slash_moon(I=20, r=28): return cut(I, r, ((.30, 1.30, .02), (.84, .14, -.52)), ((.0, 1.28, .60), (.02, .02, 1)), ((-.52, 1.24, .18), (-.96, .02, -.26)), step=.34, loadb=dict(P=(0, -.14, -.12), yaw=40, tw=38, bend=8), body=dict(P=(0, -.16, .28), yaw=-6, tw=-6), thrub=dict(P=(0, -.17, .30), yaw=-42, tw=-40, bend=10), hold=7)
+def slash_low(I=16, r=23): return cut(I, r, ((-.36, .90, .08), (-.86, -.14, -.48)), ((-.03, .66, .54), (.04, -.22, .97)), ((.38, .60, .28), (.94, -.20, .28)), step=.30, loadb=dict(P=(0, -.26, -.06), bend=22), body=dict(P=(0, -.36, .20), bend=30), thrub=dict(P=(0, -.36, .20), bend=30))
+def slash_rise(I=16, r=25): return cut(I, r, ((-.28, .74, .06), (-.56, -.62, -.54)), ((-.05, 1.10, .52), (.02, .10, .99)), ((.10, 1.86, .24), (.20, .96, .16)), loadb=dict(P=(0, -.28, -.05), bend=24), body=dict(P=(0, -.14, .22), bend=6), thrub=dict(P=(0, .03, .22), bend=-14))
+def slash_air(I=7, r=20): n, k, i = cut(I, r, ((-.04, 1.98, .02), (.05, .42, -.90)), ((-.03, 1.18, .50), (0, -.02, 1)), ((-.02, .76, .34), (0, -.70, .70)), step=0, loadb=dict(bend=-14, yaw=0, tw=0), body=dict(bend=26, yaw=0, tw=0), thrub=dict(bend=40, yaw=0, tw=0)); T = dict(P=(0, .02, 0), Lf=(0, .36, -.10), Rf=(0, .28, -.10), Lh=(0, 32), Rh=(0, 32)); return n, [(f, {**d, **T}) for f, d in k], i
+def slash_thrust(I=17, r=28): return cut(I, r, ((-.24, 1.20, -.12), (.06, .06, 1)), ((-.02, 1.30, .78), (0, .02, 1)), ((-.02, 1.30, .80), (0, .02, 1)), step=.42, loadb=dict(P=(0, -.14, -.12), yaw=-34, tw=-30), body=dict(P=(0, -.20, .34), yaw=26, tw=22, bend=16), hold=8)
+def slash_leap(I=22, r=33): return cut(I, r, ((-.04, 2.02, -.02), (.05, .20, -.98)), ((-.02, 1.16, .56), (0, .0, 1)), ((-.02, .62, .44), (0, -.42, .90)), step=.36, loadb=dict(P=(0, .30, 0), bend=-20, yaw=0, tw=0, Lf=(0, .44, .02), Rf=(0, .38, -.06)), body=dict(P=(0, -.22, .24), yaw=6, tw=6, bend=30), thrub=dict(P=(0, -.36, .24), yaw=6, tw=6, bend=44), hold=6)
+BACK_GRIP = ((-.17, 1.66, -.12), (.52, -.84, -.16))      # where the handle waits over the right shoulder, and how the blade lies in the sheath
+def draw_cut(I=14, r=22): n = I + r; q = lambda h, d, **k: dict(Rw=h, Bd=d, Rp=(-1, .3, .2), **k); return n, [(0, dict(B2=0)), (5, q(*BACK_GRIP, B2=0, yaw=-14, tw=-16, P=(0, -.06, -.04), nod=6, Lg=(.02, -.10, .06))), (9, q((-.18, 1.98, .04), (.18, -.40, -.90), B2=0, yaw=-10, tw=-10, bend=-6, P=(0, -.04, -.02))), (I, dict(Rw=(-.03, 1.30, .56), Bd=(.02, .12, .99), B2=.4, Rp=(-.8, -.6, 0), P=(0, -.14, .22), yaw=20, tw=16, bend=16, Lf=(0, 0, .28), Rh=(26, 24), Rf=(0, .06, .07))), (I + 5, dict(Rw=(.26, .92, .40), Bd=(.55, -.60, .58), B2=1, P=(0, -.15, .23), yaw=26, tw=22, bend=20, Lf=(0, 0, .28), Rf=(0, .06, .07), Rh=(26, 24))), (I + 14, dict(P=(0, -.05, .08), yaw=5, tw=4, B2=1, Lf=(0, .02, .12))), (n - 1, dict(P=(0, 0, 0), yaw=0, tw=0, bend=0, B2=1))], I
+def sheathe(n=40): return n, [(0, dict(B2=1)), (7, dict(Rw=(-.42, .98, .40), Bd=(-.72, -.34, .60), B2=0, P=(0, -.04, 0), yaw=-6, tw=-8)), (12, dict(Rw=(-.46, .90, .30), Bd=(-.86, -.46, .20), B2=0)), (19, dict(Rw=(-.20, 1.96, .06), Bd=(-.10, .30, -.95), B2=0, Rp=(-1, .3, .2))), (24, dict(Rw=(-.20, 1.94, -.04), Bd=(.34, -.70, -.62), B2=0, Rp=(-1, .3, .2), nod=6)), (31, dict(Rw=BACK_GRIP[0], Bd=BACK_GRIP[1], B2=0, Rp=(-1, .3, .2), nod=8)), (n - 1, dict(P=(0, 0, 0), yaw=0, tw=0, B2=0))], 31
+def still_water(I=22, r=24): n = I + r; g = dict(Rw=(-.30, 1.62, .34), Bd=(.86, .30, .40), B2=.0, Lw=(.20, 1.66, .46), Rp=(-.8, .2, 0)); return n, [(0, {}), (4, dict(g, P=(0, -.12, -.06), yaw=-10, bend=2)), (14, dict(g, P=(0, -.13, -.07), yaw=-12)), (I, dict(Rw=(-.05, 1.28, .54), Bd=(.02, .08, 1), B2=1, P=(0, -.14, .26), yaw=16, tw=14, bend=14, Lf=(0, 0, .32), Rh=(26, 24), Rf=(0, .06, .07))), (I + 6, dict(Rw=(-.44, .88, .26), Bd=(-.80, -.42, .42), B2=1, P=(0, -.16, .27), yaw=-18, tw=-20, bend=18, Lf=(0, 0, .32), Rf=(0, .06, .07))), (I + 16, dict(P=(0, -.05, .08), yaw=0, tw=0)), (n - 1, dict(P=(0, 0, 0)))], I

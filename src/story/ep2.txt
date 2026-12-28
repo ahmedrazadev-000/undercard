@@ -58,7 +58,7 @@ win M~ You are bleeding. I am sorry. I am so happy. I am sorry.
 lost D= On your feet, papa. She is still watching. Give her a comeback.
 > Crane's cheque does not bounce. Seo-yeon went to the bank with him. She was very fast, and very polite, and he signed it before he knew that he had.
 % forest matteo camille
-. The surgery takes nine hours. Matteo waits in a chair that is far too small for him, holding an egg.
+. The surgery takes nine hours. Matteo has not moved from his chair, and nobody has seen him blink. He is holding an egg.
 C~ You may put it down now, darling. The doctor is smiling.
 M~ I cannot. My hands are shaking. What if I am too strong?
 C= You carried that egg across four countries. Go in.

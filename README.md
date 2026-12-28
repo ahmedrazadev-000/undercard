@@ -40,6 +40,14 @@ See `DEVELOPMENT_PLAN.md` for the architecture and roadmap, and `CREDITS.md` for
 - Sounds: `tools/secret_voice.py` (calls), `tools/monster.py` (the boss's roars and voice).
 - Measurements: `npx vitest run --config dev/bench/vitest.config.ts`. Tests: `tests/hidden.test.ts`, `node tests/hidden.mjs`.
 
+## Ultimates, the sword and the boss's powers
+- Every ultimate that lands is played out in full (15 to 20 seconds). How long it runs and when it hurts: `src/characters/films.ts` (the fight reads only this). What is seen: `src/game/films.ts`, one script per fighter with the bodies, the cameras and the cues on one clock. Enter skips; Options can turn the long form off.
+- Sky, cracks, slabs, rocks, waves and columns of light: `src/effects/ruin.ts`. One set of objects per arena, used again and again, always cleaned up. Shadow doubles: `src/effects/ghosts.ts`.
+- The boss's six powers and his flight: `src/combat/reign.ts` (rules, no drawing) and `src/effects/omen.ts` (the warnings on the floor). While he is away his model is hidden and nothing can hit or be hit. Only the computer's boss has them.
+- Matteo's sword: strokes `k1` to `k8`, `draw` and `sheathe` in `src/characters/roster2.ts`, movement in `tools/choreo.py`, the blade itself in `src/characters/katana.ts`. F draws it and puts it away.
+- Cloth: each point of a garment knows how loose and how heavy it is (`uv1`, written by `tools/wardrobe/make.py`); `src/render/cloth.ts` lets it lag behind the bones, swing on hits and fall.
+- Voices: one mixing desk for all of them, `tools/voicelab.py`. `tools/master_voice.py` runs the fight voices through it once, `tools/story_pack.py` the story.
+
 ## Costumes
 Every one of the ten fighters has five complete outfits (fifty in all). An outfit is its own 3D model with its own garments, shoes and accessories, cut to that fighter's body: `public/models/outfits/<fighter>-<1..5>.glb`. Names and lines are in `src/characters/outfits.ts`; the choice is kept in the browser. It is chosen on the fighter select screen, right after the fighter; each costume is shown on the big picture as you move over it. Ahmed Raza is the final boss and belongs to the computer everywhere, so he has no costumes and is never in the line of fighters.
 
