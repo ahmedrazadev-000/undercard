@@ -40,8 +40,8 @@ See `DEVELOPMENT_PLAN.md` for the architecture and roadmap, and `CREDITS.md` for
 - Sounds: `tools/secret_voice.py` (calls), `tools/monster.py` (the boss's roars and voice).
 - Measurements: `npx vitest run --config dev/bench/vitest.config.ts`. Tests: `tests/hidden.test.ts`, `node tests/hidden.mjs`.
 
-## Wardrobe
-Every one of the ten fighters has five complete outfits (fifty in all). An outfit is its own 3D model with its own garments, shoes and accessories, cut to that fighter's body: `public/models/outfits/<fighter>-<1..5>.glb`. Names and lines are in `src/characters/outfits.ts`; the choice is kept in the browser. Open it from Customization in the menu, or with O while choosing a fighter. Ahmed Raza is the final boss and belongs to the computer everywhere, so he has no wardrobe and is never in the line of fighters.
+## Costumes
+Every one of the ten fighters has five complete outfits (fifty in all). An outfit is its own 3D model with its own garments, shoes and accessories, cut to that fighter's body: `public/models/outfits/<fighter>-<1..5>.glb`. Names and lines are in `src/characters/outfits.ts`; the choice is kept in the browser. It is chosen on the fighter select screen, right after the fighter; each costume is shown on the big picture as you move over it. Ahmed Raza is the final boss and belongs to the computer everywhere, so he has no costumes and is never in the line of fighters.
 
 To change one, edit `tools/wardrobe/outfits.py`, then build and pack it (Python with numpy, scipy and OpenCV):
 

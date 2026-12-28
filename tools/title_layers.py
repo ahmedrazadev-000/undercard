@@ -9,7 +9,7 @@ for i in range(len(P["lights"])):
     if box: s = fit(rd(D + f"S{i}.png"), (bx[2], bx[3])) * k[i]; s = np.maximum(s + (s - cv2.GaussianBlur(s, (0, 0), 1.7 * H / 1000)) * .55, 0); c = (slice(bx[1], bx[1] + bx[3]), slice(bx[0], bx[0] + bx[2])); SB[i in hot] += s * (1 - HA[c]) + hl[c]
 al = np.maximum(al, HA)
 def shine(a, red, open_=True):      # the lamp mirrored in each eye
-    if not open_: return a
+    if not open_ or P.get('glint', 1) == 0: return a
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); u = H / 1000 * EY
     for n, (ex, ey) in enumerate(J["eyes"]):
         cx, cy = ex * W, (1 - ey) * H; near = np.exp(-(((xx - cx) / (26 * u)) ** 2 + ((yy - cy) / (13 * u)) ** 2) ** 2)[..., None]; a = a * (1 + near * (.0 if red else P.get("eye", .7)))
@@ -21,7 +21,7 @@ fall = 1 if P.get("art") else np.interp(np.arange(H) / H, [0, .74, .86, 1], [1, 
 B, Rr = B * fall, Rr * (fall * .5 + .5); B2, R2 = grade(shine(B, 0), 0), grade(shine(Rr, 1), 1)
 def put(a, n, q=91, alpha=None): im = (np.clip(a, 0, 1) ** .5 * 255 + .5).astype(np.uint8)[..., ::-1]; im = im if alpha is None else np.dstack([im, (np.clip(alpha, 0, 1) * 255 + .5).astype(np.uint8)]); Image.fromarray(im).save(O + n, quality=q, method=6, exact=True); print(n, im.shape, os.path.getsize(O + n) // 1024, "KB")
 if P.get("art"):      # a portrait for the select screen: both layers in one picture
-    im = B2 + R2; al = al * (1 if P["id"] == "ahmed" else np.interp(np.arange(H) / H, [0, .82, .96], [1, 1, 0]).astype(np.float32)[:, None, None]); put(im, f"{P.get('out_name', P['id'])}.webp", 92, al[..., 0]); (len(sys.argv) > 2) and cv2.imwrite(sys.argv[2], (np.clip(im * al + .02 * (1 - al), 0, 1) ** .5 * 255).astype(np.uint8), [1, 93]); sys.exit()
+    im = B2 + R2; al = al * (1 if P["id"] == "ahmed" else np.interp(np.arange(H) / H, [0, .82, .96] if not P.get("out_dir") else [0, .90, 1], [1, 1, 0]).astype(np.float32)[:, None, None]); O = HERE + "/../public/" + P.get("out_dir", "art") + "/"; os.makedirs(O, exist_ok=True); put(im, f"{P.get('out_name', P['id'])}.webp", 88 if P.get("out_dir") else 92, al[..., 0]); (len(sys.argv) > 2) and cv2.imwrite(sys.argv[2], (np.clip(im * al + .02 * (1 - al), 0, 1) ** .5 * 255).astype(np.uint8), [1, 93]); sys.exit()
 put(B2, "title_blue.webp", alpha=al[..., 0]); put(R2, "title_red.webp"); E = [round(float(v), 4) for e in J["eyes"] for v in e]; X = [0, 0, 1, 1]
 if box: put(np.vstack([grade(SB[0], 0), grade(SB[1], 1)]), "title_shut.webp"); X = [round(v, 5) for v in (bx[0] / W, 1 - (bx[1] + bx[3]) / H, bx[2] / W, bx[3] / H)]
 f = HERE + "/../src/ui/stage.ts"; t = open(f).read(); t = re.sub(r"export const EYES = .*?;", f"export const EYES = {E}, BOX = {X}, SIZE = [{W}, {H}];", t, count=1); open(f, "w").write(t); print("eyes", E, "box", X)

@@ -21,6 +21,9 @@ BUILDS = {
 SCALE = dict(dorian=1.045, seoyeon=.985, matteo=1.085, camille=1.03, vikram=1.02, thiago=.985, lin=1.01, nadia=1.035, ahmed=1.12).get(WHO, 1.0)
 DONOR = sys.argv[5] if len(sys.argv) > 5 else None
 B = BUILDS[WHO]
+# The sheet above gave everybody the shoulders of a bodybuilder. These factors bring the shoulder girdle and arms back to what a trained fighter really has; only the boss stays larger than life.
+EASE = dict(shoulder=.30, delt=.42, trap=.42, lat=.55, back=.75, arm=.45, bi=.60, tri=.55, brach=.75, fore=.60, neck=.65) if WHO in ("aya", "seoyeon", "camille", "lin", "nadia") else dict(shoulder=.66, delt=.66, trap=.78, lat=.90, arm=.92) if WHO == "ahmed" else dict(shoulder=.42, delt=.50, trap=.46, lat=.62, back=.80, pec=.85, arm=.62, bi=.74, tri=.68, brach=.85, fore=.72, neck=.70)
+B = {k: v * EASE.get(k, 1) for k, v in B.items()}
 d = open(SRC, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; g = json.loads(d[20:20 + n]); bin_ = d[28 + n:]
 CT = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}; NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 def acc(i):
@@ -141,7 +144,7 @@ def anatomy(P, q, detail=False):
         dA = lambda a, c, w: G(((a - c + 180) % 360) - 180, w)
         ua = wsum(q, [f"{s} UpperArm"]); fa = wsum(q, [f"{s} Forearm"]); cl = wsum(q, [f"{s} Clavicle"]); t, a, rad, rd = cyl(f"{s} UpperArm", f"{s} Forearm"); m = np.clip(ua + .85 * cl * sm(t, -.35, -.05) + .4 * fa * (1 - sm(t, .95, 1.15)), 0, 1)
         D += (ua * sm(t, .12, .35) * (1 - sm(t, .85, 1.08)) * B["arm"])[:, None] * rad
-        D += (m * (G(t - .16, .20) * (.45 + .55 * dA(a, 80, 95))) * B["delt"])[:, None] * L2(rd + .25 * np.array([sg, .3, 0]))
+        D += (m * sm(t, -.16, .08) * (1 - sm(t, .22, .50)) * (.10 + .90 * dA(a, 84, 78)) * B["delt"])[:, None] * L2(rd + .25 * np.array([sg, .3, 0]))
         D += (m * G(t - .60, .20) * dA(a, -10, 52) * B["bi"])[:, None] * rd; D += (m * G(t - .50, .24) * dA(a, 178, 62) * B["tri"])[:, None] * rd
         H -= m * .0030 * (G(t - (.36 + .10 * np.cos(np.radians(a))), .035) * (dA(a, 60, 85))) ; H -= m * .0026 * sm(t, .38, .5) * (1 - sm(t, .85, .95)) * (dA(a, 62, 9) + dA(a, -70, 9)); H -= m * .002 * dA(a, 160, 9) * G(t - .55, .15)
         t, a, rad, rd = cyl(f"{s} Forearm", f"{s} Hand"); m = np.clip(fa + .4 * ua * sm(t, -.12, .05), 0, 1); D += (m * sm(t, -.1, .12) * (1 - sm(t, .62, 1.0)) * B["fore"])[:, None] * rad; D += (m * G(t - .20, .22) * (.35 + dA(a, 60, 60)) * B["brach"])[:, None] * rd

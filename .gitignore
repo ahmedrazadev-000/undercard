@@ -5,3 +5,4 @@ dist-json
 __pycache__
 .DS_Store
 dev/_w
+dev/_sel

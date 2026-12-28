@@ -21,7 +21,41 @@ def shoes(s, name, col_paint, top=1.90, sole_col="#e8e4da", h=.022, stiff=14, ea
     for q in "LR": s.sole(q, G2(rubber, sole_col), h=h, out=outw)
 def trousers(s, paint, prof, top=.20, hem=1.93, ease=((-.3, .009), (.08, .009), (.20, .004)), fold=.0055, stiff=60, name="trousers", **k): return s.wear(name, paint, s.region(torso=(-1, top), legs=(0, hem)), ease=list(ease), stiff=stiff, trouser=prof, fold=fold, **k)
 BARE_ARM = .06
-def upper(s, name, paint, v=(.0, 1.4), arms=None, neck=(.03, .008, .085, 2.2), armhole=BARE_ARM, ease=.006, stiff=40, hang=0, sleeve=None, fold=.0045, layer=2, front=None, cut=None, **k): return s.wear(name, paint, s.region(torso=v, arms=arms, neck=neck, armhole=armhole, front=front, cut=cut), ease=ease, stiff=stiff, hang=hang, sleeve=sleeve, fold=fold, layer=layer, **k)
+def slim(a): return {k: slim(v) for k, v in a.items()} if isinstance(a, dict) else [(t, r * .72 + .018) for t, r in a] if a else a      # sleeves follow the arm in them
+def upper(s, name, paint, v=(.0, 1.4), arms=None, neck=(.03, .008, .085, 2.2), armhole=BARE_ARM, ease=.006, stiff=40, hang=0, sleeve=None, fold=.0045, layer=2, front=None, cut=None, **k): return s.wear(name, paint, s.region(torso=v, arms=arms, neck=neck, armhole=armhole, front=front, cut=cut), ease=ease, stiff=stiff, hang=hang, sleeve=slim(sleeve), fold=fold, layer=layer, **k)
+def mask(s):
+    """Vikram's mask, worn with everything: two plates over the whole face, shut everywhere but at the eyes. It follows the head only, so a shout never moves it."""
+    from scipy.interpolate import LinearNDInterpolator; from scipy.ndimage import gaussian_filter, map_coordinates
+    U0, U1, V0, V1, nu, nv = .25, .75, .08, .60, 151, 157; k = (s.hUV[:, 0] > .2) & (s.hUV[:, 0] < .8) & (s.hUV[:, 1] > .04) & (s.hUV[:, 1] < .66); q, i = np.unique(np.round(s.hUV[k], 5), axis=0, return_index=True); f = LinearNDInterpolator(q, s.hP[k][i]); uu, vv = np.meshgrid(np.linspace(U0, U1, nu), np.linspace(V0, V1, nv)); G0 = f(np.c_[uu.ravel(), vv.ravel()]).reshape(nv, nu, 3); G0 = (G0 + G0[:, ::-1] * [-1, 1, 1]) / 2
+    sg = lambda A, z: np.stack([gaussian_filter(A[..., c], z, mode="nearest") for c in range(A.shape[-1])], -1); S1 = sg(G0, 5); n = L2(np.cross(np.gradient(S1, axis=1), np.gradient(S1, axis=0))); n = n * np.sign((n * (S1 - s.jt["Head"] - [0, .06, -.01])).sum(-1).mean()); n = L2(sg(n, 4)); out = gaussian_filter(np.maximum(((G0 - S1) * n).sum(-1), 0), 3); P0 = sg(S1 + n * (.0085 + out * 1.25)[..., None], 1.5)
+    r0, r1 = (int((x - V0) / (V1 - V0) * (nv - 1)) for x in (.262, .505))      # from the brow to the chin it is one clean muzzle, not a cast of the nose
+    for c in range(nu):
+        y, z = P0[r0:r1, c, 1], P0[r0:r1, c, 2]; o = np.argsort(y); h = []
+        for i in o:
+            while len(h) > 1 and (z[h[-1]] - z[h[-2]]) * (y[i] - y[h[-2]]) <= (z[i] - z[h[-2]]) * (y[h[-1]] - y[h[-2]]): h.pop()
+            h.append(i)
+        P0[r0:r1, c, 2] = np.maximum(z, np.interp(y, y[h], z[h]))
+    P0 = P0 * .15 + sg(P0, 3.2) * .85; P0[..., 2] += .0015
+    at = lambda u, v: np.stack([map_coordinates(P0[..., c], [(v - V0) / (V1 - V0) * (nv - 1), (u - U0) / (U1 - U0) * (nu - 1)], order=1, mode="nearest") for c in range(3)], -1)
+    d = np.unique(np.r_[np.linspace(0, .205, 36), np.linspace(.024, .036, 7), np.linspace(.106, .120, 7)]); cu = .5 + np.r_[-d[::-1], d[1:]]; a = np.abs(cu - .5); inn = sm(a, .025, .034) * (1 - sm(a, .108, .119)); top = .122 + .10 * (a / .205) ** 2; low = .535 - .035 * (a / .205) ** 2; mid = .283; et = mid - inn * (.015 - .011 * (1 - sm(a, .03, .10))) ; eb = mid + inn * (.013 - .003 * sm(a, .07, .115)); W = s.weights(s.jt["Head"][None], ["Head"])[0]
+    def look(upper_):
+        def go(u, v, w, h):
+            x = np.interp(u, np.linspace(0, 1, len(cu)), cu) - .5; t = np.interp(u, np.linspace(0, 1, len(cu)), top if upper_ else eb); b = np.interp(u, np.linspace(0, 1, len(cu)), et if upper_ else low); y = t + (b - t) * v; X, Y, ax = x * .42, y * .38, np.abs(x); o = metal(X, Y, "#3a3f47", r=.36); g = nz(X, Y, .02, 5) * .5 + .5; o[0] = o[0] * (.80 + .25 * g)[:, None]; hg = o[3].copy()
+            dark = np.zeros_like(x); hot = np.zeros_like(x); groove = np.zeros_like(x); ln = lambda e, k_: np.exp(-(e / k_) ** 2)
+            if upper_: groove += ln(ax - .012 - (.283 - y) * .16, .0022) + ln(y - (.190 + .22 * ax ** 1.3), .0022) * (ax > .03); hot += ln(ax - .012 - (.283 - y) * .16, .0009) * .9; edge = np.minimum((y - t) , (b - y))
+            else:
+                groove += ln(ax - (.030 + (y - .30) * .22), .0022) * (y < .40) + ln(y - (.405 - .30 * (ax - .05)), .0022) * (ax > .052) + ln(ax - .052, .0022) * (y > .385); dark += ((ax < .050) & (y > .388) & (y < .470)) * .55
+                for i in range(5): dark += ln(ax - (.006 + .0095 * i), .0026) * (y > .400) * (y < .458); hot += ln(ax - (.006 + .0095 * i), .0012) * (y > .404) * (y < .454) * .75
+                for i in range(3): e = (y - (.335 + .017 * i)) + (ax - .10) * .28; m_ = (ax > .074) * (ax < .150 - .012 * i); dark += ln(e, .0030) * m_; hot += ln(e, .0013) * m_ * .9
+                edge = np.minimum(y - t, b - y)
+            rim = np.exp(-(np.maximum(edge, 0) / .006) ** 2) + np.exp(-((.205 - ax) / .006) ** 2); bolt = sum(np.exp(-((np.hypot((ax - bx) * 1.1, y - by)) / .0042) ** 4) for bx, by in (((.165, .205), (.165, .262)) if upper_ else ((.185, .315), (.175, .455), (.075, .500)))); col = o[0]; col = col * (1 - .75 * np.clip(dark, 0, 1))[:, None] * (1 - .55 * np.clip(groove, 0, 1))[:, None]; col = col * (1 - .5 * np.clip(rim, 0, 1))[:, None] + np.array(hexc("#8d939c")) * (.5 * np.clip(rim, 0, 1) + .35 * np.clip(bolt, 0, 1))[:, None]; hh = np.clip(hot, 0, 1)[:, None]; col = col * (1 - hh) + np.array([1., .34, .06]) * hh
+            return [col, np.clip(o[1] + .25 * dark - .12 * rim, .15, .9), o[2] * (1 - np.clip(hot, 0, 1)), hg * .5 - .0016 * np.clip(groove + dark, 0, 1) + .0014 * np.clip(rim, 0, 1) + .0018 * bolt]
+        return go
+    for nm, t, b, nr in (("maskT", top, et, 16), ("maskB", eb, low, 24)): r_ = np.linspace(0, 1, nr)[:, None]; v = t + (b - t) * r_; s.piece(nm, at(np.broadcast_to(cu, v.shape), v), W, look(nm == "maskT"), (768, 512), thick=.0045)
+    wrapu = np.r_[np.linspace(.695, 1, 30), np.linspace(.0, .305, 30)[1:]]; tree = cKDTree(s.hUV[(s.hUV[:, 1] > .1) & (s.hUV[:, 1] < .4)]); HP = s.hP[(s.hUV[:, 1] > .1) & (s.hUV[:, 1] < .4)]; ctr = np.array([0, 1.70 * 0 + s.jt["LEye"][1], 0.])
+    rows = []
+    for v in (.205, .222, .240): q_ = HP[tree.query(np.c_[wrapu, np.full(len(wrapu), v)], k=6)[1]].mean(1); rows.append(q_)
+    B = np.array(rows); B = np.stack([gaussian_filter(B[..., c], (0, 2), mode="nearest") for c in range(3)], -1); r_ = B - [0, 0, .0]; r_ = L2(r_ * [1, 0, 1] - [0, 0, s.jt["Head"][2]]); s.piece("maskS", B + r_ * .0165, W, lambda u, v, w, h: leather(u * w, v * h, "#1c1a19", r=.5), (512, 32), thick=.004)
 def buckle(s, col="#c9a24a", size=(.062, .048, .010), v=None, r=.32, dark="#1c1a18", out_=0):
     c = s.front; n = np.array([0, 0, 1.]); W = s.weights(c[None], ("Pelvis", "Spine"))[0]
     def go(u, v, w, h): o = metal(u * w, v * h, col, r=r); d = np.maximum(np.abs(u - .5) * w, np.abs(v - .5) * h + (w - h) / 2); return tint(seam(o, d - w * .30, .0014, .0012), dark, (d < w * .22) * .85)
@@ -231,6 +265,7 @@ def m5(s):
 AR = {"L": 1.9, "R": -.02}
 @outfit("vikram-1", "Fieldwork")
 def v1(s):
+    mask(s)
     s.foot(); shoes(s, "boots", boot_paint("#141518", laces="#34363c"), top=1.42, sole_col=SOLE_DARK, h=.026); 
     trousers(s, lambda p: stitch(seam(canvas(p.X, p.Y, "#24262b"), side(p)), side(p), p.Y, "#4a4e57", at=.004), [(0, .112), (.5, .110), (1, .096), (1.35, .088), (1.46, .076)], hem=1.46, fold=.008)
     def top_(p): o = knit(p.X, p.Y, "#1a1c20", .0045, r=.82); o = seam(o, np.where(p.trunk, np.abs(p.ax - np.interp(p.v, [0, .5, 1], [.09, .115, .06])), 9)); return tint(o, "#5b7ea6", line(p.f - .003, .0022) * p.trunk * .8)
@@ -239,6 +274,7 @@ def v1(s):
     hands(s, "glove", lambda p: mix(suede(p.X, p.Y, "#23252a"), rubber(p.X, p.Y, "#0f1012"), (np.abs(p.t - 2.35) < .06).astype(float)), frm=1.80, sides="L"); s.wear("strapR", lambda p: leather(p.X, p.Y, "#2a2018"), s.region(torso=(.60, 1.5), neck=(.10, .02, .06, 2), armhole=.0, cut=lambda b, P: .030 - np.abs((P[:, 1] - b.hip - .84 * b.T) - P[:, 0] * .15) + 0), ease=.008, stiff=30, fold=0, thick=.005)
 @outfit("vikram-2", "Ordnance")
 def v2(s):
+    mask(s)
     s.foot(); cm = ["#5d5f43", "#3b3f2c", "#7c7455", "#4b4d37"]; tan = "#6f6a50"
     ca = lambda p: (lambda o: [camo(p.X, p.Y, cm) * (o[0].mean(1) / o[0].mean())[:, None], *o[1:]])(canvas(p.X, p.Y, "#808080"))
     shoes(s, "boots", boot_paint("#8a7350", laces="#5a4a32"), top=1.44, sole_col="#3a3226", h=.030); trousers(s, lambda p: seam(ca(p), side(p)), [(0, .118), (.5, .116), (1, .102), (1.35, .094), (1.48, .076)], hem=1.48, fold=.009)
@@ -252,6 +288,7 @@ def v2(s):
     s.belt("belt", .18, .050, G2(canvas, "#4c4a36", .006), ease=.012, thick=.006); pad(s, "holster", "leg", "R", .42, 95, (.085, .19, .045), po, px=(80, 160)); s.cuff("hs", "leg", "R", .50, .020, G2(canvas, "#2c2d2a")); hands(s, "glove", lambda p: suede(p.X, p.Y, "#6f6a50"), frm=1.84, sides="L")
 @outfit("vikram-3", "Regiment")
 def v3(s):
+    mask(s)
     s.foot(); navy, gold, red = "#1c2440", "#d0a547", "#8d1f27"
     trousers(s, lambda p: tint(wool(p.X, p.Y, "#d9d3c3"), red, line(side(p), .012) * p.leg), [(0, .122), (.45, .126), (.85, .094), (1.1, .078), (1.4, .072)], hem=1.5, fold=.005)
     shoes(s, "boots", lambda p: leather(p.X, p.Y, "#15100e", r=.20, worn=.05), top=1.02, sole_col="#0e0b0a", h=.022, ease=.008, stiff=30)
@@ -265,6 +302,7 @@ def v3(s):
     P = s.over([(-.14, 1.0, 1), (-.08, .80, 1), (.0, .88, 1)], off=.008, n=24); s.roll("cord", P, .0055, lambda u, v, w, h: tint(satin(u * w, v * h, gold), "#7a5a1c", (np.sin(u * 160 + v * 6) > .3) * .5), s.last_w, size=(256, 24)); hands(s, "glove", lambda p: leather(p.X, p.Y, "#ece6d8", r=.5), frm=1.88, sides="L")
 @outfit("vikram-4", "Workshop")
 def v4(s):
+    mask(s)
     s.foot(); blue = "#2f5275"; gr = lambda o, X, Y: tint(o, "#16171a", np.clip(nz(X, Y, .035, 5) - 1.3, 0, 1) * .55)
     shoes(s, "boots", boot_paint("#30241b", toe="#4c443a", laces="#c4b48e"), top=1.60, sole_col=SOLE_DARK, h=.030); 
     def ov(p): o = gr(canvas(p.X, p.Y, blue), p.X, p.Y); o = seam(o, side(p)); kn = p.leg * (np.abs(p.t - 1.0) < .2) * (np.abs(p.a) < 60); return tint(o, "#24425f", kn * .7)
@@ -276,6 +314,7 @@ def v4(s):
     s.strip("rag", (-.15, s.hip + .12 * s.T, -.12), .26, .10, lambda u, v, w, h: tint(cotton(u * w, v * h, "#b5342a"), "#f0e8d8", (np.hypot((u * w / .025) % 1 - .5, (v * h / .025) % 1 - .5) < .18) * .8), sway=.9)
 @outfit("vikram-5", "Meridian Frame")
 def v5(s):
+    mask(s)
     s.foot(); al, dk, vol = "#8a929c", "#1b1d22", "#7fd8ff"; alm = lambda p: seam(metal(p.X, p.Y, al, r=.32), np.where(p.leg | p.arm, ((p.t * 5) % 1 - .5) * .06, 9)); under = lambda p: quilt(p.X, p.Y, dk, .035, .035, base=rubber, puff=.003)
     trousers(s, under, [(0, 0), (2, 0)], top=.25, ease=((-.3, .003), (.2, .003)), fold=.0008, stiff=10, hem=1.7); upper(s, "suit", under, v=(.05, 1.4), arms=(0, {"L": 1.95, "R": -.02}), neck=(.0, .0, .09, 2), ease=.003, stiff=12, fold=.0008, layer=1)
     shoes(s, "boots", lambda p: tint(metal(p.X, p.Y, "#5a616b", r=.38), dk, (np.abs(p.y - .085) < .012).astype(float)), top=1.55, sole_col=dk, h=.030, ease=.010, stiff=30)
