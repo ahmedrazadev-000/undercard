@@ -11,7 +11,7 @@ const E: Record<string, Shape[]> = {
   frozen: [{ EyeWide: 1, BrowInnerUp: 1, JawOpen: .3, MouthStretch: 1 }], effort: [{ BrowDown: .7, EyeSquint: .3, MouthPucker: .7, CheekPuff: .3 }], ko: [{ EyeBlink: 1, BrowInnerUp: .4, JawOpen: .35, MouthFrown: .3 }],
 };
 /** The mouth for each family of sounds, as the faces' own shapes at full voice. `_` closed, M p b m, F f v, T th, D t d n l, K k g h, S s z, C ch sh j, R r, W oo w, O o aw, A a, E e, I ee, H an open cry. */
-const SOUND: Record<string, Shape> = {
+export const SOUND: Record<string, Shape> = {
   _: {}, M: { MouthPress: 1.0, MouthPucker: .15 }, F: { JawOpen: .07, MouthUpperUp: .42, MouthPress: .10, MouthLowerDown: -.1 }, T: { JawOpen: .20, MouthLowerDown: .28, MouthUpperUp: .12 }, D: { JawOpen: .20, MouthLowerDown: .32, MouthUpperUp: .12, MouthStretch: .10 }, K: { JawOpen: .30, MouthLowerDown: .24, MouthStretch: .10 },
   S: { JawOpen: .07, MouthLowerDown: .52, MouthUpperUp: .30, MouthStretch: .36 }, C: { JawOpen: .16, MouthPucker: .75, MouthLowerDown: .55, MouthUpperUp: .34 }, R: { JawOpen: .28, MouthPucker: .52, MouthLowerDown: .24 }, W: { JawOpen: .22, MouthPucker: 1.25 }, O: { JawOpen: .66, MouthPucker: .82, MouthLowerDown: .12 },
   A: { JawOpen: 1.0, MouthLowerDown: .52, MouthUpperUp: .16, MouthStretch: .14 }, E: { JawOpen: .62, MouthLowerDown: .52, MouthUpperUp: .24, MouthStretch: .42 }, I: { JawOpen: .30, MouthLowerDown: .50, MouthUpperUp: .26, MouthStretch: .55, MouthSmile: .22 }, H: { JawOpen: 1.2, MouthLowerDown: .62, MouthUpperUp: .45, MouthStretch: .42 },

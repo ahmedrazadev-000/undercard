@@ -109,3 +109,6 @@ After: 0 misses in 9,680 normal attacks at 0 to 1 m (upper 3 of 1,936, special 2
 - **Fighter select:** `Wall` in `src/ui/pick.tsx`.
 - **Voices:** `tools/voices/`. Recording, equaliser, saturation and loudness per fighter, then the mouth is timed from the finished sound. In a fight everything else steps back while somebody speaks (`src/audio/audio.ts`).
 - **Rage:** kept for 50 frames when pressed early, breaks out of recovery and blocking, pushes the opponent away.
+- **The loading film:** "The Final Confrontation". `dev/battle.mjs` renders it from the game's own models, `tools/giants/warlord.py` makes Ahmed's armour, `tools/make_film_sound.py` the score and the noises, `dev/battle.sh` puts them together, `src/ui/assemble.ts` plays it. A light copy plays first; the sharp one is fetched after the game is ready.
+- **Limbs:** corrections that lead a fist or foot onto its target grow and fade over a few frames (`Avatar.guide`), and a swung foot is never treated as a standing one.
+- **Tests in a real browser:** `tests/loading.mjs`, `crawl.mjs`, `motion.mjs`, `play.mjs`, next to `e2e`, `story`, `hidden`, `outfits`, `spectacle`, `giants`, `voice`.

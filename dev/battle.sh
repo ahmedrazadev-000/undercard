@@ -1,0 +1,3 @@
+# Puts the frames of dev/battle.mjs together. usage: bash dev/battle.sh <frames folder>
+enc(){ for p in 1 2; do ffmpeg -loglevel error -y -framerate 24 -i "$F/%04d.jpg" $([ $p = 2 ] && echo "-i dev/_film/assemble_music.mp3 -c:a aac -b:a $4 -shortest") -vf "scale=$1:flags=lanczos,hqdn3d=3:2.5:6:5,eq=gamma=1.10:contrast=1.02:saturation=1.03,format=yuv420p" -c:v libx264 -preset slow -g 72 -b:v $2 -pass $p -passlogfile /tmp/pl -movflags +faststart $([ $p = 1 ] && echo "-f null /dev/null" || echo "public/film/$3.mp4"); done; }
+F=$1; enc 1280:720 1150k assemble 128k; enc 960:540 440k assemble_small 80k
