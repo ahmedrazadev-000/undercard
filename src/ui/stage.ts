@@ -17,7 +17,7 @@ abstract class Stage {
   stop() { cancelAnimationFrame(this.raf); this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
 }
 /** The champion, on the left of the title and the menu. He is drawn once per light (cold from the left, crimson from behind on the right), so the lights can move over him, and he breathes, blinks, looks and tenses. EYES and BOX come from tools/title_layers.py. */
-export const EYES = [0.3596, 0.7082, 0.4702, 0.6994], BOX = [0.29911, 0.65071, 0.23214, 0.12], SIZE = [1568, 1400];
+export const EYES = [0.3625, 0.5763, 0.5187, 0.5643], BOX = [0.27423, 0.49214, 0.33036, 0.17], SIZE = [1568, 1400];
 export class FaceStage extends Stage {
   private ready = 0; private x = 0; private look = [0, 0]; private goal = [0, 0]; private lookT = 1; private blinkT = 6; private blink = 0; private tenseT = 2.5; private tense = 0; /** 0 on the title, 1 on the menu: the camera comes a little closer. */ side = 0; dim = 1; fade = 0;
   constructor(cv: HTMLCanvasElement, src: { blue: string; red: string; shut: string; hall: string }, private onReady?: () => void) {
@@ -29,11 +29,11 @@ export class FaceStage extends Stage {
         vec3 back=lin(texture2D(hall,hc).rgb)*fk*.50;
         // the man: fixed to the left edge and to the floor of the picture
         float z=1.012+.012*sin(T*.10)+.030*S+.20*wide-.10*slim; vec2 c=vec2((q.x-O.x)*asp/A/z+.004+.0026*sin(T*.17)+.075*slim+.008*S,(q.y-.5)/z+.5+O.y+.0024*sin(T*.13+1.)+.035*wide);
-        vec2 mid=(E.xy+E.zw)*.5; float dep=exp(-dot((c-mid+vec2(0.,.10))*vec2(A,1.),(c-mid+vec2(0.,.10))*vec2(A,1.))*9.);
+        vec2 mid=(E.xy+E.zw)*.5; float dep=exp(-dot((c-mid+vec2(0.,.14))*vec2(A,1.),(c-mid+vec2(0.,.14))*vec2(A,1.))*4.6);
         c.y+=.0034*sin(T*1.25)*(1.-smoothstep(.10,.55,c.y)); c.x+=(.0042*sin(T*.31)+G.x*.0014)*dep; c.y+=.0022*sin(T*.23)*dep;      // breath in the shoulders, a slow turn of the head
         // the brow comes down and the jaw sets, now and then
-        vec2 bd=(c-mid-vec2(0.,.040))*vec2(A,1.)/vec2(.15,.032); c.y+=.0042*M*exp(-dot(bd,bd)); vec2 jd=(c-mid+vec2(.01,.25))*vec2(A,1.)/vec2(.16,.07); c.y-=.0026*M*exp(-dot(jd,jd));
-        vec2 e1=(c-E.xy)*vec2(A,1.)/vec2(.030,.017),e2=(c-E.zw)*vec2(A,1.)/vec2(.030,.017); float ew=exp(-dot(e1,e1)*1.2)+exp(-dot(e2,e2)*1.2); vec2 g=c-G*vec2(.0030,.0016)*ew;
+        vec2 bd=(c-mid-vec2(0.,.057))*vec2(A,1.)/vec2(.21,.045); c.y+=.0060*M*exp(-dot(bd,bd)); vec2 jd=(c-mid+vec2(.01,.355))*vec2(A,1.)/vec2(.23,.10); c.y-=.0037*M*exp(-dot(jd,jd));
+        vec2 e1=(c-E.xy)*vec2(A,1.)/vec2(.043,.024),e2=(c-E.zw)*vec2(A,1.)/vec2(.043,.024); float ew=exp(-dot(e1,e1)*1.2)+exp(-dot(e2,e2)*1.2); vec2 g=c-G*vec2(.0043,.0023)*ew;
         vec4 bt=texture2D(blue,g); vec3 b=lin(bt.rgb),r=lin(texture2D(red,g).rgb); float al=bt.a*step(0.,c.x)*step(0.,c.y)*step(c.y,1.); if(c.x>1.||c.y>1.||c.x<0.||c.y<0.){al=0.;b=r=vec3(0.);}
         vec2 bq=(c-X.xy)/X.zw; if(B>.001&&bq.x>0.&&bq.x<1.&&bq.y>0.&&bq.y<1.){vec2 ed=smoothstep(0.,.14,bq)*smoothstep(0.,.14,1.-bq);float k=ed.x*ed.y*B;b=mix(b,lin(texture2D(shut,vec2(bq.x,.5+bq.y*.5)).rgb),k);r=mix(r,lin(texture2D(shut,vec2(bq.x,bq.y*.5)).rgb),k);}
         float fl=.95+.05*sin(T*.7)+.035*sin(T*1.9+2.),fr=.92+.12*sin(T*.53+1.3)+.14*pow(max(0.,sin(T*.41)),12.); float off=1.-smoothstep(.70,.99,c.x);      // his far shoulder sinks into the dark, where the words are
