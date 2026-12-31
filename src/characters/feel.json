@@ -1,0 +1,568 @@
+{
+"zaryab": {
+"hold": {
+"hand": "handR",
+"at": "chest",
+"held": "waist",
+"out": 24,
+"end": 40,
+"how": "slam",
+"push": 2.6,
+"vy": 2.6
+},
+"land": [
+20,
+4
+],
+"hard": [
+40,
+15
+],
+"rise": 46
+},
+"aya": {
+"hold": {
+"hand": "handL",
+"at": "chest",
+"held": "over",
+"out": 20,
+"end": 44,
+"how": "slam",
+"push": 2.0,
+"vy": 2.2
+},
+"land": [
+26,
+4
+],
+"hard": [
+36,
+9
+],
+"rise": 46
+},
+"dorian": {
+"hold": {
+"hand": "handL",
+"at": "neck",
+"held": "clinch",
+"out": 38,
+"end": 54,
+"how": "fling",
+"push": 4.2,
+"vy": 2.6,
+"beats": [
+[
+12,
+"hit"
+],
+[
+22,
+"hit"
+]
+]
+},
+"land": [
+24,
+5
+],
+"hard": [
+34,
+10
+],
+"rise": 48
+},
+"seoyeon": {
+"hold": {
+"hand": "handL",
+"at": "chest",
+"held": "arm",
+"out": 16,
+"end": 42,
+"how": "slam",
+"push": 1.6,
+"vy": 3.0
+},
+"land": [
+16,
+3
+],
+"hard": [
+40,
+15
+],
+"rise": 42
+},
+"matteo": {
+"hold": {
+"hand": "handL",
+"at": "chest",
+"held": "over",
+"out": 21,
+"end": 56,
+"how": "fling",
+"push": -4.6,
+"vy": 4.2
+},
+"land": [
+24,
+3
+],
+"hard": [
+40,
+15
+],
+"rise": 42
+},
+"camille": {
+"hold": {
+"hand": "handR",
+"at": "chest",
+"held": "arm",
+"out": 24,
+"end": 42,
+"how": "drop",
+"push": 3.2,
+"vy": 2.0
+},
+"land": [
+22,
+3
+],
+"hard": [
+40,
+15
+],
+"rise": 44
+},
+"vikram": {
+"hold": {
+"hand": "handR",
+"at": "neck",
+"held": "neck",
+"out": 42,
+"end": 58,
+"how": "slam",
+"push": 2.4,
+"vy": 2.2,
+"beats": [
+[
+20,
+"clank"
+]
+]
+},
+"land": [
+26,
+5
+],
+"hard": [
+36,
+10
+],
+"rise": 48
+},
+"thiago": {
+"hold": {
+"hand": "handR",
+"at": "hips",
+"held": "waist",
+"out": 26,
+"end": 46,
+"how": "drop",
+"push": 3.4,
+"vy": 3.0
+},
+"land": [
+24,
+4
+],
+"hard": [
+34,
+9
+],
+"rise": 44
+},
+"volt": {
+"hold": {
+"hand": "handL",
+"at": "chest",
+"held": "jolt",
+"out": 34,
+"end": 50,
+"how": "fling",
+"push": 4.6,
+"vy": 3.0,
+"beats": [
+[
+6,
+"zap"
+],
+[
+14,
+"zap"
+],
+[
+22,
+"zap"
+],
+[
+30,
+"zap"
+]
+]
+},
+"land": [
+20,
+3
+],
+"hard": [
+40,
+15
+],
+"rise": 40
+},
+"lin": {
+"hold": {
+"hand": "handR",
+"at": "chest",
+"held": "swing",
+"out": 40,
+"end": 58,
+"how": "fling",
+"push": 5.0,
+"vy": 2.2
+},
+"land": [
+28,
+4
+],
+"hard": [
+38,
+9
+],
+"rise": 46
+},
+"nadia": {
+"hold": {
+"hand": "handR",
+"at": "neck",
+"held": "clinch",
+"out": 24,
+"end": 46,
+"how": "slam",
+"push": 1.0,
+"vy": 1.6
+},
+"land": [
+24,
+4
+],
+"hard": [
+34,
+9
+],
+"rise": 46
+},
+"titan": {
+"hold": {
+"hand": "handR",
+"at": "hips",
+"held": "over",
+"out": 46,
+"end": 66,
+"how": "fling",
+"push": 5.6,
+"vy": 3.4,
+"beats": [
+[
+10,
+"servo"
+],
+[
+24,
+"servo"
+],
+[
+38,
+"servo"
+]
+]
+},
+"land": [
+34,
+7
+],
+"hard": [
+44,
+12
+],
+"rise": 56
+},
+"vorga": {
+"hold": {
+"hand": "handR",
+"at": "chest",
+"held": "crush",
+"out": 49,
+"end": 72,
+"how": "slam",
+"push": 2.0,
+"vy": 3.0,
+"beats": [
+[
+14,
+"wing"
+]
+]
+},
+"land": [
+36,
+6
+],
+"hard": [
+46,
+11
+],
+"rise": 56
+},
+"drakor": {
+"hold": {
+"hand": "handR",
+"at": "neck",
+"held": "neck",
+"out": 48,
+"end": 62,
+"how": "fling",
+"push": 5.0,
+"vy": 2.4,
+"beats": [
+[
+24,
+"drain"
+],
+[
+36,
+"drain"
+]
+]
+},
+"hold2": {
+"hand": "handR",
+"at": "chest",
+"held": "crush",
+"out": 54,
+"end": 70,
+"how": "drop",
+"push": 4.0,
+"vy": 2.6,
+"beats": [
+[
+16,
+"drain"
+],
+[
+28,
+"drain"
+],
+[
+40,
+"drain"
+]
+]
+},
+"land": [
+28,
+5
+],
+"hard": [
+38,
+10
+],
+"rise": 48
+},
+"magnar": {
+"hold": {
+"hand": "handR",
+"at": "hips",
+"held": "over",
+"out": 44,
+"end": 74,
+"how": "slam",
+"push": 0.6,
+"vy": 1.4,
+"beats": [
+[
+26,
+"strain"
+]
+]
+},
+"land": [
+40,
+7
+],
+"hard": [
+50,
+12
+],
+"rise": 58
+},
+"ahmed": {
+"hold": {
+"hand": "handL",
+"at": "neck",
+"held": "neck",
+"out": 34,
+"end": 52,
+"how": "fling",
+"push": 6.0,
+"vy": 2.0
+},
+"land": [
+30,
+4
+],
+"hard": [
+40,
+9
+],
+"rise": 52
+},
+"iron": {
+"hold": {
+"hand": "handL",
+"at": "chest",
+"held": "crush",
+"out": 46,
+"end": 70,
+"how": "drop",
+"push": 4.4,
+"vy": 2.0,
+"beats": [
+[
+14,
+"crush"
+],
+[
+28,
+"crush"
+],
+[
+44,
+"butt"
+]
+]
+},
+"land": [
+38,
+6
+],
+"hard": [
+48,
+11
+],
+"rise": 54
+},
+"star": {
+"hold": {
+"hand": "handL",
+"at": "neck",
+"held": "clinch",
+"out": 42,
+"end": 58,
+"how": "fling",
+"push": 3.8,
+"vy": 3.6,
+"beats": [
+[
+12,
+"hit"
+],
+[
+26,
+"hit"
+]
+]
+},
+"land": [
+22,
+3
+],
+"hard": [
+32,
+8
+],
+"rise": 42
+},
+"rime": {
+"hold": {
+"hand": "handR",
+"at": "head",
+"held": "stiff",
+"out": 44,
+"end": 60,
+"how": "fling",
+"push": 4.4,
+"vy": 1.8,
+"beats": [
+[
+12,
+"freeze"
+],
+[
+26,
+"freeze"
+],
+[
+43,
+"shatter"
+]
+]
+},
+"land": [
+32,
+5
+],
+"hard": [
+42,
+10
+],
+"rise": 50
+},
+"beast": {
+"hold": {
+"hand": "handR",
+"at": "chest",
+"held": "shake",
+"out": 46,
+"end": 64,
+"how": "fling",
+"push": -5.0,
+"vy": 4.0,
+"beats": [
+[
+8,
+"claw"
+],
+[
+18,
+"claw"
+],
+[
+28,
+"claw"
+]
+]
+},
+"land": [
+28,
+4
+],
+"hard": [
+38,
+9
+],
+"rise": 44
+}
+}

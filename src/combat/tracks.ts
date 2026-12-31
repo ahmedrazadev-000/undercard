@@ -10,6 +10,7 @@ export function clipFrame(clip: Clip, move: Move, f: number): number {
   const from = impact + move.active * .5, u = (a - move.active) / Math.max(1, move.recovery);
   return Math.min(end, from + (end - from) * u);
 }
+/** The way down depends on what sent them. */ const FALLS = (c: Tracks['clips'], s: FighterState) => (s.spin ? 'knockSpin' : s.fall === 1 && c.fallThrown ? 'fallThrown' : s.fall === 2 && c.fallPower ? 'fallPower' : 'knockdown');
 const REACT = { high: 'hitHigh', mid: 'hitMid', light: 'hitLight', heavy: 'hitHeavy', body: 'hitBody', low: 'hitLow' } as const;
 /** Clip name and frame that a fighter shows for its current state. Hit tests and rendering both use this. */
 export function pose(def: FighterDef, tr: Tracks, s: FighterState): { clip: string; t: number } { const q = bare(def, tr, s); if (s.sword && s.st !== 'attack') { const n = 's_' + q.clip; if (tr.clips[n]) { if (tr.clips[n].frames !== tr.clips[q.clip].frames) q.t *= (tr.clips[n].frames - 1) / (tr.clips[q.clip].frames - 1); q.clip = n; } } return q; }
@@ -27,18 +28,18 @@ function bare(def: FighterDef, tr: Tracks, s: FighterState): { clip: string; t: 
     case 'jump': {
       const j = c.jump, tk = j.takeoff!, ld = j.land!;
       if (s.y <= 0 && s.vy <= 0 && s.f < 6) return { clip: 'jump', t: s.f / 5 * tk };
-      if (s.dur > 0) return { clip: 'jump', t: Math.min(j.frames - 1, ld + (s.f - s.dur) * 1.0) };
+      if (s.dur > 0) { const k = s.f - s.dur, n = s.drop === 1 ? 'landAtk' : s.drop === 2 ? 'landHard' : 'jump', q = c[n] ? n : 'jump'; return { clip: q, t: Math.min(c[q].frames - 1, (q === 'jump' ? ld : 0) + k) }; }
       return { clip: 'jump', t: tk + (ld - tk) * Math.min(1, Math.max(0, .5 - s.vy / 13.6)) };
     }
     case 'attack': { const m = def.moves[s.move!], cl = c[m.clip]; return { clip: m.clip, t: clipFrame(cl, m, s.f) }; }
-    case 'throwing': return { clip: 'throw', t: Math.min(43, 12 + s.f * .9) };
+    case 'throwing': { const n = def.feel?.hold2 && s.grab !== 'throw' ? 'throw2' : 'throw'; return { clip: n, t: Math.min(c[n].frames - 1, 12 + s.f) }; }
     case 'block': return s.crouching ? loop('crouch') : loop('block');
     case 'blockstun': return s.crouching ? loop('crouch') : once('blockHit', Math.max(14, s.dur));
-    case 'thrown': return { clip: 'hitMid', t: Math.min(8, s.f) };
+    case 'thrown': { const n = 'held_' + s.held; return c[n] ? { clip: n, t: Math.min(c[n].frames - 1, s.f) } : { clip: 'hitMid', t: Math.min(8, s.f) }; }
     case 'hitstun': { const n = REACT[s.hitKind]; return once(n, Math.max(s.hitKind === 'light' ? 14 : 18, s.dur)); }
     case 'frozen': return { clip: 'hitHigh', t: 6 };
-    case 'air': return { clip: s.spin ? 'knockSpin' : 'knockdown', t: Math.min(24, 6 + s.f * .75) };
-    case 'down': case 'ko': return { clip: s.spin ? 'knockSpin' : 'knockdown', t: Math.min(57, 24 + s.f * 1.1) };
+    case 'air': return { clip: FALLS(c, s), t: Math.min(24, 6 + s.f * .75) };
+    case 'down': case 'ko': return { clip: FALLS(c, s), t: Math.min(57, 24 + s.f * 1.1) };
     case 'getup': return once('getup', s.dur);
     case 'rage': return { clip: 'ultimate', t: s.f < 14 ? s.f * 3 : 44 };
     case 'win': return { clip: 'victory', t: Math.min(c.victory.frames - 1, s.f) };

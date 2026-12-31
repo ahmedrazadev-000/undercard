@@ -5,8 +5,8 @@ export interface ArcadeSave { run: Run | null; cleared: string[]; bossSeen: bool
 const KEY = 'undercard.arcade.v1', EMPTY: ArcadeSave = { run: null, cleared: [], bossSeen: false, bossBeaten: false };
 export const loadArcade = (): ArcadeSave => { try { const s: ArcadeSave = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; /* A climb saved while Ahmed Raza could still be played is let go. */ return s.run?.me === BOSS.id ? { ...s, run: null } : s; } catch { return { ...EMPTY }; } };
 export const saveArcade = (s: ArcadeSave) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window: the climb lasts for this visit */ } };
-export const RIVAL: Record<string, string> = { zaryab: 'aya', aya: 'zaryab', dorian: 'matteo', matteo: 'dorian', seoyeon: 'vikram', vikram: 'seoyeon', nadia: 'camille', camille: 'nadia', thiago: 'lin', lin: 'thiago', titan: 'magnar', magnar: 'titan', vorga: 'drakor', drakor: 'vorga', ahmed: 'zaryab' };
-export const HOME: Record<string, string> = { zaryab: 'lahore', aya: 'snow', nadia: 'desert', lin: 'forest', thiago: 'beach', dorian: 'newyork', seoyeon: 'snow', camille: 'newyork', vikram: 'volcano', matteo: 'forest', titan: 'newyork', vorga: 'snow', drakor: 'desert', magnar: 'volcano', ahmed: 'final' };
+export const RIVAL: Record<string, string> = { zaryab: 'aya', aya: 'zaryab', dorian: 'matteo', matteo: 'dorian', seoyeon: 'vikram', vikram: 'seoyeon', nadia: 'camille', camille: 'nadia', thiago: 'lin', lin: 'thiago', titan: 'magnar', magnar: 'titan', vorga: 'drakor', drakor: 'vorga', volt: 'iron', iron: 'volt', star: 'beast', beast: 'star', rime: 'volt', ahmed: 'zaryab' };
+export const HOME: Record<string, string> = { zaryab: 'lahore', aya: 'snow', nadia: 'desert', lin: 'forest', thiago: 'beach', dorian: 'newyork', seoyeon: 'snow', camille: 'newyork', vikram: 'volcano', matteo: 'forest', titan: 'newyork', vorga: 'snow', drakor: 'desert', magnar: 'volcano', volt: 'lahore', iron: 'volcano', star: 'beach', rime: 'snow', beast: 'forest', ahmed: 'final' };
 /** Nine of the others, in a fresh order each time, and two of the four giants always among them. Your rival waits at the end. */
 export function newRun(me: string, level: number, rnd = Math.random): Run { const rival = RIVAL[me], rest = ROSTER.map(f => f.id).filter(id => id !== me && id !== rival); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } const big = rest.filter(x => GIANTS.includes(x)).slice(0, GIANTS.includes(rival) ? 1 : 2), nine = rest.filter(x => !GIANTS.includes(x)).slice(0, 8 - big.length); big.forEach(x => nine.splice(3 + Math.floor(rnd() * (nine.length - 2)), 0, x)); rest.length = 0; rest.push(...nine); if (rival !== me) rest.push(rival); return { me, order: [...rest, BOSS.id], i: 0, level, retries: 0 }; }
 export const foe = (r: Run) => r.order[r.i];
@@ -28,6 +28,11 @@ export const ENDING: Record<string, string> = {
   vorga: 'He climbs for a month. At the top there is a nest, and in it one egg, still warm. He sits down very carefully.',
   drakor: 'They bring him another crown. He looks at it for a long time, and goes home to see whether anything will grow there.',
   magnar: 'He lies down where the mountain used to be and pulls the ground over himself. By spring there are goats on his back.',
+  volt: 'He runs home the long way round, across three countries, and is back before the kettle boils. His mother asks where he has been. He says: nowhere, and for once it takes him a while.',
+  iron: 'He melts the coat down and casts a bell. It is a poor bell, and it can be heard on both sides of the mountain.',
+  star: 'She puts the star back in the pond at Ayutthaya. The girls at the temple gym say the water is warm now, and that it hits back.',
+  rime: 'He knocks again. This time somebody opens the door, looks at him for a long while, and puts a second plate on the table.',
+  beast: 'The loggers do not come back. In spring there are footprints by the river: one set of paws, and beside them, for a few steps, one set of feet.',
   thiago: 'The hat is full before the first song ends. Thiago buys the whole street dinner and dances until the wind asks him to stop.',
   lin: 'There are eleven students in the yard this spring. Lin tells them to start by sweeping it. The pebbles have agreed to fall down again.',
   nadia: 'She puts the last case back in its place, turns off the lamp, and listens. For once the sand has nothing to report.',

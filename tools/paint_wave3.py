@@ -140,6 +140,16 @@ if "drakor" in WHO:
     W, g, d, n = man("drakor", "Male_Adult_14", 1.25, dict(color=rgb(.022, .018, .020), len=.16, dens=.95, paint=.95, close=1, blen=.40, bdens=.96, bink=.86, brow=1.0), "full", .92, rgb(.60, .43, .34), rgb(.9, .06, .03)); finish("drakor", W, d, n)
 if "vorga" in WHO:
     W, g, d, n = man("vorga", "Male_Adult_17", 1.10, dict(bald=1, fill=1, color=rgb(.55, .55, .56), len=.05, brow=.4), "none", 1.0, rgb(.60, .56, .56), rgb(.55, .42, .85)); finish("vorga", W, d, n)
+if "volt" in WHO:
+    W, g, d, n = man("volt", "Male_Adult_04", 1.28, dict(color=rgb(.030, .024, .022), len=.10, dens=.9, paint=.95, close=1, bink=.55, brow=1.0), "stubble", 1.0, rgb(.42, .275, .195), rgb(.30, .34, .10)); finish("volt", W, d, n)
+if "iron" in WHO:
+    W, g, d, n = man("iron", "Male_Adult_05", 1.12, dict(bald=1, color=rgb(.40, .385, .37), len=.10, dens=.9, brow=1.0, bdens=.9, blen=.30), "own", 1.0, rgb(.70, .50, .40), rgb(.33, .36, .38)); finish("iron", W, d, n)
+if "rime" in WHO:
+    W, g, d, n = man("rime", "Male_Adult_16", 1.22, dict(color=rgb(.62, .66, .72), len=.12, dens=.9, paint=.95, close=1, bink=.5, brow=.6), "none", 1.0, rgb(.62, .62, .66), rgb(.16, .42, .95)); finish("rime", W, d, n)
+if "beast" in WHO:
+    W, g, d, n = man("beast", "Male_Adult_01", 1.15, dict(bald=1, fill=1, color=rgb(.12, .08, .05), len=.05, brow=.4), "none", 1.0, rgb(.34, .24, .17), rgb(.95, .55, .06)); finish("beast", W, d, n)
+if "star" in WHO:
+    W, g, d, n = woman("star", "Female_Adult_03", rgb(.66, .455, .325), rgb(.026, .021, .024), rgb(.15, .085, .045), .50, rgb(.52, .19, .18)); X, Y, Z, ax, u, legs, body = (g[k] for k in ("X", "Y", "Z", "ax", "u", "legs", "body")); cream = rgb(.80, .74, .64); W.put(np.clip(legs + body, 0, 1) * (Y > .62) * (Y < 1.02), rgb(.30, .06, .13), .5, 0, .05, g["fold"]); top = np.clip(body * (Y > 1.07) * (Y < 1.42) * ((ax < .150)) * (Y + .55 * np.clip(ax - .07, 0, 1) - .06 * (Z < -.02) < 1.292) + g["extra"], 0, 1); W.put(top, cream, .8, 0, .06); finish("star", W, d, n, height=g["fold"])
 # ================= second pass: the collar =================
 # The neck and the top of the chest belong to the head's texture. The same outfits are laid over it once more, so straps and necklines run on instead of stopping at the join.
 def chest(who, *a, **k):

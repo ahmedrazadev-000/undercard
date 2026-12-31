@@ -21,14 +21,20 @@ BUILDS = {
     "vorga": dict(shoulder=.100, arm=.66, fore=.78, neck=.55, delt=.062, bi=.050, tri=.056, brach=.040, trap=.078, pec=.064, lat=.090, back=.070, abs=.0120, obl=.050, waist=.050, glute=.034, quad=.040, ham=.036, calf=.034, thigh=.26, shin=.34, hand=.80, hip=.0),
     "magnar": dict(shoulder=.128, arm=.74, fore=.98, neck=.80, delt=.074, bi=.044, tri=.050, brach=.044, trap=.092, pec=.078, lat=.116, back=.080, abs=.0060, obl=.064, waist=.070, glute=.034, quad=.040, ham=.034, calf=.034, thigh=.36, shin=.62, hand=.95, hip=.0),
     "titan": dict(shoulder=.070, arm=.10, fore=.10, neck=.10, delt=.010, bi=.008, tri=.008, brach=.006, trap=.010, pec=.020, lat=.030, back=.016, abs=.0060, obl=.004, waist=-.004, glute=.010, quad=.012, ham=.010, calf=.010, thigh=.04, shin=.06, hand=.30, hip=.0),
+    # The five who came last. An assassin cut from rope, a wall in iron, a champion of the ring, a drowned prince, and something with claws.
+    "volt": dict(shoulder=.040, arm=.17, fore=.20, neck=.16, delt=.036, bi=.026, tri=.026, brach=.017, trap=.030, pec=.030, lat=.046, back=.026, abs=.0125, obl=.008, waist=-.014, glute=.014, quad=.026, ham=.020, calf=.026, thigh=.05, shin=.06, hand=.05, hip=.0),
+    "iron": dict(shoulder=.112, arm=.60, fore=.70, neck=.70, delt=.064, bi=.044, tri=.048, brach=.036, trap=.080, pec=.070, lat=.100, back=.072, abs=.0010, obl=.024, waist=.026, glute=.034, quad=.052, ham=.044, calf=.044, thigh=.52, shin=.60, hand=.55, hip=.0),
+    "star": dict(shoulder=.026, arm=.18, fore=.17, neck=.10, delt=.027, bi=.017, tri=.018, brach=.013, trap=.022, pec=.006, lat=.030, back=.018, abs=.0098, obl=.007, waist=-.004, glute=.016, quad=.029, ham=.021, calf=.024, thigh=.12, shin=.08, hand=.04, hip=.0),
+    "rime": dict(shoulder=.070, arm=.40, fore=.38, neck=.36, delt=.050, bi=.036, tri=.038, brach=.024, trap=.052, pec=.052, lat=.070, back=.046, abs=.0135, obl=.018, waist=.008, glute=.020, quad=.032, ham=.028, calf=.026, thigh=.14, shin=.14, hand=.18, hip=.0),
+    "beast": dict(shoulder=.104, arm=.62, fore=.80, neck=.86, delt=.068, bi=.054, tri=.058, brach=.044, trap=.100, pec=.068, lat=.110, back=.084, abs=.0130, obl=.030, waist=.018, glute=.034, quad=.044, ham=.042, calf=.034, thigh=.24, shin=.22, hand=.90, hip=.0),
     "seoyeon": dict(shoulder=.012, arm=.08, fore=.09, neck=.05, delt=.014, bi=.008, tri=.009, brach=.006, trap=.011, pec=.003, lat=.014, back=.009, abs=.0066, obl=.004, waist=-.006, glute=.018, quad=.031, ham=.021, calf=.021, thigh=.13, shin=.06, hand=.02, hip=.0),
 }
-SCALE = dict(dorian=1.045, seoyeon=.985, matteo=1.03, camille=1.03, vikram=1.02, thiago=.985, lin=1.01, nadia=1.035, ahmed=1.12, drakor=1.15, titan=1.20, magnar=1.24, vorga=1.32).get(WHO, 1.0)
+SCALE = dict(dorian=1.045, seoyeon=.985, matteo=1.03, camille=1.03, vikram=1.02, thiago=.985, lin=1.01, nadia=1.035, ahmed=1.12, drakor=1.15, titan=1.20, magnar=1.24, vorga=1.32, volt=1.015, iron=1.23, star=1.015, rime=1.13, beast=1.24).get(WHO, 1.0)
 DONOR = sys.argv[5] if len(sys.argv) > 5 else None
 B = BUILDS[WHO]
 # The sheet above gave everybody the shoulders of a bodybuilder. These factors bring the shoulder girdle and arms back to what a trained fighter really has; only the boss stays larger than life.
-EASE = dict(shoulder=.30, delt=.42, trap=.42, lat=.55, back=.75, arm=.45, bi=.60, tri=.55, brach=.75, fore=.60, neck=.65) if WHO in ("aya", "seoyeon", "camille", "lin", "nadia") else dict(shoulder=.66, delt=.66, trap=.78, lat=.90, arm=.92) if WHO == "ahmed" else dict(shoulder=.42, delt=.50, trap=.46, lat=.62, back=.80, pec=.85, arm=.62, bi=.74, tri=.68, brach=.85, fore=.72, neck=.70)
-if WHO in ("drakor", "vorga", "magnar", "titan"): EASE = {}
+EASE = dict(shoulder=.30, delt=.42, trap=.42, lat=.55, back=.75, arm=.45, bi=.60, tri=.55, brach=.75, fore=.60, neck=.65) if WHO in ("aya", "seoyeon", "camille", "lin", "nadia", "star") else dict(shoulder=.66, delt=.66, trap=.78, lat=.90, arm=.92) if WHO == "ahmed" else dict(shoulder=.42, delt=.50, trap=.46, lat=.62, back=.80, pec=.85, arm=.62, bi=.74, tri=.68, brach=.85, fore=.72, neck=.70)
+if WHO in ("drakor", "vorga", "magnar", "titan", "iron", "rime", "beast"): EASE = {}
 B = {k: v * EASE.get(k, 1) for k, v in B.items()}
 d = open(SRC, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; g = json.loads(d[20:20 + n]); bin_ = d[28 + n:]
 CT = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}; NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -55,11 +61,11 @@ J0 = {a: W0[k][:3, 3].copy() for k, a in enumerate(jn)}
 
 # ---------- graft another face onto this head. Rocketbox heads share one UV layout, so matching texture points are matching features ----------
 j1 = {k: v.copy() for k, v in J0.items()}
-FACE_ONLY = WHO in ("seoyeon", "camille", "lin", "nadia")
+FACE_ONLY = WHO in ("seoyeon", "camille", "lin", "nadia", "star")
 def smooth(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def face_weight(uv):
     if FACE_ONLY: return 1 - smooth(np.hypot((uv[:, 0] - .5) / .165, (uv[:, 1] - .305) / .200), .72, 1.0)      # features only, keeps this head's own hair
-    if WHO in ("vikram", "vorga"): return (1 - smooth(uv[:, 1], .40, .52)) * smooth(uv[:, 1], .16, .27) * (1 - smooth(np.abs(uv[:, 0] - .5), .20, .27))      # his donor wears a cap: keep this skull
+    if WHO in ("vikram", "vorga", "beast"): return (1 - smooth(uv[:, 1], .40, .52)) * smooth(uv[:, 1], .16, .27) * (1 - smooth(np.abs(uv[:, 0] - .5), .20, .27))      # his donor wears a cap: keep this skull
     return 1 - smooth(uv[:, 1], .40, .52)                                                                     # whole skull, fades out down the neck
 def graft(path):
     d = open(path, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; G = json.loads(d[20:20 + n]); B2 = d[28 + n:]; NN = G["nodes"]; pp = {c: i for i, x in enumerate(NN) for c in x.get("children", [])}; sk = G["skins"][0]

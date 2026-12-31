@@ -1,7 +1,7 @@
 """Records everything a fighter says and shouts: public/audio/voice_<name>.mp3 and .json ({event: [[start, length]...], lip: {event: [mouth track...]}}).
 usage: python record.py <out dir> [name ...]      Finished takes are kept in $CACHE, so it can be stopped and started."""
 import sys, os, json, re, difflib, hashlib, random; from desk import *; from cast import V; from extra import *; import align
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; NAMES = list(V); CACHE = os.environ.get("CACHE", "/home/claude/work/v3"); LP = HERE + "/../../src/characters/lines.json"; CR = HERE + "/../../assets-src/cries"; say = singer([V[n]["mix"] for n in NAMES], CACHE + "/cast17.bin")
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; NAMES = list(V); CACHE = os.environ.get("CACHE", "/home/claude/work/v3"); LP = HERE + "/../../src/characters/lines.json"; CR = HERE + "/../../assets-src/cries"; say = singer([V[n]["mix"] for n in NAMES], CACHE + "/cast22.bin")
 SAY = {"Seo-yeon": "Suh yun", "Ji-won": "Jee won", "Saqqara": "Sakkara", "Giulia": "Julia", "Mei": "May", "Hina": "Heena", "Kade": "Cade", "Noiret": "Nwahray"}
 def spoken(t):
     for a, b in SAY.items(): t = re.sub(r"\b" + re.escape(a) + r"\b", b, t)
@@ -15,7 +15,7 @@ def take(n, text, kind, tries=None):
     best = None; N = tries or (5 if kind == "shout" else 3); L = max(1, len(words(t)))
     for q in range(N):
         x = trim(say(NAMES.index(n), t, c[kind], 3 + q * 17)); d = len(x) / SR; h = hear(x); s = near(h, t); p = f0s(x); hi, mid, lo = np.percentile(p, [90, 50, 10]); st = lambda a, b: 12 * np.log2(a / b)
-        life = min(9, st(hi, lo)) / 9; e = np.sqrt(np.convolve(x ** 2, np.ones(882) / 882, "same")); punch = 20 * np.log10(e.max() / (np.sqrt((x ** 2).mean()) + 1e-9)) / 10; ref = 85 if n in ("ahmed", "dorian", "matteo", "titan", "vorga", "drakor", "magnar") else 105 if n in ("zaryab", "vikram", "thiago", "announcer", "narrator") else 165
+        life = min(9, st(hi, lo)) / 9; e = np.sqrt(np.convolve(x ** 2, np.ones(882) / 882, "same")); punch = 20 * np.log10(e.max() / (np.sqrt((x ** 2).mean()) + 1e-9)) / 10; ref = 85 if n in ("ahmed", "dorian", "matteo", "titan", "vorga", "drakor", "magnar", "iron", "beast", "rime") else 105 if n in ("zaryab", "vikram", "thiago", "volt", "announcer", "narrator") else 165
         sc = (4 if s > .88 else 4 * s) + (1.3 * np.clip(st(mid, ref) / 9, 0, 1) + .7 * life + .3 * punch if kind == "shout" else .6 * life) - (2 if d < .022 * L or d > .2 * L + 1.2 else 0)
         if best is None or sc > best[0]: best = (sc, x, s, h, q)
     x = body(best[1], c["size"]); ph = None
@@ -48,7 +48,7 @@ def own(n, texts, most, least=.3, want=1):
     C.sort(key=lambda z: -z[0]); L = [c[1].astype("f4") for c in C[:4]]; o = np.empty(len(L), object); o[:] = L; np.save(f, o, allow_pickle=True); return [a.astype("f8") for a in L][:want]
 def layer(*L): n = max(len(a) for a, _ in L); return sum(k * fit(a, n) / (np.sqrt((a[np.abs(a) > .05 * np.abs(a).max()] ** 2).mean()) + 1e-9) * .15 for a, k in L)
 def cries(n):
-    a, b, to = CRY[n]; c = dict(V[n], eq=(V[n]["eq"][0], 0, 1, 0)); R = lambda k: [onset(rd(f"{CR}/{f}_{k}_{i}.mp3")) for f in (a, b) for i in (1, 2, 3)]; tune = lambda x, d=0: body(x, float(np.clip(to * 2 ** (d / 12) / np.median(f0s(x)), .62, 1.18))); EF, HU = R("effort"), R("hurt"); big = n in ("ahmed", "dorian", "zaryab", "vikram", "matteo", "nadia", "titan", "vorga", "drakor", "magnar"); man = not n in ("aya", "seoyeon", "camille", "lin", "nadia")
+    a, b, to = CRY[n]; c = dict(V[n], eq=(V[n]["eq"][0], 0, 1, 0)); R = lambda k: [onset(rd(f"{CR}/{f}_{k}_{i}.mp3")) for f in (a, b) for i in (1, 2, 3)]; tune = lambda x, d=0: body(x, float(np.clip(to * 2 ** (d / 12) / np.median(f0s(x)), .62, 1.18))); EF, HU = R("effort"), R("hurt"); big = n in ("ahmed", "dorian", "zaryab", "vikram", "matteo", "nadia", "titan", "vorga", "drakor", "magnar", "iron", "beast", "rime"); man = not n in ("aya", "seoyeon", "camille", "lin", "nadia", "star")
     roar = own(n, ["Raaaaaah!", "Haaaaaah!", "Aaaaaargh!"] if man else ["Haaaaaah!", "Hyaaaaah!", "Aaaaaah!"], 1.3, .45, 4); yell = own(n, ["Hrah!", "Hah!", "Rah!"] if man else ["Hah!", "Hyah!", "Hah!"], .6, .16, 4); pain = own(n, ["Aaargh!", "Gaah!", "Uuugh!"] if man else ["Aaah!", "Aagh!", "Ugh!"], .8, .22, 4); g = lambda L, i: L[i % len(L)] if L else np.zeros(400)
     lay = lambda x, L, i, k: layer((x, 1.0), (g(L, i), k)) if L else x
     S = dict(attack=[(tail(tune(x), .36), -14.5) for x in EF], heavy=[(tail(lay(stretch(tune(EF[i], -1), 1.3), yell, i, .75), .72), -12) for i in (1, 2, 4, 5)],

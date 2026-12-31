@@ -897,5 +897,295 @@
    "Be buried with your world!",
    "Return to the earth!"
   ]
+ },
+ "volt": {
+  "intro": [
+   "You heard the thunder. That was me leaving.",
+   "Blink. Go on. I dare you.",
+   "I have a delivery for you. Sign with your face."
+  ],
+  "counter": [
+   "Too slow!",
+   "I was never there.",
+   "Wrong place, my friend."
+  ],
+  "combo": [
+   "One, two, three, keep up!",
+   "Behind you! In front of you! Ha!",
+   "Did you count them?"
+  ],
+  "special1": [
+   "Gone!",
+   "Over here!"
+  ],
+  "special2": [
+   "Mind the rail!",
+   "It is live!"
+  ],
+  "ultimate": [
+   "Lightning rush! Try to see me!",
+   "Six places at once! Now!"
+  ],
+  "rage": [
+   "No more brakes! No more brakes!",
+   "All the current! All of it!"
+  ],
+  "low": [
+   "My heart stopped once. It did not take.",
+   "Still running. Still running."
+  ],
+  "win": [
+   "Delivered.",
+   "You will hear it in a moment."
+  ],
+  "lose": [
+   "First time. Anybody. Caught me.",
+   "I stopped. How strange."
+  ],
+  "tag": [
+   "He has already won. You just have not heard it yet."
+  ],
+  "secret1": [
+   "Blink!"
+  ],
+  "secret2": [
+   "Missed me!"
+  ],
+  "final": [
+   "You heard it! It is over!",
+   "Lightning! Strikes! Home!"
+  ]
+ },
+ "iron": {
+  "intro": [
+   "Nine days I held a gate. You have one minute.",
+   "Knock as hard as you like.",
+   "I do not chase. I arrive."
+  ],
+  "counter": [
+   "The wall does not move.",
+   "Knock again.",
+   "You broke your hand, not me."
+  ],
+  "combo": [
+   "Stone. Upon stone. Upon stone.",
+   "Back! Back! Out of my gate!",
+   "The siege begins."
+  ],
+  "special1": [
+   "Make way!",
+   "Break the line!"
+  ],
+  "special2": [
+   "Raise the wall!",
+   "None shall pass!"
+  ],
+  "ultimate": [
+   "Iron cataclysm! Bring down the gate!",
+   "Let the mountain fall behind me!"
+  ],
+  "rage": [
+   "Forty men stood here! Now it is only me!",
+   "The gate is closed! Forever!"
+  ],
+  "low": [
+   "A dent. Nothing more.",
+   "I have stood longer. On less."
+  ],
+  "win": [
+   "The gate holds.",
+   "Go home. Tell them it is shut."
+  ],
+  "lose": [
+   "The gate. Is open.",
+   "I am tired. Let somebody else. Stand here."
+  ],
+  "tag": [
+   "Walls do not lose. They wait."
+  ],
+  "secret1": [
+   "Heave!"
+  ],
+  "secret2": [
+   "Crushed!"
+  ],
+  "final": [
+   "Down with the gate!",
+   "Buried in iron!"
+  ]
+ },
+ "star": {
+  "intro": [
+   "Three hundred fights. I remember every bell.",
+   "Bow first. Then we begin.",
+   "My teacher would say: be kind. He is not here."
+  ],
+  "counter": [
+   "Thank you for that.",
+   "You leaned. Never lean.",
+   "I heard your foot move."
+  ],
+  "combo": [
+   "Elbow, elbow, knee!",
+   "And once more, with feeling!",
+   "Eight limbs, one breath!"
+  ],
+  "special1": [
+   "Up to the moon!",
+   "Fly!"
+  ],
+  "special2": [
+   "Come down!",
+   "Make a wish!"
+  ],
+  "ultimate": [
+   "Celestial tempest! Fall, my stars!",
+   "Dance with me! To the very end!"
+  ],
+  "rage": [
+   "Now we fight for real!",
+   "Ring the bell! Ring it again!"
+  ],
+  "low": [
+   "I have been here before. I like it here.",
+   "One more round. I always have one more."
+  ],
+  "win": [
+   "Good fight. Drink some water.",
+   "The lesson was free."
+  ],
+  "lose": [
+   "Well struck. Show me that again. Tomorrow.",
+   "The bell. I heard the bell."
+  ],
+  "tag": [
+   "Eight limbs. One lesson. No second one needed."
+  ],
+  "secret1": [
+   "Hai!"
+  ],
+  "secret2": [
+   "Again!"
+  ],
+  "final": [
+   "The last star falls!",
+   "Lights out!"
+  ]
+ },
+ "rime": {
+  "intro": [
+   "It was dark down there. And very quiet. You will see.",
+   "You are breathing. How loud.",
+   "Hold still. It hurts less."
+  ],
+  "counter": [
+   "Slow.",
+   "I saw that. Long ago.",
+   "You are cold. I can feel it."
+  ],
+  "combo": [
+   "Do not hurry. There is time.",
+   "Colder. Colder. There.",
+   "The sea is patient."
+  ],
+  "special1": [
+   "Freeze!",
+   "Let it fall!"
+  ],
+  "special2": [
+   "Three below!",
+   "Stay where you are!"
+  ],
+  "ultimate": [
+   "Absolute zero! Let nothing move!",
+   "The ice remembers! All of it!"
+  ],
+  "rage": [
+   "Eleven years! In the dark!",
+   "You will know! What cold is!"
+  ],
+  "low": [
+   "This is nothing. This is only pain.",
+   "I have died before. It was quieter."
+  ],
+  "win": [
+   "Rest now. It is not so bad.",
+   "Silence. Good."
+  ],
+  "lose": [
+   "Warm. How. Strange.",
+   "At last. Somebody. Opened the door."
+  ],
+  "tag": [
+   "He was eleven winters under the ice. He is in no hurry."
+  ],
+  "secret1": [
+   "Still!"
+  ],
+  "secret2": [
+   "Shatter!"
+  ],
+  "final": [
+   "Break! And be silent!",
+   "Go under! And stay!"
+  ]
+ },
+ "beast": {
+  "intro": [
+   "Smell you. Fear. Good.",
+   "They made a cage. I made it bigger.",
+   "Run. Please. Run."
+  ],
+  "counter": [
+   "Too close!",
+   "Mine!",
+   "I bite back!"
+  ],
+  "combo": [
+   "Tear! Tear! Tear!",
+   "More! Give me more!",
+   "Meat!"
+  ],
+  "special1": [
+   "Down!",
+   "Got you!"
+  ],
+  "special2": [
+   "Hear me!",
+   "The forest! Is awake!"
+  ],
+  "ultimate": [
+   "No more man! Only hunger!",
+   "Primal fury! Open the cage!"
+  ],
+  "rage": [
+   "The chain! Is broken!",
+   "Now! I! Hunt!"
+  ],
+  "low": [
+   "Blood. Mine. Good.",
+   "Hurt makes me hungry."
+  ],
+  "win": [
+   "Small. But warm.",
+   "The forest eats well tonight."
+  ],
+  "lose": [
+   "Not. The cage. Not again.",
+   "Tired. Sleep. In leaves."
+  ],
+  "tag": [
+   "He was a man once. He did not care for it."
+  ],
+  "secret1": [
+   "Rip!"
+  ],
+  "secret2": [
+   "Hungry!"
+  ],
+  "final": [
+   "Feast!",
+   "The hunt! Is over!"
+  ]
  }
 }

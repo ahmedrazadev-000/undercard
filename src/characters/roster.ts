@@ -1,4 +1,4 @@
-import { arm } from './hidden'; import type { FighterDef, Move, MoveId } from '../combat/types'; import { AHMED, CAMILLE, LIN, MATTEO, NADIA, THIAGO, VIKRAM } from './roster2'; import { DRAKOR, MAGNAR, TITAN, VORGA } from './roster3';
+import { arm } from './hidden'; import type { FighterDef, Move, MoveId } from '../combat/types'; import { AHMED, CAMILLE, LIN, MATTEO, NADIA, THIAGO, VIKRAM } from './roster2'; import { DRAKOR, MAGNAR, TITAN, VORGA } from './roster3'; import { BEAST, IRON, RIME, STAR, VOLT } from './roster4';
 
 const NORMALS: MoveId[] = ['special1', 'special2', 'ultimate'];
 type M = Omit<Move, 'id'>;
@@ -71,7 +71,7 @@ export const SEOYEON: FighterDef = {
   id: 'seoyeon', name: 'Seo-yeon Han', short: 'SEO-YEON', country: 'South Korea', age: 24, style: 'Taekwondo', element: 'bolt', accent: '#a98bff', glow: 0x9a78ff,
   tagline: 'Blink, and you have already lost the exchange.',
   bio: 'Cut from the national team for being too fast to score. The surge ran through the wires of her practice hall in Seoul, and through her.',
-  health: 1000, attack: 1.0, defense: 1.0, walkF: 2.15, walkB: 1.8, dash: 7.0, stats: { speed: 9, power: 5, defence: 4, reach: 7 },
+  health: 1000, attack: 1.031, defense: 1.031, walkF: 2.15, walkB: 1.8, dash: 7.0, stats: { speed: 9, power: 5, defence: 4, reach: 7 },
   moves: set({
     lp: { name: 'Flick jab', input: 'J', clip: 'lp', startup: 9, active: 2, recovery: 13, damage: 34, height: 'high', limb: 'handL', radius: .14, hitAdv: 8, blockAdv: 1, push: 1.4, lunge: .40, cancel: ['rp', 'lk', 'low', 'upper', ...NORMALS] },
     rp: { name: 'Ridge punch', input: 'K', clip: 'rp', startup: 13, active: 3, recovery: 19, damage: 58, height: 'high', limb: 'handR', radius: .15, hitAdv: 6, blockAdv: -5, push: 2.0, lunge: .42, cancel: ['lk', 'rk', 'low', ...NORMALS] },
@@ -88,5 +88,5 @@ export const SEOYEON: FighterDef = {
   }),
 };
 /** The ten who were invited, and the four who came anyway. The boss is kept apart: he is met, not chosen, until he has been beaten once. */
-export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON, MATTEO, CAMILLE, VIKRAM, THIAGO, LIN, NADIA, TITAN, VORGA, DRAKOR, MAGNAR].map(arm), BOSS = arm(AHMED);
+export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON, MATTEO, CAMILLE, VIKRAM, THIAGO, LIN, NADIA, TITAN, VORGA, DRAKOR, MAGNAR, VOLT, IRON, STAR, RIME, BEAST].map(arm), BOSS = arm(AHMED);
 export const fighterById = (id: string) => (id === BOSS.id ? BOSS : ROSTER.find(f => f.id === id)) ?? ZARYAB;

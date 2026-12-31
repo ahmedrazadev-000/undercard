@@ -40,6 +40,12 @@ STYLE = dict(
     vorga=(.115, .330, -22, 8, 9, 24, (.30, -.34, .34), (-.36, -.62, .24), 1.35, 16, -38, 6, .50),
     drakor=(.105, .300, -32, 10, 7, 15, (.16, -.02, .36), (-.20, -.24, .26), .95, 8, -46, 12, .55),
     magnar=(.090, .320, -18, 6, 4, 14, (.26, -.26, .36), (-.30, -.52, .28), 1.20, 14, -34, 0, .90),
+    # the last five. Volt: on the balls of his feet, sideways, one hand low like a sprinter in the blocks. Iron: nearly square, forearms crossed before the chest like a gate. Star: tall, hands high and far forward, weight on the back leg. Rime: upright, one open hand held out, the other at the hip. Beast: almost on all fours, claws hanging before the knees.
+    volt=(.165, .345, -68, 22, 12, 12, (.02, -.36, .34), (-.16, -.12, -.06), .70, 2, -72, 34, .55),
+    iron=(.110, .285, -8, 2, 0, 6, (-.10, .06, .30), (.10, -.30, .30), 1.10, 16, -26, 0, .95),
+    star=(.045, .215, -26, 8, -4, -2, (.13, .15, .42), (-.17, -.10, .18), .62, 10, -44, 34, .70),
+    rime=(.050, .300, -46, 18, -3, -4, (.08, .02, .50), (-.20, -.62, .02), .60, 6, -62, 0, .30),
+    beast=(.270, .350, -20, 4, 26, 32, (.22, -.56, .40), (-.30, -.82, .40), 1.10, 14, -36, 26, .42),
     ahmed=(.070, .300, -26, 8, 5, 15, (.22, -.16, .40), (-.30, -.44, .22), 1.25, 14, -40, 8, .62))[who]      # hunched, wide, hands half open like claws: something large that has decided to come closer
 def make_stance():
     cr, half, yaw, untw, tip, bend, lead, rear, el, fl, fr, heel, curl = STYLE
@@ -70,9 +76,11 @@ def hands_to(p, off):
 
 # ---------- procedural locomotion on the mocap stance (loops perfectly, feet never slide) ----------
 # rest: frames per loop, bounces per loop, sway, bounce, rock, twist, how far the hands drift. A brawler bounces, a soldier does not
-REST = dict(zaryab=(60, 2, .012, .017, .022, .06, .022), aya=(156, 1, .006, .004, .008, .022, .034), matteo=(140, 1, .010, .005, .012, .035, .028), camille=(60, 3, .012, .011, .020, .05, .024), vikram=(112, 1, .003, .004, .005, .014, .006), thiago=(84, 2, .02, .01, .02, .05, .03), lin=(168, 1, .015, .008, .013, .05, .055), nadia=(120, 1, .024, .008, .015, .06, .040), ahmed=(126, 1, .016, .024, .020, .040, .026), titan=(150, 1, .002, .003, .003, .008, .004), vorga=(150, 1, .022, .034, .022, .050, .034), drakor=(108, 1, .012, .016, .018, .040, .024), magnar=(176, 1, .012, .020, .010, .026, .016), dorian=(84, 2, 0, 0, 0, 0, 0), seoyeon=(84, 2, 0, 0, 0, 0, 0))[who]
+REST = dict(zaryab=(60, 2, .012, .017, .022, .06, .022), aya=(156, 1, .006, .004, .008, .022, .034), matteo=(140, 1, .010, .005, .012, .035, .028), camille=(60, 3, .012, .011, .020, .05, .024), vikram=(112, 1, .003, .004, .005, .014, .006), thiago=(84, 2, .02, .01, .02, .05, .03), lin=(168, 1, .015, .008, .013, .05, .055), nadia=(120, 1, .024, .008, .015, .06, .040), ahmed=(126, 1, .016, .024, .020, .040, .026), titan=(150, 1, .002, .003, .003, .008, .004), vorga=(150, 1, .022, .034, .022, .050, .034), drakor=(108, 1, .012, .016, .018, .040, .024), magnar=(176, 1, .012, .020, .010, .026, .016), volt=(44, 2, .016, .012, .014, .060, .040), iron=(190, 1, .004, .010, .005, .010, .006), star=(56, 2, .006, .022, .016, .030, .044), rime=(210, 1, .003, .005, .003, .012, .010), beast=(92, 1, .030, .030, .034, .060, .050), dorian=(84, 2, 0, 0, 0, 0, 0), seoyeon=(84, 2, 0, 0, 0, 0, 0))[who]
 # walk: frames per stride, bob, side sway, shoulder roll, lean, foot lift, hand swing
-GAIT = dict(zaryab=(28, .014, .010, .05, .05, .075, .020), aya=(34, .003, .004, .03, .01, .040, .012), dorian=(32, .016, .026, .08, .08, .060, .022), seoyeon=(24, .018, .008, .05, .04, .085, .024), matteo=(30, .003, .006, .04, .04, .045, .014), camille=(30, .008, .018, .08, .0, .060, .030), vikram=(30, .007, .004, .02, .04, .065, .008), thiago=(32, .026, .034, .12, .06, .080, .050), lin=(38, .003, .012, .06, .0, .035, .030), nadia=(32, .008, .020, .08, .02, .055, .030), ahmed=(44, .034, .052, .13, .08, .085, .055), titan=(44, .020, .024, .03, .02, .095, .010), vorga=(54, .046, .070, .16, .12, .100, .080), drakor=(38, .020, .030, .12, .09, .080, .045), magnar=(56, .040, .060, .10, .06, .090, .040))[who]
+GAIT = dict(zaryab=(28, .014, .010, .05, .05, .075, .020), aya=(34, .003, .004, .03, .01, .040, .012), dorian=(32, .016, .026, .08, .08, .060, .022), seoyeon=(24, .018, .008, .05, .04, .085, .024), matteo=(30, .003, .006, .04, .04, .045, .014), camille=(30, .008, .018, .08, .0, .060, .030), vikram=(30, .007, .004, .02, .04, .065, .008), thiago=(32, .026, .034, .12, .06, .080, .050), lin=(38, .003, .012, .06, .0, .035, .030), nadia=(32, .008, .020, .08, .02, .055, .030), ahmed=(44, .034, .052, .13, .08, .085, .055), titan=(44, .020, .024, .03, .02, .095, .010), vorga=(54, .046, .070, .16, .12, .100, .080), drakor=(38, .020, .030, .12, .09, .080, .045), magnar=(56, .040, .060, .10, .06, .090, .040), volt=(20, .008, .012, .05, .16, .070, .034), iron=(50, .026, .062, .06, .02, .110, .020), star=(28, .022, .006, .04, -.02, .110, .030), rime=(46, .006, .010, .04, -.04, .045, .012), beast=(34, .034, .044, .16, .22, .085, .070))[who]
+# how the arms are carried while walking (from the guard) and how far the back leans
+CARRY = dict(zaryab=((.0, .02, -.03), (.0, .03, -.03), 2), aya=((.02, -.18, .04), (-.02, -.10, -.06), -4), dorian=((-.02, .05, -.08), (.02, .05, -.05), 6), seoyeon=((.10, -.12, -.10), (-.08, -.14, -.10), -5), matteo=((.02, -.10, -.06), (-.10, .04, -.26), 9), camille=((.20, -.20, -.18), (-.14, -.20, -.16), -6), vikram=((.0, -.06, .0), (.10, .04, .08), 2), thiago=((.10, .16, .0), (-.20, .12, .04), 4), lin=((.12, .06, .04), (-.18, .10, -.06), -4), nadia=((-.02, -.12, .06), (-.12, .20, -.16), 1), titan=((.06, -.26, -.16), (-.04, -.24, -.18), -4), vorga=((.20, .02, -.10), (-.20, .02, -.10), 6), drakor=((.16, -.30, -.12), (-.16, -.32, -.12), 6), magnar=((.06, -.16, -.06), (-.06, -.10, -.06), 8), ahmed=((.10, -.24, -.16), (-.10, -.20, -.12), -8), volt=((.04, -.10, .06), (-.14, -.10, -.26), 8), iron=((-.08, -.20, -.10), (.04, -.24, -.08), 5), star=((.0, .06, .04), (-.02, .06, .02), -2), rime=((.18, -.28, -.08), (-.16, -.20, -.08), -4), beast=((.08, -.16, .06), (-.08, -.12, .06), 12))
 def idle(n=REST[0]):
     p = hold(n); t = np.arange(n) / n * 2 * np.pi; z = np.zeros(n)
     if who == "dorian":      # rolling shoulders, weight side to side
@@ -94,7 +102,9 @@ def step(n, speed, direction):
     t = 2 * np.pi * u; p.root += np.stack([np.sin(t) * GAIT[2], np.sin(2 * t + .4) * GAIT[1] - GAIT[1] * .9, 0 * u + .03 * direction], 1)
     p.rotate("Spine", np.stack([0 * u + GAIT[4] * direction, np.sin(t) * GAIT[3], np.sin(t) * GAIT[2] * -1.4], 1)); plant(p, off, rot)
     d = p.pos("Spine2") - SW[rig.idx["Spine2"]]
-    hands_to(p, {"L": d + np.stack([0 * u, np.sin(2 * t - .6) * GAIT[6] * .6, np.sin(t) * GAIT[6]], 1), "R": d + np.stack([0 * u, np.sin(2 * t - .8) * GAIT[6] * .6, -np.sin(t) * GAIT[6] * .8], 1)})
+    BR = CARRY.get(who, ((0, 0, 0), (0, 0, 0), 0)); d = p.pos("Spine2") - SW[rig.idx["Spine2"]]; hL, hR = N3(*BR[0]) * K, N3(*BR[1]) * K
+    if BR[2]: p.rotate("Spine1", np.stack([0 * u + np.radians(BR[2]), 0 * u, 0 * u], 1)); plant(p, off, rot); d = p.pos("Spine2") - SW[rig.idx["Spine2"]]
+    hands_to(p, {"L": hL + d + np.stack([0 * u, np.sin(2 * t - .6) * GAIT[6] * .6, np.sin(t) * GAIT[6]], 1), "R": hR + d + np.stack([0 * u, np.sin(2 * t - .8) * GAIT[6] * .6, -np.sin(t) * GAIT[6] * .8], 1)})
     return aim_head(p, .9)
 def jump(n=44):
     # 0-5 crouch, 6-34 airborne (root stays at standing height; the game adds altitude), 35-43 landing
@@ -173,7 +183,7 @@ def add(name, p, loop=False, impact=None, limb=None, **kw):
 def add_strike(name, limb, *a, **k):
     p, i = strike(*a, limb, **k); i = peak(p, i, limb); add(name, p, impact=i, limb=limb)
 
-WALK = dict(zaryab=(1.95, 1.6), aya=(1.8, 1.55), dorian=(1.75, 1.45), seoyeon=(2.15, 1.8), matteo=(2.15, 1.85), camille=(2.1, 1.8), vikram=(1.75, 1.45), thiago=(2.0, 1.7), lin=(1.9, 1.65), nadia=(1.85, 1.6), ahmed=(1.75, 1.40), titan=(1.55, 1.30), vorga=(1.45, 1.15), drakor=(1.75, 1.45), magnar=(1.32, 1.10))[who]; MALE = who not in ("aya", "seoyeon", "camille", "lin", "nadia")
+WALK = dict(zaryab=(1.95, 1.6), aya=(1.8, 1.55), dorian=(1.75, 1.45), seoyeon=(2.15, 1.8), matteo=(2.15, 1.85), camille=(2.1, 1.8), vikram=(1.75, 1.45), thiago=(2.0, 1.7), lin=(1.9, 1.65), nadia=(1.85, 1.6), ahmed=(1.75, 1.40), titan=(1.55, 1.30), vorga=(1.45, 1.15), drakor=(1.75, 1.45), magnar=(1.32, 1.10), volt=(2.35, 2.05), iron=(1.38, 1.15), star=(2.0, 1.75), rime=(1.60, 1.35), beast=(1.95, 1.50))[who]; MALE = who not in ("aya", "seoyeon", "camille", "lin", "nadia", "star")
 add("idle", idle(), True); add("walkF", step(GAIT[0], WALK[0], 1), True, speed=WALK[0]); add("walkB", step(GAIT[0], WALK[1], -1), True, speed=WALK[1])
 add("run", from_rocketbox("a_m_run_neutral" if MALE else "a_f_run_neutral"), True)
 add("jump", jump(), takeoff=6, land=35); add("block", block(), True); add("blockHit", block(18, True)); add("hitHigh", react("high", 28)); add("hitMid", react("mid", 30))
@@ -228,7 +238,7 @@ add("airPunch", air_punch(), impact=7, limb="RP")
 def knockdown():
     b = src("90_18"); s, e = 34, 92; p = retarget(rig, b, s, e, body_dir(b, 20, 40)); p.root[:, [0, 2]] = 0; w = 1 - smooth(np.arange(len(p)) / 9); p.blend(STANCE, w); return settle(p)
 def settle(p):
-    _, P = p.world(); k = [rig.idx[x] for x in ("Pelvis", "Spine2", "L Foot", "R Foot", "Head")]; pad = np.array([.115, .115, .06, .06, .10]); low = (P[:, k, 1] - pad).min(1)
+    _, P = p.world(); k = [rig.idx[x] for x in ("Pelvis", "Spine2", "L Foot", "R Foot", "Head", "L Calf", "R Calf")]; pad = np.array([.115, .115, .06, .06, .10, .055, .055]); low = (P[:, k, 1] - pad).min(1)
     k = np.ones(5) / 5; low = np.convolve(np.pad(np.minimum(low, 0), 2, "edge"), k, "valid"); p.root[:, 1] -= low; return p
 def getup():
     b = src("140_08"); s, e = 60, 335; p = retarget(rig, b, s, e, body_dir(b, 320, 335)); p.root[:, [0, 2]] -= p.root[-1, [0, 2]]; p = settle(p)
@@ -241,7 +251,8 @@ def wind(name, keys, i):
     k_ = 1.32 if name in ("rk", "upper", "special1", "special2") else 1.12; out = []
     for f, d in keys: g_ = k_ if 0 < f < i * .8 else (1 + (k_ - 1) * .4 if i < f <= i + 6 else 1); out.append((f, {a: (tuple(np.asarray(v) * g_) if a == "P" else v * g_) if a in ("P", "yaw", "tw", "bend", "side") else v for a, v in d.items()}))
     return out
-for name, (limb, (n, keys, i)) in movesets(who).items(): add(name, CH.play(n, keys if name == "ultimate" or i < 10 else wind(name, keys, i)), impact=i, limb=limb)
+from identity import manner
+for name, (limb, (n, keys, i)) in movesets(who).items(): keys = keys if name == "ultimate" or i < 10 else wind(name, keys, i); add(name, CH.play(n, keys if name == "ultimate" else manner(who, name, limb, keys, i)), impact=i, limb=limb)
 from hidden import clips as hidden_clips
 for name, (limb, (n, keys, i)) in hidden_clips(who).items(): add(name, CH.play(n, keys), impact=i, limb=limb)
 for nm, kd in (("hitHigh", "high"), ("hitMid", "mid")): n, keys, _ = react_keys(kd); add(nm, CH.play(n, keys, lead=(0, 1)))
@@ -266,6 +277,73 @@ def spun(p):
     """A knock-out from a hook or a kick turns the body as it falls."""
     n = len(p); a = smooth(np.arange(n) / 34) * np.radians(150); Y = Rot.from_euler("y", a[:, None]); q = Pose(rig, p.q.copy(), p.root.copy()); q.q[:, 0] = (Y * Rot.from_quat(q.q[:, 0])).as_quat(); c = np.array([0, 0, -.35]) * smooth(np.arange(n) / 34)[:, None]; q.root = Y.apply(q.root - c * [1, 0, 1]) + c; return q
 add("knockSpin", spun(clips["knockdown"]))
+
+# ---------- everything that is theirs alone: see identity.py ----------
+import identity as ID
+MASS = dict(titan=1.0, vorga=1.0, magnar=1.0, iron=.8, ahmed=.5, drakor=.6, beast=.5, dorian=.5, vikram=.4, rime=.5, thiago=.1, seoyeon=0, camille=0, volt=0, lin=0, matteo=.1, star=.05).get(who, .25)
+def mirrored(b):
+    """The same recording seen in a mirror."""
+    S_ = np.array([-1., 1, 1]); o = copy.copy(b); sw = [b.names.index(n.replace("Left", "#").replace("Right", "Left").replace("#", "Right")) for n in b.names]; o.P = b.P[:, sw] * S_; o.R = b.R[:, sw] * S_[:, None] * S_[None, :]; return o
+import copy
+def fallen(spec, k=0):
+    (clip, s, e), mir, turn, arms = spec; b = mirrored(src(clip)) if mir else src(clip); p = retarget(rig, b, s, e, body_dir(b, 20, 40) * (1 if clip in ("90_18", "90_16") else 1)); p.root[:, [0, 2]] = 0; n = len(p); f = np.arange(n); p.blend(STANCE, 1 - smooth(f / 9))
+    if clip == "90_17": q_ = src("90_18"); lie = retarget(rig, q_, 90, 92, body_dir(q_, 20, 40)); lie.root[:, [0, 2]] = 0; p.blend(lie.sample([1.0]), smooth((f - 27) / 22) * .96)
+    if arms:
+        w = smooth(np.interp(f, [2, 10, 22, 40], [0, 1, 1, 0])); R, P = p.world(); c = R[:, rig.idx["Spine2"]] @ rig.bindR[rig.idx["Spine2"]].T
+        for a, sg in (("L", 1), ("R", -1)): sh = P[:, rig.idx[a + " UpperArm"]]; h = P[:, rig.idx[a + " Hand"]]; t_ = sh + np.einsum("nij,j->ni", c, (N3(sg * .52, .16 + .10 * sg, .12) if arms > 0 else N3(sg * .10, -.50, .16)) * K); v = w[:, None] * min(1, abs(arms)); p.ik(ARM[a], h * (1 - v) + t_ * v, (sg * .5, -.6, -.6), keep_end=False)
+    d = axis_of(p, -1); off = np.arctan2(np.sin(np.pi - d), np.cos(np.pi - d)); off += 2 * np.pi if abs(off) > 2.6 and off < 0 and mir else 0      # however he was turned in the recording, he comes to rest with his head away from the other one
+    yawed(p, smooth((f - 3) / 26) * (off + np.radians(turn * .6))); return settle(p)
+def axis_of(p, i): R, P = p.world(); v = P[i, rig.idx["Head"]] - P[i, rig.idx["Pelvis"]]; return np.arctan2(v[0], v[2])
+def yawed(p, a): Y = Rot.from_euler("y", np.asarray(a)[:, None]); p.q[:, 0] = (Y * Rot.from_quat(p.q[:, 0])).as_quat(); p.root = Y.apply(p.root); return p
+def through(ps, at, n):
+    """From pose to pose, resting a moment in each: how something heavy gets up."""
+    q = ps.sample(np.interp(np.arange(n), at, np.arange(len(at)))); u = np.interp(np.arange(n), at, np.arange(len(at))); i = np.minimum(np.floor(u).astype(int), len(at) - 2); return ps.sample(i + smooth((u - i) * 1.18 - .09))
+def rising(who, n=74):
+    r = ID.RISE[who]; lie = clips["knockdown"].sample([len(clips["knockdown"]) - 1.0]); t = np.arange(n); front = ID.DOWN[who][0][0] is ID.FACE
+    if isinstance(r, tuple):
+        c, s, e, mir = r; b = mirrored(src(c)) if mir else src(c); e = min(e, len(b.P)); p = retarget(rig, b, s, e, body_dir(b, e - 14, e)); p.root[:, [0, 2]] -= p.root[-1, [0, 2]]; p = settle(p)
+        if c[:3] in ("111", "114"): m = 7; ks = p.sample(np.linspace(0, len(p) - 1, m)); p = through(ks, np.linspace(0, n - 1, m) ** .92 / (n - 1) ** .92 * (n - 1), n)
+        elif c == "140_08": p = p.sample(np.concatenate([np.linspace(0, 100, 12, endpoint=False), np.linspace(100, len(p) - 1, n - 12)]))
+        else: p = p.sample(np.linspace(0, len(p) - 1, n))
+        d = axis_of(p, 3); off = np.arctan2(np.sin(np.pi - d), np.cos(np.pi - d)); yawed(p, off * (1 - smooth((t - 16) / 44))); p = settle(p)
+        lie.root[:, [0, 2]] = 0; p.root[:, [0, 2]] *= .6; p.blend(lie, 1 - smooth(t / 14)); settle(p); return p.blend(STANCE, smooth((t - (n - 16)) / 15))
+    if r in ("plank", "vampire"):      # one piece, from the heels
+        still = hold(n); d = dict(P=(0, .10, 0), bend=-6) ; up = CH.play(3, [(0, dict(P=(0, STYLE[0] * .9, 0), yaw=-STYLE[2], tw=-STYLE[3], pitch=-STYLE[4], bend=-STYLE[5], Lf=(.02, 0, -STYLE[1] * .9), Rf=(-.02, 0, STYLE[1] * .9), Rh=(-STYLE[10], -STYLE[11]), **(dict(Lw=(.26, .80, .06), Rw=(-.26, .80, .06), Lp=(.4, -.2, -1), Rp=(-.4, -.2, -1)) if r == "plank" else dict(Lw=(-.12, 1.22, .22), Rw=(.12, 1.18, .24), Lp=(1, -.4, 0), Rp=(-1, -.4, 0)))))]).sample([0.0])
+        a = np.interp(t, [0, 12, 20, 24, 34, 38, 48, 73], [-90, -90, -62, -62, -30, -30, 0, 0]) if r == "plank" else np.interp(t, [0, 14, 50, 73], [-90, -88, 0, 0]); a = a if r == "plank" else -90 + 90 * smooth(np.interp(t, [12, 52], [0, 1])); B = Rot.from_euler("x", a[:, None], degrees=True); p = Pose(rig, np.repeat(up.q, n, 0), np.repeat(up.root, n, 0)); piv = N3(0, 0, -.10 * K); p.root = B.apply(p.root - piv) + piv; p.q[:, 0] = (B * Rot.from_quat(p.q[:, 0])).as_quat(); p.root[:, 1] += np.interp(-a, [0, 90], [0, .13 * K]) + (0 if r == "plank" else .10 * np.sin(np.pi * np.clip((t - 12) / 44, 0, 1)))
+        p.root[:, 2] += np.interp(-a, [0, 90], [0, up.root[0, 1]]) * 1.0; lie.root[:, [0, 2]] = 0; p.blend(lie, 1 - smooth(t / 12)); return p.blend(STANCE, smooth((t - 50) / 22))
+    if r == "kip":
+        b = src("90_17"); can = retarget(rig, b, 240, 243, body_dir(b, 20, 40)).sample([1.0]); can.root[:, [0, 2]] = 0; can = settle(Pose(rig, np.repeat(can.q, 5, 0), np.repeat(can.root, 5, 0))).sample([2.0])
+        A_ = CH.play(5, [(0, D_(ID.FREE, pitch=-46, bend=-34, P=(0, -.10, .0), Lk=(.12, .20, .30), Rk=(-.12, .20, .26), Lx=30, Rx=30, Lg=(.20, .30, -.30), Rg=(-.20, .30, -.30))), (4, D_(ID.FREE, pitch=-46, bend=-34, P=(0, -.10, 0), Lk=(.12, .20, .30), Rk=(-.12, .20, .26)))]).sample([1.0]); S_ = CH.play(5, [(0, dict(P=(0, -.36, 0), bend=34, nod=-10, Lg=(.0, -.20, .10), Rg=(-.10, -.26, .0))), (4, dict(P=(0, -.36, 0), bend=34))]).sample([1.0]); lie.root[:, [0, 2]] = 0
+        ps = Pose(rig, np.concatenate([x.q for x in (lie, can, can, A_, S_, STANCE)]), np.concatenate([x.root for x in (lie, can, can, A_, S_, STANCE)])); p = ps.sample(np.interp(t, [0, 20, 27, 40, 50, 73], range(6))); p.root[:, 1] += .26 * K * np.sin(np.pi * np.clip((t - 29) / 20, 0, 1)); return p
+    lie.root[:, [0, 2]] = 0; G_ = D_(ID.GROUND["beast"][1][0][1]); a1 = CH.play(5, [(0, D_(G_, P=(0, -.40, -.02), pitch=56)), (4, D_(G_, P=(0, -.40, -.02), pitch=56))]).sample([1.0]); a2 = CH.play(5, [(0, D_(G_, side=14, nod=-40)), (4, D_(G_, side=14, nod=-40))]).sample([1.0]); a3 = CH.play(5, [(0, dict(P=(0, -.10, 0), bend=-26, nod=-30, head=.2, Lw=(.62, 1.16, .10), Rw=(-.62, 1.16, .10), Lp=(.5, -.6, -.5), Rp=(-.5, -.6, -.5))), (4, dict(P=(0, -.10, 0), bend=-26))]).sample([1.0])
+    ps = Pose(rig, np.concatenate([x.q for x in (lie, a1, a2, a3, STANCE)]), np.concatenate([x.root for x in (lie, a1, a2, a3, STANCE)])); return ps.sample(np.interp(t, [0, 20, 36, 54, 73], range(5)))
+D_ = ID.D
+if who in ID.AIR:
+    for nm, (n, keys, kw) in ID.jumps(who, CH, MASS).items(): add(nm, CH.play(n, keys, lead=(0, 0)), **kw)
+    n, keys = ID.hold_clip(who); add("throw", CH.play(n, keys, lead=(1, 1)), impact=12, limb="RP")
+    if who in ID.HOLD2: n, keys = ID.hold_clip(who, ID.HOLD2); add("throw2", CH.play(n, keys, lead=(1, 1)), impact=12, limb="RP")
+    if who == "matteo": n, keys, kw = ID.jumps(who, CH, MASS)["jump"]; add("s_jump", CS.play(n, [(f, {**d, **({"Bd": (-.35, .15, -.92), "B2": 0} if 0 < f < n - 1 else {})}) for f, d in keys], lead=(0, 0)), **kw)
+    for nm, (n, keys) in ID.held().items(): add(nm, CH.play(n, keys, lead=(0, 0)))
+    for nm, (n, keys, loop) in {**ID.wall(who, CH), "crouch": ID.low_clip(who), **ID.steps(who)}.items(): add(nm, CH.play(n, keys, lead=(0, 1)), loop)
+    rk = lambda k: react_keys(k)[:2]
+    for nm, (n, keys) in ID.hurt(who, {**reactions(), "hitHigh": rk("high"), "hitMid": rk("mid")}).items(): add(nm, CH.play(n, keys, lead=(0, 1)))
+    n, keys, i = ID.air_fist(who, CH); add("airPunch", CH.play(n, keys, lead=(0, 1)), impact=i, limb="RP")
+    if who != "dorian": n, keys, i = ID.air_foot(who, CH); add("airKick", CH.play(n, keys, lead=(0, 0)), impact=i, limb="RK")
+    for nm, sp in zip(("knockdown", "fallThrown", "fallPower"), ID.DOWN[who]): add(nm, fallen(sp))
+    add("knockSpin", spun(clips["knockdown"])); add("getup", rising(who))
+    # running: the same recording for nobody. Arms, back and stride are their own; the very heavy ones pound along, the beast goes on four legs
+    r = clips["run"]; n = len(r); u = np.arange(n) / n * 2 * np.pi; LEAN = dict(zaryab=4, aya=-2, dorian=10, seoyeon=-4, matteo=26, camille=0, vikram=8, thiago=2, lin=-6, nadia=6, drakor=16, ahmed=-6, volt=30, star=2, rime=10)
+    if who in LEAN:
+        L_ = np.radians(LEAN[who]); r.rotate("Spine", np.stack([0 * u + L_ * .5, 0 * u, 0 * u], 1)); r.rotate("Spine1", np.stack([0 * u + L_ * .5, np.sin(u) * dict(dorian=.16, thiago=.22, drakor=.18, nadia=.12).get(who, .04), 0 * u], 1)); c = r.pos("Spine2")
+        ARMS_ = dict(aya=((.05, -.16, .30), (-.06, -.30, .16)), dorian=((.07, .10, .22), (-.08, .10, .20)), matteo=((.24, -.22, -.52), (-.24, -.22, -.52)), camille=((.34, -.10, -.10), (-.34, -.10, -.10)), vikram=((.12, -.24, .10), (.02, .02, .26)), thiago=((.50, .10, .0), (-.50, .10, .0)), lin=((.40, -.10, -.30), (-.40, -.10, -.30)), nadia=((.20, -.10, .24), (-.36, .30, -.30)), drakor=((.40, -.30, -.20), (-.40, -.30, -.20)), ahmed=((.34, -.42, -.24), (-.34, -.42, -.24)), volt=((.12, -.10, .34), (-.24, -.16, -.54)), star=((.10, .10, .30), (-.10, .10, .26)), rime=((.30, -.44, -.14), (-.28, -.40, -.10)))
+        if who in ARMS_:
+            for a, sg, v in (("L", 1, ARMS_[who][0]), ("R", -1, ARMS_[who][1])): sway = np.stack([0 * u, .02 * np.sin(2 * u), sg * np.sin(u) * (.10 if who in ("dorian", "thiago", "drakor", "camille") else .03)], 1); r.ik(ARM[a], c + N3(*v) * K + sway * K, (sg * .6, -.8, -.4), keep_end=False)
+        aim_head(r, .8)
+    elif who == "beast":
+        n = 36; G4 = lambda P, z1, z2, z3, z4, y1=0, y2=0, y3=0, y4=0, **k: dict(P=P, La=1, Ra=1, Lx=20, Rx=20, nod=-44, head=.2, Lw=(.16, .10 + y1, z1), Rw=(-.16, .10 + y2, z2), Lp=(.9, .3, -.2), Rp=(-.9, .3, -.2), Lk=(.14, .10 + y3, z3), Rk=(-.14, .10 + y4, z4), **k)
+        g0 = G4((0, -.22, 0), .90, .78, -.30, -.42, y1=.06, bend=4, pitch=70); add("run", CH.play(n, [(0, g0), (9, G4((0, -.26, 0), .52, .44, -.10, -.20, y3=.22, y4=.26, bend=20, pitch=66)), (18, G4((0, -.20, 0), .30, .24, .30, .22, y1=.10, y2=.16, bend=44, pitch=52)), (27, G4((0, -.14, 0), .74, .66, .0, -.10, y1=.34, y2=.30, bend=14, pitch=60)), (35, g0)], lead=(0, 0)), True)
+    else:
+        G0 = GAIT; GAIT = dict(titan=(30, .030, .012, .02, .10, .16, .010), vorga=(36, .070, .050, .22, .24, .15, .10), magnar=(38, .060, .070, .16, .16, .13, .05), iron=(32, .040, .030, .10, .20, .12, .02))[who]; add("run", step(GAIT[0], 2.7, 1), True); GAIT = G0
 
 # ---------- write tracks (root-relative, x = forward, y = up, z = toward fighter's left) ----------
 PTS = dict(head="Head", chest="Spine2", hips="Pelvis", handL="L Finger2", handR="R Finger2", elbowL="L Forearm", elbowR="R Forearm", kneeL="L Calf", kneeR="R Calf", footL="L Foot", footR="R Foot")

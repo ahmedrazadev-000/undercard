@@ -19,7 +19,7 @@ const W = (w: Partial<Way>): Way => ({ poke: 30, upper: 13, low: 13, kick: 12, c
 export const WAY: Record<string, Way> = {
   zaryab: W({ poke: 38, big: 16, push: 1.35, guard: .8 }), aya: W({ poke: 24, low: 16, push: .75, guard: 1.2, far: 1.5 }), dorian: W({ poke: 46, cross: 18, low: 6, push: 1.25, step: .6 }), seoyeon: W({ kick: 24, big: 18, low: 16, poke: 16, step: 1.4 }),
   matteo: W({ poke: 24, low: 20, upper: 15, cross: 16, push: 1.05, guard: .95, step: 1.8, far: 1.4 }), camille: W({ low: 24, kick: 18, step: 1.9, poke: 22 }), vikram: W({ cross: 22, upper: 18, poke: 26, step: .6 }), thiago: W({ low: 24, kick: 20, big: 16, poke: 14, step: 1.6 }),
-  lin: W({ poke: 24, upper: 16, push: .7, guard: 1.15 }), nadia: W({ low: 20, poke: 24, push: .8, far: 1.7 }), titan: W({ poke: 24, cross: 20, guard: 1.1, step: .5 }), vorga: W({ poke: 22, big: 18, low: 14, push: 1.05, step: .4, far: 1.3 }), drakor: W({ poke: 22, grab: 14, upper: 14, push: 1.15, step: .8 }), magnar: W({ poke: 24, big: 16, low: 14, guard: 1.05, step: .3 }), ahmed: W({ upper: 16, low: 14, grab: 11, push: 1.15 }),
+  lin: W({ poke: 24, upper: 16, push: .7, guard: 1.15 }), nadia: W({ low: 20, poke: 24, push: .8, far: 1.7 }), titan: W({ poke: 24, cross: 20, guard: 1.1, step: .5 }), vorga: W({ poke: 22, big: 18, low: 14, push: 1.05, step: .4, far: 1.3 }), drakor: W({ poke: 22, grab: 14, upper: 14, push: 1.15, step: .8 }), magnar: W({ poke: 24, big: 16, low: 14, guard: 1.05, step: .3 }), volt: W({ poke: 30, low: 18, kick: 20, push: 1.15, step: 2.2, far: 1.5, guard: .8 }), iron: W({ poke: 24, big: 16, push: 1.0, guard: 1.2, step: .3 }), star: W({ poke: 40, kick: 20, upper: 16, push: 1.25, step: 1.1 }), rime: W({ poke: 22, cross: 18, low: 14, push: .85, guard: 1.1, step: .4, far: 1.5 }), beast: W({ poke: 34, big: 16, low: 16, push: 1.4, guard: .65, step: 1.2 }), ahmed: W({ upper: 16, low: 14, grab: 11, push: 1.15 }),
 };
 interface Snap { move: MoveId | null; st: string; f: number; d: number; y: number; m: Move | null }
 type Step = [InputBits, number];
@@ -80,7 +80,7 @@ export class AiController {
     if (this.guard > 0) { this.guard--; if (s.st !== 'attack' && !this.expect && this.guard > 5) this.guard = 5; if (free || me.st === 'blockstun') { if (!(me.st === 'blockstun' && this.plan.length)) return I.BLOCK | (this.guardLow ? I.CROUCH : 0); } }
     // ---- a big miss right in front of it
     if (free && !this.plan.length && s.st === 'attack' && s.m && s.d < 1.8 && op.st === 'attack' && s.f > s.m.startup + s.m.active && this.rnd() < L.punish * .5) { const left = s.m.startup + s.m.active + s.m.recovery - s.f - L.delay; if (left > 6 && d < 1.7) { if (!(left > 16 && this.rnd() < L.special * .5 && this.secret(sim, d, 'big'))) this.hitBack(left, def.moves, d); } }
-    const fire = sim.projectiles.find(q => q.owner !== p && q.kind === 'fireball' && q.f > L.delay); if (fire && free && this.rnd() < L.block * .25) return this.rnd() < .5 ? I.L : I.R;
+    const fire = sim.projectiles.find(q => q.owner !== p && ['fireball', 'lance', 'orb', 'surge', 'hail'].includes(q.kind) && q.f > Math.min(L.delay, q.kind === 'lance' ? 8 : 99)); if (fire && free && this.rnd() < L.block * .25) return fire.kind === 'surge' && this.rnd() < .6 ? I.JUMP : this.rnd() < .5 ? I.L : I.R;
     if (free && s.st === 'jump' && s.y > .3 && d < 1.7 && !this.plan.length && this.rnd() < L.punish * .12) this.go('upper');
 
     if (this.plan.length) { const h = this.plan[0], b = h[0]; if (--h[1] <= 0) this.plan.shift(); return b; }

@@ -1,0 +1,33 @@
+"""Sounds for the powers, landings and holds that came later. Added to the end of the existing sheet. usage: python new_sfx.py <audio dir>"""
+import sys, os, json, subprocess, numpy as np
+A = sys.argv[1]; src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_sfx.py")).read(); keep = sys.argv; sys.argv = ["x", A]; exec(src[:src.index("S = {}")]); a = src.index("def ring_("); exec(src[a:src.index('S["swordDraw"]')]); a = src.index("def bell("); exec(src[a:src.index('S["bell"]')]); a = src.index("def zap("); exec(src[a:src.index('S["shockCast"]')]); a = src.index("def snap("); exec(src[a:src.index('S["punchLight"]', a)]); rng = np.random.default_rng(77)
+S = {}
+def needles(d, n): return sum((lambda i, g: np.r_[np.zeros(i), g, np.zeros(max(0, int(d * SR) + 3000 - i - len(g)))][:int(d * SR) + 3000])(int(u(0, d) * SR), hp(N(.02), u(4000, 8000)) * env(.02, .0002, u(.0015, .004)) * u(.3, 1.2)) for _ in range(n))
+S["voltCast"] = [mix((needles(.45, 60) * .8, 0), (np.sin(2 * np.pi * (300 * T(.5) + 2600 * T(.5) ** 3)) * T(.5) ** 1.5 * .7, 0), (hp(N(.5), 6000) * T(.5) ** 2 * .8, 0)) for _ in range(2)]
+S["voltBurst"] = [room(sat(mix((hp(N(.04), 2500) * env(.04, .0002, .005) * 2.4, 0), (needles(.35, 70), .01), (thump(.35, 240, 60, .05, 30) * .8, 0)), 2.2), .10, .2, .3) for _ in range(3)]
+def grid(d, f): t = T(d); sq = np.sign(np.sin(2 * np.pi * f * t)) * .5 + np.sign(np.sin(2 * np.pi * f * 1.5 * t)) * .3; return lp(sq, 1800) * (np.floor(t * 18) % 2 * .4 + .6)
+S["machineCast"] = [mix((grid(.8, 55) * np.floor(T(.8) * 5 + 1) / 5, 0), (bp(N(.8), 300, 1200) * T(.8) * .6, 0)) for _ in range(1)]
+S["machineBurst"] = [room(sat(mix((grid(.5, 48) * env(.5, .001, .16) * 1.6, 0), (thump(1.2, 78, 26, .35, 7) * 1.4, 0), (zap(.35, .08, 60) * .5, .02)), 2.2), .25, .3, .6) for _ in range(2)]
+def coil(d, f, up): t = T(d); return sum(np.sin(2 * np.pi * (f * k * t + up * t * t * k) + 2.4 * np.sin(2 * np.pi * (7 + 5 * t) * t)) * g for k, g in ((1, 1), (2.01, .5), (3.02, .35)))
+S["coilCast"] = [mix((coil(.8, 92, 60) * T(.8) ** 1.2 * .7, 0), (steel(1.0, 1180, .4, .4) * .14, .1)) for _ in range(1)]
+S["coilBurst"] = [room(sat(mix((coil(.7, 150, -70) * env(.7, .002, .20), 0), (thump(1.3, 92, 27, .38, 7) * 1.4, 0), (steel(1.2, 880, .5, .6) * .3, .01), (rip(.4) * .35, 0)), 2.0), .35, .35, .9) for _ in range(2)]
+S["spearCast"] = [mix((whoosh(.42, 160, 900, .75) * .8, 0), (squelch(.4, .16) * .9, .02), (steel(.5, 2500, .12) * .12, .3))]
+S["spearBurst"] = [room(sat(mix((bp(N(.05), 1500, 7000) * env(.05, .0004, .007) * 1.6, 0), (squelch(.30, .08) * 1.6, .005), (thump(.5, 150, 42, .10, 22) * 1.1, 0)), 2.1), .14, .22, .35) for _ in range(2)]
+S["starCast"] = [mix(*[(bell(f, 1.0) * .22, i * .055) for i, f in enumerate((784, 988, 1175, 1568, 1976))], (whoosh(.6, 1500, 6000, .7) * .2, .1))]
+S["starBurst"] = [room(mix((sat(thump(1.1, 110, 34, .26, 10) * 1.2, 1.8) * .9, 0), *[(bell(f, 1.2) * .20, .01 + i * .03) for i, f in enumerate((1976, 1568, 2349, 2637, 3136))], (glass(.3, 24, 2600, 9000, .2) * .35, .02)), .45, .4, 1.0) for _ in range(2)]
+S["rimeCast"] = [mix((lp(N(.8), 300) * env(.8, .4, .14) * 1.4, 0), (snap(18, .5, 400, 1500) * .5 * np.linspace(.2, 1, int(.56 * SR)), .1), (thump(.8, 48, 38, .3, 3) * .7, 0))]
+S["rimeBurst"] = [room(sat(mix((thump(1.0, 100, 28, .28, 10) * 1.3, 0), (snap(30, .28, 350, 2200) * 1.1, 0), (glass(.3, 30, 700, 3600, .10) * .8, .01)), 2.1), .3, .32, .8) for _ in range(2)]
+S["ironCast"] = [room(mix((steel(1.2, 170, .5, .5) * .5, 0), (thump(.5, 70, 40, .16) * .9, 0), (scrape(.5, 500, 1100) * .30, .1)), .4, .35, .8)]
+S["ironBurst"] = [room(sat(mix((steel(1.4, 240, .45, 1) * .7, 0), (thump(1.5, 84, 24, .45, 7) * 1.7, 0), (bp(N(.06), 600, 5000) * env(.06, .0005, .01) * 1.3, 0), (lp(N(.7), 420) * env(.7, .01, .2) * 1.2, .03)), 2.3), .4, .35, 1.0) for _ in range(2)]
+S["clawHit"] = [room(sat(mix((bp(N(.16), 1600, 7500) * (np.sin(np.pi * np.clip(T(.16) / .16 * 3 % 1, 0, 1)) ** 3) * 1.3, 0), (squelch(.18, .05) * 1.2, .01), (thump(.3, 150, 50, .05) * .9, 0)), 2), .1, .18, .25) for _ in range(3)]
+S["servo"] = [mix((lp(np.sign(np.sin(2 * np.pi * (180 * T(.28) + 260 * T(.28) ** 2))), 1500) * np.sin(np.pi * T(.28) / .28) ** .4 * .30, 0), (bp(N(.04), 900, 5000) * env(.04, .0004, .006) * 1.2, .27), (steel(.3, 420, .05) * .3, .27)) for _ in range(2)]
+S["clank"] = [room(mix((steel(.6, 330, .10) * .6, 0), (bp(N(.05), 900, 5200) * env(.05, .0004, .008) * 1.2, 0), (thump(.2, 170, 80, .04) * .7, 0)), .15, .2, .3) for _ in range(2)]
+S["crunch"] = [room(mix((np.tanh(snap(12, .14, 700, 3000) * 2) * .7, 0), (squelch(.22, .07), .01), (thump(.35, 110, 46, .08) * .9, 0)), .1, .16, .25) for _ in range(3)]
+S["landSoft"] = [mix((step() * .55, 0), (bp(N(.09), 600, 2400) * env(.09, .02, .02) * .25, .01)) for _ in range(3)]; S["landHeavy"] = [room(sat(mix((thump(.9, 92, 28, .22, 11) * 1.4, 0), (lp(N(.3), 600) * env(.3, .002, .07) * 1.2, 0), (pops(.4, 60, 600, 3200, .01) * .9, .03)), 2.1), .22, .28, .5) for _ in range(3)]
+S["landMetal"] = [room(sat(mix((thump(.9, 88, 30, .20, 11) * 1.3, 0), (steel(.9, 260, .16) * .5, 0), (bp(N(.06), 500, 4200) * env(.06, .0005, .01), 0), (steel(.4, 620, .06) * .25, .16)), 2), .25, .3, .6) for _ in range(2)]
+S["landIce"] = [mix((thump(.3, 120, 50, .05) * .9, 0), (snap(9, .10, 900, 3600) * .5, .004), (glass(.12, 10, 2500, 8000, .1) * .25, .01)) for _ in range(2)]; S["landClaw"] = [mix((thump(.3, 125, 48, .06), 0), *[(step() * .6, .02 * i + u(0, .02)) for i in range(4)], (bp(N(.12), 1400, 5200) * env(.12, .02, .03) * .4, .02)) for _ in range(2)]
+gain = dict(landSoft=.5, landHeavy=.95, landMetal=.9, landIce=.75, landClaw=.8, servo=.5, clank=.7, voltCast=.7, starCast=.7)
+idx = json.load(open(f"{A}/sfx.json")); d = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{A}/sfx.mp3", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-"], capture_output=True, check=True).stdout; x = np.frombuffer(d, "<f4").astype(float); end = min([idx[k][0][0] for k in S if k in idx] or [len(x) / SR]); x = x[:int(end * SR)]; [idx.pop(k, 0) for k in S]; out, t = [x], len(x) / SR
+for k, vs in S.items():
+    for v in vs: v = np.asarray(v, float); v = v / (np.abs(v).max() + 1e-9) * .92 * gain.get(k, 1); n = min(400, len(v) // 8); v[-n:] *= np.linspace(1, 0, n); idx.setdefault(k, []).append([round(t, 4), round(len(v) / SR, 4)]); pad = np.zeros(int(.08 * SR)); out += [v, pad]; t += (len(v) + len(pad)) / SR
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "112k", f"{A}/sfx.mp3"], input=np.concatenate(out).astype("<f4").tobytes(), check=True); json.dump(idx, open(f"{A}/sfx.json", "w"), separators=(",", ":")); print(round(t, 1), "s", len(idx), "groups")
