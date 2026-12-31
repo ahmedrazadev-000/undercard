@@ -1,6 +1,6 @@
 import { GIANTS as FOUR } from '../src/characters/roster3'; import { LATE } from '../src/characters/roster4'; import { describe, expect, it } from 'vitest'; import { BONDS, CHAPTERS, EPISODES, FILES, MAIN, CLASHES, OPENING, afterLines, bondOf, fightOpen, reached, storyLevel, sides, type StorySave, type Tale } from '../src/game/story'; import { ROSTER, BOSS } from '../src/characters/roster'; import { ARENAS } from '../src/arenas';
 const all = [...ROSTER, BOSS].map(f => f.id), fights = CHAPTERS.flatMap(c => c.fights), blank: StorySave = { seen: false, done: {}, ends: [], last: null };
-/** Fighters with one costume and no episode of their own. */ const GIANTS = [...FOUR, ...LATE];
+/** Fighters who came later and have no episode of their own. */ const GIANTS = [...FOUR, ...LATE];
 describe('the story', () => {
   it('gives every fighter a past, a wish, a fear, a reason and a goal', () => { for (const id of all) for (const k of ['past', 'wants', 'fears', 'why', 'goal'] as const) expect(FILES[id]?.[k]?.length, id + ' ' + k).toBeGreaterThan(20); });
   it('ties every fighter to at least three others', () => { for (const id of all) expect(BONDS.filter(b => b.a === id || b.b === id).length, id).toBeGreaterThan(2); });

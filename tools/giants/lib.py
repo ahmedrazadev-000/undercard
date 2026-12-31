@@ -1,6 +1,6 @@
 """Shared by the four giants: reads a sculpted body, rasterises it in texture space, and writes it back with new meshes and pictures."""
 import json, struct, os, sys, ctypes, subprocess, numpy as np, cv2; from scipy.spatial import cKDTree; from scipy import sparse
-H = os.path.dirname(os.path.abspath(__file__)); W_ = "/home/claude/work"; TEX = f"{W_}/tex"; SO = "/tmp/raster.so"
+H = os.path.dirname(os.path.abspath(__file__)); W_ = "/home/claude/work"; TEX = os.environ.get("TEX", f"{W_}/tex"); FIT = os.environ.get("FIT", ""); SO = "/tmp/raster.so"
 if not os.path.exists(SO): subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", f"{H}/../wardrobe/raster.c", "-o", SO], check=True)
 LIB = ctypes.CDLL(SO); from numpy.ctypeslib import ndpointer as ND
 LIB.raster.argtypes = [ND(np.float32, flags="C"), ND(np.float32, flags="C"), ND(np.int32, flags="C"), ctypes.c_int, ctypes.c_int, ctypes.c_int, ND(np.float32, flags="C"), ND(np.uint8, flags="C")]
@@ -52,7 +52,7 @@ class Body:
         N = [x for x in g["nodes"] if "mesh" not in x]; assert all("mesh" not in x for x in g["nodes"][:len(N)]); root = next(i for i, x in enumerate(N) if x["name"] == "Bip01")
         for k in range(len(meshes)): N.append(dict(name=meshes[k]["name"], mesh=k, skin=0))
         sk = g["skins"][0]; sk["inverseBindMatrices"] = put(s.ibm.transpose(0, 2, 1).reshape(-1, 16), "MAT4"); g["skins"] = [sk]; g.update(nodes=N, meshes=meshes, materials=mats, accessors=accs, bufferViews=views); g["scenes"][0]["nodes"] = [root] + list(range(len(N) - len(meshes), len(N))); g["buffers"] = [dict(byteLength=len(buf))]; js = json.dumps(g, separators=(",", ":")).encode(); js += b" " * (-len(js) % 4); buf += b"\0" * (-len(buf) % 4)
-        path = path or f"{W_}/{s.who}_final.glb"; open(path, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(buf)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(buf), 0x004E4942) + bytes(buf)); print(s.who, {m.name: len(m.F) for m in s.mesh.values()}, "height", round(max(m.P[:, 1].max() for m in s.mesh.values()), 2))
+        path = path or (f"{W_}/fit/{s.who}-{FIT}.glb" if FIT else f"{W_}/{s.who}_final.glb"); open(path, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(buf)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(buf), 0x004E4942) + bytes(buf)); print(s.who, {m.name: len(m.F) for m in s.mesh.values()}, "height", round(max(m.P[:, 1].max() for m in s.mesh.values()), 2))
 # ---------- pictures ----------
 def fill(img, have):
     """Fills everything outside the islands from the nearest colour, so that no seam shows at any distance."""
@@ -137,13 +137,16 @@ def sphere(n=2):
     return np.array(V), np.array(F)
 def worn(b, path):
     """The clothed body and the loose pieces the wardrobe made."""
-    d = open(path + ".glb", "rb").read(); n = struct.unpack("<I", d[12:16])[0]; g = json.loads(d[20:20 + n]); o = Body.__new__(Body); o.g, o.bin = g, d[28 + n:]; jn = [g["nodes"][i]["name"].replace("Bip01 ", "") for i in g["skins"][0]["joints"]]; ix = [b.jn.index(a) for a in jn]
+    path += FIT; d = open(path + ".glb", "rb").read(); n = struct.unpack("<I", d[12:16])[0]; g = json.loads(d[20:20 + n]); o = Body.__new__(Body); o.g, o.bin = g, d[28 + n:]; jn = [g["nodes"][i]["name"].replace("Bip01 ", "") for i in g["skins"][0]["joints"]]; ix = [b.jn.index(a) for a in jn]
     for m in g["meshes"]:
         p = m["primitives"][0]; A = p["attributes"]; P = o.acc(A["POSITION"]); w = np.zeros((len(P), len(b.jn))); jj, ww = o.acc(A["JOINTS_0"]).astype(int), o.acc(A["WEIGHTS_0"])
         for k in range(4): np.add.at(w, (np.arange(len(jj)), np.array(ix)[jj[:, k]]), ww[:, k])
         b.mesh[m["name"]] = Mesh(m["name"], P, o.acc(A["NORMAL"]), o.acc(A["TEXCOORD_0"]), w, o.acc(p["indices"]).reshape(-1, 3), None, o.acc(A["TEXCOORD_1"]) if "TEXCOORD_1" in A else np.zeros((len(P), 2)))
     for n in ("body", "gear"):
         for suf in ("", "_n", "_orm"): f = f"{path}_{n}{suf}.png"; os.path.exists(f) and cv2.imwrite(f"{TEX}/{b.who}_{n}{suf}.png", cv2.imread(f))
+def clothed(b):
+    """Where this costume covers him: there he has no fur and no feathers."""
+    m = b.mesh["body"]; o = rd(f"{b.who}_body_orm"); S = o.shape[0]; u = np.clip((m.UV % 1 * S).astype(int), 0, S - 1); on = o[u[:, 1], u[:, 0], 2] < .5; t = cKDTree(m.P); b.under = lambda p: (lambda d, i: d.min() < (.28 if p[1] < b.J["Neck"][1] + .09 else .05) and on[i].mean() > .5)(*t.query(p, k=5))
 rd = lambda n: cv2.imread(f"{TEX}/{n}.png").astype(np.float32) / 255
 def head_space(h, sc, S=2048, P=None):
     """Where every texel of the head lies, in metres on the man the head was measured on."""

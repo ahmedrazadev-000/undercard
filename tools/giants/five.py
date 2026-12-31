@@ -84,6 +84,7 @@ if who == "beast":
     worn(b, f"{W_}/beast_wear")
     def sk(q, c, s): k = np.clip(c.mean(1) / max(np.median(c.mean(1)[s > .5]), .05), .5, 1.35)[:, None] ** 1.2; sn = np.array([.070, .100, .152]) * k * (1 + .14 * fbm(q, 8, 3, 5) + .16 * fbm(q * [1, .3, 1], 90, 2, 8))[:, None]; hd = sm(np.abs(q[:, 0]), .52, .62)[:, None] * .5; sn = sn * (1 - hd) + np.array([.05, .05, .065]) * hd; return c * (1 - s[:, None]) + sn * s[:, None]
     bodyskin(sk)
+    if FIT: clothed(b)
     # ---------- fur: tufts of real strands ----------
     S = 1024; W4 = S // 4; out = np.zeros((S, S, 4), np.float32); r = np.random.default_rng(4)
     for q in range(4):

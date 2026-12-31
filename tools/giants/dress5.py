@@ -122,4 +122,8 @@ def beast():
     for i, x in enumerate(np.linspace(.18, .82, 9)): j = int(x * 29); L_ = .050 + .030 * (1 - abs(x - .5) * 2); t = np.linspace(0, 1, 7)[:, None]; Q = P[j] + z * .010 + np.array([0, -1, 0]) * L_ * t + z * .022 * np.sin(t * 2.6); s.roll(f"fang{i}", Q, .0095, bone, np.broadcast_to(s.last_w[j], (7, len(s.jn))), (72, 32), M=8, taper=[(0, 1), (.4, .85), (1, .05)])
     s.band("cord", P, .012, lambda u, v, w, h: leather(u * w, v * h, "#2a1a12", r=.6), s.last_w, thick=.008, size=(256, 16))
     return s
-if __name__ == "__main__": who = os.environ["WHO"]; s = dict(volt=volt, iron=iron, star=star, rime=rime, beast=beast)[who](); print(who, s.build(f"/home/claude/work/{who}_wear"))
+if __name__ == "__main__":
+    who, fit = os.environ["WHO"], os.environ.get("FIT", "")
+    if fit: import closet; s = getattr(closet, who + fit)()
+    else: s = dict(volt=volt, iron=iron, star=star, rime=rime, beast=beast)[who]()
+    print(who + fit, s.build(f"/home/claude/work/{who}_wear{fit}"))

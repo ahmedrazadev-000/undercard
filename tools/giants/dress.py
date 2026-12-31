@@ -53,5 +53,9 @@ def vorga():
     P = s.over([(.21, 1.02, 0), (.15, .80, 1), (.02, .50, 1), (-.14, .22, 1)], off=.008, n=26); s.band("baldric", P, .062, lambda u, v, w, h: stitch(leather(u * w, v * h, "#36261c", r=.6, worn=.5), (np.abs(v - .5) - .40) * h, u * w, "#cbbd9c", at=0, w=.002, step=.02), s.last_w, thick=.008, size=(512, 64))
     for i, x in enumerate(np.linspace(.12, .88, 7)): j = int(x * 25); s.box(f"trophy{i}", P[j] + z * .012, z + [0, .2, 0], (0, 1, 0), (.026, .058, .020), bone, s.last_w[j], (32, 64), .8, .6)
     return s
-def build(who): s = {"drakor": drakor, "vorga": vorga}[who](); print(who, s.build(f"/home/claude/work/{who}_wear")); return s
+def build(who):
+    fit = os.environ.get("FIT", "")
+    if fit: import closet; s = getattr(closet, who + fit)()
+    else: s = {"drakor": drakor, "vorga": vorga}[who]()
+    print(who + fit, s.build(f"/home/claude/work/{who}_wear{fit}")); return s
 if __name__ == "__main__": build(os.environ["WHO"])

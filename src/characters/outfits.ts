@@ -2,15 +2,15 @@
 import { ROSTER } from './roster';
 export interface Outfit { name: string; line: string }
 export const OUTFITS: Record<string, Outfit[]> = {
-  titan: [{ name: 'War frame', line: 'Forged plate over cable. It has never been taken off, because it is not worn.' }],
-  vorga: [{ name: 'Plumage', line: 'His own feathers, a hide, and the paint of a people who are gone.' }],
-  drakor: [{ name: 'Warplate', line: 'Black iron with thorns, and the last piece of a banner.' }],
-  magnar: [{ name: 'Living rock', line: 'Basalt, and what is underneath it.' }],
-  volt: [{ name: 'Running gear', line: 'Rubber, copper and one very bad night in Lagos.' }],
-  iron: [{ name: 'The gate', line: 'Nine days of siege, melted down and worn.' }],
-  star: [{ name: 'Ring finery', line: 'Satin, rope, and the headband her teacher tied.' }],
-  rime: [{ name: 'Black ice', line: 'Ship\u2019s plate. The rest grew by itself.' }],
-  beast: [{ name: 'Fur', line: 'His own. The shackles were somebody else\u2019s idea.' }],
+  titan: [{ name: 'War frame', line: 'Forged plate over cable. It has never been taken off, because it is not worn.' }, { name: 'Zero', line: 'White ceramic and blue light. They built him once before they built him angry.' }, { name: 'Salvage', line: 'A yard, a loader, two exhausts, one tyre. He put himself back together.' }],
+  vorga: [{ name: 'Plumage', line: 'His own feathers, a hide, and the paint of a people who are gone.' }, { name: 'Bronze host', line: 'A second face hammered into the breastplate, for the war his people won.' }, { name: 'River cloth', line: 'Clay, ochre and turquoise. It takes one winter to weave, and he is a large man.' }],
+  drakor: [{ name: 'Warplate', line: 'Black iron with thorns, and the last piece of a banner.' }, { name: 'Blood court', line: 'Red brocade to the floor, a collar like a blade, one shoulder still in iron.' }, { name: 'Oath of thorns', line: 'No armour over the heart. That was the oath.' }],
+  magnar: [{ name: 'Living rock', line: 'Basalt, and what is underneath it.' }, { name: 'Black glass', line: 'Cooled too fast. Everything about him is an edge now.' }, { name: 'Old forest', line: 'He lay still for nine hundred years. Something moved in.' }],
+  volt: [{ name: 'Running gear', line: 'Rubber, copper and one very bad night in Lagos.' }, { name: 'Last delivery', line: 'The jacket and the bag from the night of the strike. The parcel is still in it.' }, { name: 'Festival of thunder', line: 'Indigo cloth, copper wire, bare arms.' }],
+  iron: [{ name: 'The gate', line: 'Nine days of siege, melted down and worn.' }, { name: 'Highland coat', line: 'Black wool, a red shirt, sixteen silver tubes and his grandfather\u2019s dagger.' }, { name: 'Wrestling day', line: 'A canvas jacket and a sash. Nobody asked him to be a wall today.' }],
+  star: [{ name: 'Ring finery', line: 'Satin, rope, and the headband her teacher tied.' }, { name: 'Morning at the camp', line: 'Ten kilometres before breakfast, hands already wrapped.' }, { name: 'Golden stage', line: 'Emerald brocade and gold, from the dance her mother taught her.' }],
+  rime: [{ name: 'Black ice', line: 'Ship\u2019s plate. The rest grew by itself.' }, { name: 'Overboard', line: 'The oilskin he fell in wearing. It never thawed.' }, { name: 'Drowned king', line: 'A wolf\u2019s pelt, a dead man\u2019s belt, and the cold for a shirt.' }],
+  beast: [{ name: 'Fur', line: 'His own. The shackles were somebody else\u2019s idea.' }, { name: 'The last evening', line: 'Shirt, waistcoat, good trousers. They fitted him at dinner.' }, { name: 'Pit champion', line: 'Bronze on one arm. The other never needed it.' }],
   zaryab: [{ name: 'Rooftop', line: 'Fight shorts, wrapped hands, bare feet on warm brick.' }, { name: 'Walled City', line: 'A long kameez and an embroidered waistcoat, for the old streets.' }, { name: 'Foundry', line: 'A leather apron and gauntlets that have seen worse heat.' }, { name: 'Night Shift', line: 'Hoodie, joggers and high-tops for the last lesson of the day.' }, { name: 'Ember Guard', line: 'Scaled harness and greaves. The coals inside never went out.' }],
   aya: [{ name: 'Frostline', line: 'Crop top, cargo trousers and taped wrists.' }, { name: 'Boardroom', line: 'The suit she wore to tell them the truth.' }, { name: 'Winter Dojo', line: 'A heavy training jacket over a wide hakama.' }, { name: 'Polar Survey', line: 'Expedition parka, fur hood, boots for deep snow.' }, { name: 'Icebreaker', line: 'Plates cut like river ice.' }],
   dorian: [{ name: 'Title Night', line: 'Black satin trunks with a gold stripe.' }, { name: 'Ring Walk', line: 'The long robe. Nobody speaks while he wears it.' }, { name: 'Sunday Best', line: 'Waistcoat, tie, sleeves rolled to the elbow.' }, { name: 'Roadwork', line: 'Cut-off sweats and a towel, five in the morning.' }, { name: 'Heavyweight', line: 'Bomber jacket, jeans, and the belt they took back.' }],
@@ -22,7 +22,7 @@ export const OUTFITS: Record<string, Outfit[]> = {
   lin: [{ name: 'Pine Gate', line: 'The school tunic, dark green with gold piping.' }, { name: 'Morning Practice', line: 'Loose linen with knotted buttons.' }, { name: 'Lantern Night', line: 'A split silk dress over narrow trousers.' }, { name: 'Stone Warden', line: 'A general\u2019s scales, and shoulders like a mountain.' }, { name: 'Long Road', line: 'A travelling cape, a rope belt, wrapped legs.' }],
   nadia: [{ name: 'Dune Guard', line: 'Linen wraps, a red sash, bound ankles.' }, { name: 'Excavation', line: 'A knotted field shirt, shorts and a worn satchel.' }, { name: 'Desert Rider', line: 'A long open coat, a cowl and riding boots.' }, { name: 'Gilded', line: 'A broad collar, pleated linen and gold at the wrists.' }, { name: 'Cairo Nights', line: 'Cropped leather jacket, high jeans, heavy boots.' }],
 };
-export const OUTFIT_COUNT = 5; export const outfitFile = (id: string, n: number) => `models/outfits/${id}-${n + 1}.glb`;
+/** The first costume of the nine who came later is the one of their own model: it has no file. */ export const outfitFile = (id: string, n: number) => `models/outfits/${id}-${n + 1}.glb`;
 export const outfitsOf = (id: string): Outfit[] => OUTFITS[id] ?? [];
 const KEY = 'undercard.outfit.v1';
 /** What each fighter wears, kept in this browser. Anything that is not a real choice is ignored. */

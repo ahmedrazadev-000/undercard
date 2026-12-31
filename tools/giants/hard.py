@@ -30,7 +30,7 @@ class Kit:
         P, uv, F = [], [], []
         for q, z in rows: x, y = q.T; z = np.full(m, float(z)); (x, z) = ((rx + z) * np.sin(x / rx), (rx + z) * np.cos(x / rx) - rx) if rx else (x, z); (y, z) = ((ry + z) * np.sin(y / ry), (ry + z) * np.cos(y / ry) - ry) if ry else (y, z); P.append(np.asarray(O) + x[:, None] * X + y[:, None] * Y + z[:, None] * Z); uv.append((q - lo) / sz)
         cc = np.array([[c[0], c[1]]]); x, y, z = cc[0, 0], cc[0, 1], th; (x, z) = ((rx + z) * np.sin(x / rx), (rx + z) * np.cos(x / rx) - rx) if rx else (x, z); (y, z) = ((ry + z) * np.sin(y / ry), (ry + z) * np.cos(y / ry) - ry) if ry else (y, z); P.append((np.asarray(O) + x * X + y * Y + z * Z)[None]); uv.append((cc - lo) / sz); i = np.arange(m); j = (i + 1) % m
-        for a in [a for a in range(len(rows) - 1) if a != nt - 1]: sg_ = 1 if a < nt else -1; F += [np.c_[a * m + i, a * m + j, (a + 1) * m + i], np.c_[a * m + j, (a + 1) * m + j, (a + 1) * m + i]]
+        for a in [a for a in range(len(rows) - 1) if a != nt - 1]: sg_ = 1 if a < nt else -1; F += [np.c_[a * m + i, a * m + j, (a + 1) * m + i][:, ::sg_], np.c_[a * m + j, (a + 1) * m + j, (a + 1) * m + i][:, ::sg_]]
         F.append(np.c_[(nt - 1) * m + i, (nt - 1) * m + j, np.full(m, len(rows) * m)]); s.add(np.concatenate(P), np.concatenate(F), np.concatenate(uv), tuple(sz), w, (paint, (line - lo) / sz), key, **k); return Z
     def tube(s, A, B, rows, w, paint, key, front=(0, 0, 1), M=20, n=2., cap=.35, **k):
         """Along A to B. rows: (place 0..1, half width across, half depth, shift across, shift in depth[, squareness])."""

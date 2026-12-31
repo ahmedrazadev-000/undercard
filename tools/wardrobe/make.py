@@ -1,6 +1,6 @@
 """Puts an outfit together: cuts the garments, removes the body under them, paints, and writes mesh and pictures."""
 from gear import *; import cloth as K, json, struct, types
-TEX = "/home/claude/work/tex"; S = 1536
+import os; TEX = os.environ.get("TEX", "/home/claude/work/tex"); S = 1536
 def spread(a, m, n=26):
     a, have = a.copy(), (m > 0).astype(np.uint8); k = np.ones((5, 5), np.float32)
     for _ in range(n // 2): w = cv2.filter2D(have.astype(np.float32), -1, k); b = cv2.filter2D(a * have[..., None], -1, k) / np.maximum(w, 1e-6)[..., None]; new = (have == 0) & (w > 0); a[new] = b[new]; have[new] = 1

@@ -14,6 +14,7 @@ class Coat:
     def __init__(s, body, *skins, W): s.b = body; s.V = np.concatenate([m.P for m in skins]); s.N = np.concatenate([m.N for m in skins]); s.W = np.concatenate([m.W for m in skins]); s.t = cKDTree(s.V); s.parts = []; s.n = 0; s.r = np.random.default_rng(17)
     def row(s, p, n, w, d, ln, wide, lift, fall, kind=0, rows=7, heavy=.25, loose=1., gap=.012, stiff=0.):
         """One feather: from p, first along d with a lift off the skin, then bending down. Never inside the body."""
+        if s.b.__dict__.get("under") and s.b.under(p): return      # nothing grows through a coat
         t = np.linspace(0, 1, rows); st = ln / (rows - 1); Q = [p - n * .006]; dr = L2(d + n * lift)
         for i in range(1, rows): dn = L2(dr + np.array([0, -1, 0]) * fall * t[i] ** 1.2 + n * stiff * (1 - t[i])); q = Q[-1] + dn * st; _, j = s.t.query(q, k=3); h = ((q - s.V[j]) * s.N[j]).sum(1).mean(); g = gap * (.4 + t[i]); q = q + L2(s.N[j].mean(0)) * np.clip(g - h, 0, .10) * (np.linalg.norm(q - s.V[j[0]]) < .16); Q.append(q); dr = L2(q - Q[-2])
         Q = np.array(Q); T = L2(np.gradient(Q, axis=0)); side = L2(np.cross(T, n + .001)); tw = s.r.normal(0, .22) + s.r.normal(0, .25) * t; up = np.cross(side, T); side, up = side * np.cos(tw)[:, None] + up * np.sin(tw)[:, None], up * np.cos(tw)[:, None] - side * np.sin(tw)[:, None]; up = up * np.sign((up * n).sum(1).mean() + 1e-9); prof = np.interp(t, [0, .15, .5, 1], [.55, .95, 1, .92]) * wide / 2; P, N, U = [], [], []; u0 = kind * .25
