@@ -195,3 +195,7 @@ dl>div{display:flex;gap:14px;align-items:center;padding:4px 0}dt{min-width:74px}
 @media(prefers-reduced-motion:reduce){.tplate,.who4,.faceoff .pic{animation:none}.wall .face img,.wall .pane{transition:none}}
 .wfaces.odd .any{grid-column:span 2}@media(max-aspect-ratio:1/1){.wfaces.odd .any{grid-column:auto}}
 .side3d .names{max-height:76vh;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#59627a #0000;padding-right:6px}.side3d .names button{padding-block:clamp(1px,.42vh,7px)}@media(max-height:560px){.side3d .names{max-height:66vh}}
+.onway{position:fixed;left:50%;bottom:max(92px,13vh);translate:-50% 0;z-index:40;display:flex;align-items:center;gap:12px;margin:0;padding:10px 20px 10px 16px;background:rgba(7,11,18,.86);color:var(--paper);font:600 17px/1.2 var(--fb);pointer-events:none;white-space:nowrap}
+.onway i{width:18px;height:18px;border-radius:50%;border:3px solid rgba(233,243,251,.25);border-top-color:var(--rust);animation:onwayturn .8s linear infinite}
+@keyframes onwayturn{to{rotate:360deg}}
+.choose .keys p.now{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--paper);opacity:1}.choose .keys p.now i{width:16px;height:16px;border-radius:50%;border:3px solid rgba(233,243,251,.25);border-top-color:var(--rust);animation:onwayturn .8s linear infinite}
