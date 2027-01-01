@@ -8,7 +8,7 @@ P = {
  'desert': dict(kind='desert', sky='belfast_sunset_puresky_2k', gain=.62, az=-135, haze=8500, sat=1.5, tint=(1.5,.95,.55), sun=(3.6,1.9,.85), amb=(.52,.37,.31), sy=.17, eye=2.5),
  'forest': dict(kind='forest', sky='table_mountain_2_4k', gain=.7, az=-62, haze=1100, sat=.9, sun=(4.5,3.8,2.6), amb=(.6,.75,.8), sy=.45, eye=2.5),
  'volcano': dict(kind='volcano', sky='belfast_sunset_puresky_2k', gain=.17, az=-108, haze=14000, sat=.75, tint=(1.5,.62,.42), sun=(1.7,.62,.30), amb=(.55,.24,.19), sy=.30, eye=2.5, hazek=.42),
- 'lahore': dict(kind='none', sky='belfast_sunset_puresky_2k', gain=.20, az=-150, sat=1.5, tint=(1.30,.78,.88)),
+ 'lahore': dict(kind='none', sky='belfast_sunset_puresky_2k', gain=.150, az=-48, sat=1.0, tint=(1.10,.97,.96)),
  'newyork': dict(kind='none', sky='kloppenheim_06_puresky_2k', gain=.034, az=60, sat=.6, tint=(1.0,.86,.92)),
 }
 def enc(x): x = np.clip(x, 0, None); return np.sqrt(x / (1 + x))

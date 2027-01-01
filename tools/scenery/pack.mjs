@@ -2,7 +2,7 @@
  *  node tools/scenery/pack.mjs <folder with the originals> [kit…]   → public/scenery/<kit>.glb */
 import { NodeIO, Document } from '@gltf-transform/core'; import { ALL_EXTENSIONS, EXTTextureWebP, EXTMeshoptCompression } from '@gltf-transform/extensions'; import { mergeDocuments, weld, dedup, prune, simplifyPrimitive, reorder, quantize, unpartition } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'; import sharp from 'sharp'; import fs from 'fs';
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready; const SRC = process.argv[2], only = process.argv.slice(3), io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-const S = SRC + '/Solarcemir_Super-Smash-Ottawa/game/assets/ph', G = SRC + '/Geadas11_Claude_steam_game/assets/3d/models', X = SRC + '/dxu_wobble-fx/realistic-water/docs/assets', m = n => `${S}/models/${n}/${n}_1k.gltf`, t = n => `${S}/trees/${n}.glb`;
+const S = SRC + '/Solarcemir_Super-Smash-Ottawa/game/assets/ph', G = process.env.PH ?? SRC + '/Geadas11_Claude_steam_game/assets/3d/models', X = SRC + '/dxu_wobble-fx/realistic-water/docs/assets', m = n => `${S}/models/${n}/${n}_1k.gltf`, t = n => `${S}/trees/${n}.glb`;
 // [file, node name (part of it), name in the kit, triangles to keep, scale]
 const KITS = {
   fir: { size: 1024, nsize: 512, parts: [[t('fir_tree_01_a_near'), '', 'fir_a', 15000], [t('fir_tree_01_b_near'), '', 'fir_b', 14000], [t('fir_tree_01_c_near'), '', 'fir_c', 12000], [t('fir_tree_01_a_far'), '', 'fir_a_far', 9e9], [t('fir_tree_01_b_far'), '', 'fir_b_far', 9e9], [t('fir_tree_01_c_far'), '', 'fir_c_far', 9e9]] },
@@ -13,6 +13,7 @@ const KITS = {
   moss: { size: 1024, nsize: 1024, parts: [1, 2, 3, 4, 5, 6].map(i => [m('rock_moss_set_01'), 'rock0' + i, 'moss_' + i, 1500]) },
   rock: { size: 1024, nsize: 1024, parts: [...['07', '08', '09', '10', '11', '12'].map((i, k) => [m('rock_moss_set_02'), 'rock' + i, 'rock_' + (k + 1), 1300]), [m('rock_07'), '', 'pebble_1', 260], [m('stone_01'), '', 'pebble_2', 260], [m('rock_09'), '', 'pebble_3', 200]] },
   broad: { size: 1024, nsize: 512, parts: [[t('tree_small_02_main_near'), '', 'broad_a', 26000], [t('tree_small_02_main_far'), '', 'broad_a_far', 9e9]] },
+  street: { size: 512, nsize: 512, parts: [[`${G}/exterior_aircon_unit/exterior_aircon_unit.gltf`, 'rusted', 'ac', 900], [`${G}/street_lamp_01/street_lamp_01.gltf`, '', 'lamp', 1500], [`${G}/plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf`, '', 'chair', 1000], [`${G}/planter_pot_clay/planter_pot_clay.gltf`, '', 'planter', 420], [`${G}/plastic_crate_01/plastic_crate_01.gltf`, '', 'basket', 900], [`${G}/old_tyre/old_tyre.gltf`, '', 'tyre', 420], [`${G}/brass_pot_01/brass_pot_01.gltf`, '', 'brass', 600], [`${G}/utility_box_01/utility_box_01.gltf`, '', 'meter', 700], [`${G}/wooden_stool_01/wooden_stool_01.gltf`, '', 'stool', 600]] },
   coast: { size: 1024, nsize: 1024, parts: [[`${G}/coast_rocks_01/coast_rocks_01.glb`, '', 'coast', 14000]] },
 };
 for (const [kit, K] of Object.entries(KITS)) {
