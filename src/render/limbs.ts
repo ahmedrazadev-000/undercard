@@ -1,0 +1,23 @@
+import * as T from 'three';
+/** Muscles roll, they do not wring. The skeleton has one bone for the forearm and one for the upper arm, so a turned fist would twist the whole forearm at the elbow and a turned arm the whole shoulder. Here each arm gets three helpers: one leaves the shoulder behind when the arm rolls, two let the forearm follow the hand little by little. The skin is shared out between them once, when a body is first used. */
+interface Twist { from: T.Bone; bone: T.Bone; rest: T.Quaternion; axis: T.Vector3; k: number; /** The helper sits on the same bone it takes the turn from. */ own: boolean }
+const Q = new T.Quaternion(), I = new T.Quaternion(), strip = (n: string) => n.replace('Bip01_', '');
+/** Only the turn about an axis, and only a part of it. */
+function part(q: T.Quaternion, ax: T.Vector3, k: number, out: T.Quaternion) { const d = q.x * ax.x + q.y * ax.y + q.z * ax.z; let a = 2 * Math.atan2(d, q.w); if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; return out.setFromAxisAngle(ax, a * k); }
+export class Limbs {
+  private list: Twist[] = [];
+  constructor(model: T.Object3D, private rest: (b: T.Bone) => T.Quaternion) {
+    const by: Record<string, T.Bone> = {}; model.traverse(o => { if ((o as T.Bone).isBone) by[strip(o.name)] = o as T.Bone; }); const meshes: T.SkinnedMesh[] = []; model.traverse(o => { if ((o as T.SkinnedMesh).isSkinnedMesh) meshes.push(o as T.SkinnedMesh); }); const add = (on: T.Bone, name: string, from: T.Bone, axis: T.Vector3, k: number, own: boolean) => { const b = new T.Bone(); b.name = 'Bip01_' + name; on.add(b); this.list.push({ from, bone: b, rest: this.rest(from).clone(), axis, k, own }); return b; }; const sets: [T.Bone, T.Bone, T.Bone[]][] = [];
+    for (const s of ['L_', 'R_']) { const U = by[s + 'UpperArm'], F = by[s + 'Forearm'], H = by[s + 'Hand']; if (!U || !F || !H) continue; const au = F.position.clone().normalize(), af = H.position.clone().normalize(); sets.push([U, F, [add(U, s + 'UpperArmTw', U, au, -.72, true)]], [F, H, [add(F, s + 'ForearmTw1', H, af, .50, false), add(F, s + 'ForearmTw2', H, af, .92, false)]]); }
+    for (const m of meshes) share(m, sets);
+  }
+  /** Call when the bones stand as they will be drawn. */
+  step() { for (const t of this.list) { if (t.own) /* in the bone's own frame: what it turned about its own length since rest */ Q.copy(I.copy(t.rest).invert()).multiply(t.from.quaternion); else Q.copy(t.from.quaternion).multiply(I.copy(t.rest).invert()); part(Q, t.axis, t.k, t.bone.quaternion); } }
+}
+function share(m: T.SkinnedMesh, sets: [T.Bone, T.Bone, T.Bone[]][]) {
+  const S = m.skeleton, B = [...S.bones], V = S.boneInverses.map(x => x.clone()), add: { a: number; c: T.Vector3; d: T.Vector3; L: number; to: number[] }[] = []; for (const [on, next, tw] of sets) { const a = B.indexOf(on), n = B.indexOf(next); if (a < 0) continue; const A = new T.Vector3().setFromMatrixPosition(V[a].clone().invert()), E = n >= 0 ? new T.Vector3().setFromMatrixPosition(V[n].clone().invert()) : A.clone().add(next.position.clone().transformDirection(V[a].clone().invert()).multiplyScalar(next.position.length())), d = E.sub(A), L = d.length(), to: number[] = []; for (const b of tw) { to.push(B.length); B.push(b); V.push(V[a].clone()); } add.push({ a, c: A, d: d.normalize(), L, to }); } if (!add.length) return;
+  m.skeleton = new T.Skeleton(B, V); const g = m.geometry; if (g.userData.limbs) return; g.userData.limbs = true; const p = g.getAttribute('position'), si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight'), n = p.count, J = new (B.length > 255 ? Uint16Array : Uint8Array)(n * 4), W = new Uint16Array(n * 4), P = new T.Vector3(), w: [number, number][] = [];
+  for (let i = 0; i < n; i++) { w.length = 0; for (let k = 0; k < 4; k++) { const j = si.getComponent(i, k), x = sw.getComponent(i, k); if (x <= 0) continue; const s = add.find(q => q.a === j); if (!s) { w.push([j, x]); continue; } P.fromBufferAttribute(p, i).applyMatrix4(m.bindMatrix).sub(s.c); const t = Math.max(0, Math.min(1, P.dot(s.d) / s.L)); if (s.to.length === 1) { const u = 1 - Math.max(0, Math.min(1, (t - .12) / .60)), e = u * u * (3 - 2 * u); w.push([j, x * (1 - e)], [s.to[0], x * e]); } else if (t < .5) w.push([j, x * (1 - 2 * t)], [s.to[0], x * 2 * t]); else w.push([s.to[0], x * (2 - 2 * t)], [s.to[1], x * (2 * t - 1)]); }
+    w.sort((a, b) => b[1] - a[1]); let sum = 0; for (let k = 0; k < Math.min(4, w.length); k++) sum += w[k][1]; for (let k = 0; k < 4; k++) { J[i * 4 + k] = w[k]?.[0] ?? 0; W[i * 4 + k] = w[k] ? Math.round(w[k][1] / (sum || 1) * 65535) : 0; } }
+  g.setAttribute('skinIndex', new T.BufferAttribute(J, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W, 4, true));
+}
