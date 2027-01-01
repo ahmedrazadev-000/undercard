@@ -64,6 +64,8 @@ export class GameAudio {
     const c = this.ctx, s = (this.a.json[set]?.clips as Slice[] | undefined)?.[i]; if (!c || !this.buf[set] || !s) { this.onLine?.(who, text, 1.1 + text.length * .055); return 0; } if (this.speaking) { if (prio < this.floor!.prio) return 0; this.hush1(this.floor!, c.currentTime); } return this.voice(slot, who, `${set}#${i}`, prio, pan, delay, set, s, text, this.a.json[set]?.lip?.[i]);
   }
   /** Forget the recordings of chapters that are over: decoded speech takes a lot of memory. */
+  /** Unpacked voices take far more room than the files. The last few fighters keep theirs, the others are unpacked again when they come back. */
+  private spoke: string[] = []; voices(...ids: string[]) { for (const id of ids) { this.spoke = this.spoke.filter(x => x !== id); this.spoke.push(id); void this.add('voice_' + id); } for (const id of this.spoke.splice(0, Math.max(0, this.spoke.length - 6))) delete this.buf['voice_' + id]; for (const k of Object.keys(this.buf)) if (k.startsWith('voice_') && k !== 'voice_announcer' && !this.spoke.includes(k.slice(6)) && Object.keys(this.buf).filter(x => x.startsWith('voice_')).length > 9) delete this.buf[k]; }
   keepOnly(set: string) { for (const k of Object.keys(this.buf)) if (k.startsWith('story_') && k !== set) delete this.buf[k]; }
   /** Longest version of a line, so a scene can leave enough time for it. */
   lengthOf(who: string, ev: string) { return Math.max(0, ...((this.a.json['voice_' + who]?.[ev] as Slice[] | undefined) ?? []).map(s => s[1])); }
