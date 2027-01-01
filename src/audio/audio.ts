@@ -69,7 +69,7 @@ export class GameAudio {
   keepOnly(set: string) { for (const k of Object.keys(this.buf)) if (k.startsWith('story_') && k !== set) delete this.buf[k]; }
   /** Longest version of a line, so a scene can leave enough time for it. */
   lengthOf(who: string, ev: string) { return Math.max(0, ...((this.a.json['voice_' + who]?.[ev] as Slice[] | undefined) ?? []).map(s => s[1])); }
-  private hush1(f: Speech, now: number) { this.mouths[f.slot] = null; f.gain.gain.setTargetAtTime(0, now, .035); try { f.src.stop(now + .2); } catch { /* ended */ } const r = this.spoken[this.spoken.length - 1]; if (r) { r.to = now + .1; r.cut = true; } this.floor = null; }
+  private hush1(f: Speech, now: number) { this.mouths[f.slot] = null; f.gain.gain.setTargetAtTime(0, now, .035); try { f.src.stop(now + .2); } catch { /* ended */ } const r = this.spoken[this.spoken.length - 1]; if (r) { /* the last breath of a line is not a line cut short */ r.cut = r.to - now > .12; r.to = now + .1; } this.floor = null; this.onLine?.('', '', 0); }
   /** The announcer's big moments: round, Ready, Fight, You win. They belong to one frame of the fight, so they never wait in line: whoever is talking stops, and the same call cannot start twice at once. Returns how long it lasts. */
   call(ev: string, delay = 0): number { const c = this.ctx; if (!c) return 0; const now = c.currentTime; if (this.called && this.called.ev === ev && now < this.called.to) return 0; this.queue = null; if (this.floor && this.floor.to > now && this.floor.slot !== 2) this.hush1(this.floor, now); const d = this.speak(2, 'announcer', ev, 9, 0, delay); this.called = { ev, to: now + Math.min(d, .9) }; return d; } private called: { ev: string; to: number } | null = null;
   private speak(slot: 0 | 1 | 2, who: string, ev: string, prio: number, pan: number, delay: number): number {
@@ -78,13 +78,14 @@ export class GameAudio {
   private voice(slot: 0 | 1 | 2, who: string, ev: string, prio: number, pan: number, delay: number, file: string, s: Slice, text?: string, track?: string): number {
     const c = this.ctx!, now = c.currentTime + delay, n = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); n.buffer = this.buf[file]; p.pan.value = pan * .4; n.connect(g).connect(p).connect(this.an[slot]); n.start(now, s[0], s[1]);
     const k = this.cry[slot]; if (k && k.to > now) { try { k.src.stop(now + .04); } catch { /* ended */ } } this.floor = { slot, who, ev, prio, pan, from: now, to: now + s[1], src: n, gain: g }; this.spoken.push({ who, ev, prio, from: now, to: now + s[1] }); if (this.spoken.length > 200) this.spoken.shift(); this.note(`${who}:${ev}`); this.mouth(slot, ev, track, now, s[1], 1, !!text && /!\s*$/.test(text));
-    if (text) this.onLine?.(who, text, delay + s[1]); return delay + s[1];
+    if (text) { const rec = this.spoken[this.spoken.length - 1], show = () => { if (!rec.cut) this.onLine?.(who, text, s[1]); }; /* the words come with the voice, not before it */ if (delay > .06) setTimeout(show, delay * 1000); else show(); } return delay + s[1];
   }
   private shout(slot: 0 | 1 | 2, who: string, ev: string, prio: number, pan: number, delay: number): number {
     const c = this.ctx!, now = c.currentTime, f = this.floor && this.floor.to > now ? this.floor : null; if (f?.slot === slot) { if (ev === 'fall' && f.prio < 9) this.hush1(f, now); else return 0; } const k = this.cry[slot]; if (k && k.to > now && prio <= k.prio) return 0; const own = this.pick('voice_' + who, ev), hit = own ?? (ELSE[ev] ? this.pick('voice_' + who, ELSE[ev]) : null); if (!hit) return 0; const s = hit[0], rate = .97 + Math.random() * .06; try { k?.src.stop(now + .03); } catch { /* ended */ }
     const n = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); n.buffer = this.buf['voice_' + who]; n.playbackRate.value = rate; g.gain.value = f ? .50 : .76; p.pan.value = pan * .5; n.connect(g).connect(p).connect(this.an[slot]); n.start(now + delay, s[0], s[1]); this.cry[slot] = { src: n, to: now + delay + s[1], prio }; this.note(`${who}:${ev}`); this.mouth(slot, ev, this.a.json['voice_' + who]?.lip?.[own ? ev : ELSE[ev]]?.[hit[1]], now + delay, s[1], rate, true); return s[1];
   }
   /** Is someone in the middle of a line? */
+  /** Is someone speaking, or waiting for their turn? */ get talking() { return this.speaking || (!!this.queue && !!this.ctx && this.queue.until > this.ctx.currentTime); }
   get speaking() { return !!this.ctx && !!this.floor && this.floor.to > this.ctx.currentTime; }
   /** Drops whatever is being said and whatever was waiting. Used when a scene is skipped. */
   silence() { this.queue = null; if (this.ctx && this.speaking) this.hush1(this.floor!, this.ctx.currentTime); }

@@ -63,12 +63,13 @@ export class Talk {
   }
 
   // ---------- during the fight ----------
-  private mid: Line[] = []; private wait = 0; private since = 0;
-  arm(lines: Line[], set: string) { this.mid = [...lines]; this.set = set; this.wait = 0; this.since = 0; }
+  private mid: Line[] = []; private cur: { L: Line; rec?: { cut?: boolean } } | null = null; private wait = 0; private since = 0;
+  arm(lines: Line[], set: string) { this.mid = [...lines]; this.cur = null; this.set = set; this.wait = 0; this.since = 0; }
   /** Old business comes up while they fight, but only in a quiet moment, never over another voice and never from someone being hit. */
   chatter(dt: number) {
+    /* a power or the bell broke in on somebody: they say it again when it is quiet */ if (this.cur && this.e.sim?.phase === 'fight' && !this.e.audio.speaking) { if (this.cur.rec?.cut) this.mid.unshift(this.cur.L); this.cur = null; }
     const s = this.e.sim, L = this.mid[0]; if (!s || !L || s.phase !== 'fight') return; this.since += dt; const p = L.w === s.defs[0].id ? 0 : 1, first = this.mid.length > 1, hurt = Math.min(s.a[0].hp / s.defs[0].health, s.a[1].hp / s.defs[1].health), now = first ? (this.since > 5 && hurt < .72) || this.since > 22 : true; this.wait = now && !this.e.audio.speaking ? this.wait + dt : 0;
-    if (this.wait < (first ? .15 : .45) || ['hitstun', 'down', 'ko', 'air', 'thrown', 'frozen'].includes(s.a[p].st) || s.a[p].hp <= 0) return; this.mid.shift(); this.wait = 0; this.e.audio.clip(p, this.set, L.v, L.w, L.t, 6, p ? .3 : -.3, 0);
+    if (this.wait < (first ? .15 : .45) || ['hitstun', 'down', 'ko', 'air', 'thrown', 'frozen'].includes(s.a[p].st) || s.a[p].hp <= 0) return; this.mid.shift(); this.wait = 0; const sec = this.e.audio.clip(p, this.set, L.v, L.w, L.t, 6, p ? .3 : -.3, 0); this.cur = sec ? { L, rec: this.e.audio.spoken[this.e.audio.spoken.length - 1] } : null;
   }
 }
 /** The lines of each part of a tale, ready to play. */
