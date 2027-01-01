@@ -29,7 +29,7 @@ export class Cloth {
 const M = new Float32Array(16); M[15] = 1;
 /** Bone times its rest pose, stored as three rows. */
 function put(D: Float32Array, at: number, a: ArrayLike<number>, b: ArrayLike<number>) { for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) D[at + r * 4 + c] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + (c === 3 ? a[12 + r] : 0); }
-export const CLOTH_PARS = `attribute vec2 uv1;uniform sampler2D uLag;uniform float uLagN;uniform float uBreeze;uniform float uTime;
+export const CLOTH_PARS = (sewn: boolean) => `${sewn ? 'attribute vec4 aOut;' : ''}attribute vec2 uv1;uniform sampler2D uLag;uniform float uLagN;uniform float uBreeze;uniform float uTime;
 vec3 lagAt(float i,float row,vec4 p){int x=int(i)*3,y=int(row);return vec3(dot(texelFetch(uLag,ivec2(x,y),0),p),dot(texelFetch(uLag,ivec2(x+1,y),0),p),dot(texelFetch(uLag,ivec2(x+2,y),0),p));}`;
 /** After skinning: the point moves towards its shadow, never into the body, never further than its cloth allows. */
 export const CLOTH_MOVE = (sewn: boolean) => `
@@ -38,6 +38,6 @@ if(uv1.x>.004){float lw=uv1.x,hv=clamp(uv1.y,0.,1.);vec4 p0=bindMatrix*vec4(tran
 if(hv<.98){a+=lagAt(skinIndex.x,0.,p0)*skinWeight.x;a+=lagAt(skinIndex.y,0.,p0)*skinWeight.y;a+=lagAt(skinIndex.z,0.,p0)*skinWeight.z;a+=lagAt(skinIndex.w,0.,p0)*skinWeight.w;}
 if(hv>.02){b+=lagAt(skinIndex.x,1.,p0)*skinWeight.x;b+=lagAt(skinIndex.y,1.,p0)*skinWeight.y;b+=lagAt(skinIndex.z,1.,p0)*skinWeight.z;b+=lagAt(skinIndex.w,1.,p0)*skinWeight.w;}
 vec3 L=(bindMatrixInverse*vec4(hv<.02?a:hv>.98?b:mix(a,b,hv),1.)).xyz-transformed;float far=${sewn ? 'mix(.060,.032,hv)*lw' : 'mix(.58,.30,hv)*min(1.,lw)'};
-vec3 on=normalize(objectNormal);vec3 g=L*${sewn ? 'lw*1.1' : 'min(1.7,lw*1.7)'};float ip=dot(g,on)*${sewn ? '1.' : 'side0'};if(ip<0.)g-=on*${sewn ? '1.' : 'side0'}*ip*.88;
+vec3 on=normalize(${sewn ? '(skinMatrix*vec4(aOut.xyz,0.)).xyz' : 'objectNormal'});vec3 g=L*${sewn ? 'lw*1.1' : 'min(1.7,lw*1.7)'};float ip=dot(g,on)*${sewn ? '1.' : 'side0'};if(ip<0.)g-=on*${sewn ? '1.' : 'side0'}*ip*.88;
 float l=length(g);g*=l>1e-5?far*(1.-exp(-l/far))/l:0.;${sewn ? '' : 'g+=on*side0*lw*.008*uBreeze*(1.+sin(uTime*2.3+position.x*9.+position.y*5.));'}transformed+=g;}
 #endif`;

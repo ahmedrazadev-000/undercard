@@ -1,0 +1,21 @@
+"""The chest piece of the head model takes over the body's colour and shine along the cut, and lets go of it over a few centimetres, so a bare chest shows no line. First: node tools/wardrobe/bib_dump.mjs <fighter ...> (writes to /tmp/sk). usage: bib.py <dir with id_head*.png, id_body*.png> <fighter ...>"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from body import *; from scipy.spatial import cKDTree
+D = sys.argv[1]
+for who in sys.argv[2:]:
+    import json; (hP, hUV, hF), (P, UV, F) = [[np.array(z["P"]).reshape(-1, 3), np.array(z["U"]).reshape(-1, 2), np.array(z["F"]).reshape(-1, 3)] for z in (json.load(open(f"{D}/{who}_{k}.json")) for k in ("head", "body"))]
+    _, r = np.unique(np.round(hP * 20000).astype(np.int64), axis=0, return_inverse=True); r = r.ravel(); e = np.sort(r[hF][:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1); u, c = np.unique(e, axis=0, return_counts=True); first = np.zeros(r.max() + 1, int); first[r] = np.arange(len(r)); E = first[u[c == 1]]
+    bt = cKDTree(P); E = E[(bt.query(hP[E[:, 0]])[0] < .012) & (bt.query(hP[E[:, 1]])[0] < .012)]; seam = np.concatenate([hP[E[:, 0]] * (1 - t) + hP[E[:, 1]] * t for t in np.linspace(0, 1, 9)[:-1]]); print(who, "seam points", len(seam))
+    def texels(P_, UV_, F_, S): q, m = raster(UV_, P_, F_, S); i = np.argwhere(np.asarray(m) > 0); return i, q[i[:, 0], i[:, 1]]
+    for k in ("", "_orm", "_n"):
+        h = cv2.imread(f"{D}/{who}_head{k}.png").astype(np.float32); b = cv2.imread(f"{D}/{who}_body{k}.png").astype(np.float32); near = seam.min(0) - .09, seam.max(0) + .09
+        hf = hF[((hP[hF].mean(1) > near[0]) & (hP[hF].mean(1) < near[1])).all(1)]; bf = F[((P[F].mean(1) > near[0]) & (P[F].mean(1) < near[1])).all(1)]; hi, hq = texels(hP, hUV, hf, h.shape[0]); bi, bq = texels(P, UV, bf, b.shape[0]); ht = cKDTree(hq); seen = cKDTree(seam).query(hq[ht.query(bq)[1]])[0] < .0016; bi, bq = bi[seen], bq[seen]; bt2 = cKDTree(bq)      # the body goes on a little way under the chest piece, in plain paint: only what shows is measured
+        if k == "":                                                            # the body was left in one plain darker tone all round the cut: give that ring the tone of the skin beyond it
+            sd = cKDTree(seam).query(bq)[0]; far = (sd > .034) & (sd < .060); tr = cKDTree(bq[far][::7]); vals = cv2.GaussianBlur(b, (0, 0), 5)[bi[far][::7, 0], bi[far][::7, 1]]; ring = sd < .040; d3, j3 = tr.query(bq[ring], k=60); w3 = 1 / (d3 + .004) ** 3; want = (vals[j3] * w3[..., None]).sum(1) / w3.sum(1)[:, None]; i3 = bi[ring]; cur = cv2.GaussianBlur(b, (0, 0), 7)[i3[:, 0], i3[:, 1]]; f3 = (1 - sm(sd[ring], .020, .040))[:, None]; b[i3[:, 0], i3[:, 1]] += (want - cur) * f3; cv2.imwrite(f"{D}/{who}_body_new.png", np.clip(b, 0, 255).astype(np.uint8))
+        def mean(t, idx, im, R): dd, j = t.query(seam, k=24, distance_upper_bound=R); ok = np.isfinite(dd); j = np.where(ok, j, 0); v = im[idx[j, 0], idx[j, 1]]; return (v * ok[..., None]).sum(1) / np.maximum(ok.sum(1), 1)[:, None], ok.sum(1) > 3
+        Hs, a = mean(ht, hi, h, .006); Bs, o = mean(bt2, bi, b, .014); ok = a & o; diff = (Bs - Hs)[ok]; st = cKDTree(seam[ok]); dd, j = st.query(hq, k=40)
+        if k == "_n":                                                          # both maps lie flat right at the cut: the two sides are turned differently on their sheets
+            f = (1 - sm(dd[:, 0], .0, .03))[:, None]; h[hi[:, 0], hi[:, 1]] = h[hi[:, 0], hi[:, 1]] * (1 - f) + np.array([255, 128, 128.]) * f
+        else:
+            w = 1 / (dd + .002) ** 2.5; fix = (diff[j] * w[..., None]).sum(1) / w.sum(1)[:, None]; f = (1 - sm(dd[:, 0], .0, .085))[:, None]; h[hi[:, 0], hi[:, 1]] += fix * f; print(k or "colour", "used", int(ok.sum()), "mean step across the cut", np.abs(diff).mean(0).round(1))
+        m = np.zeros(h.shape[:2], np.uint8); m[hi[:, 0], hi[:, 1]] = 1; g = cv2.dilate(m, np.ones((17, 17))) - m; big = cv2.GaussianBlur(h * m[..., None], (0, 0), 5); ww = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 5); full, mf = raster(hUV, hUV, hF, h.shape[0]); g = (g > 0) & ~(np.asarray(mf) > 0); h[g] = (big / np.maximum(ww, 1e-4)[..., None])[g]
+        cv2.imwrite(f"{D}/{who}_head{k}_new.png", np.clip(h, 0, 255).astype(np.uint8))
