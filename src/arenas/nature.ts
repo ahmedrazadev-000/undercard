@@ -69,7 +69,7 @@ const noise = (x: number, z: number) => Math.sin(x * .21 + 1.3) * Math.cos(z * .
 
 /** A clearing in an old fir forest, sun coming through the branches. */
 export class Forest extends Outdoor {
-  mood: Mood = { key: [0xffecc8, 2.7], rim: [0xffdc96, 2.2], hemi: [0x9fb49a, 0x3a3420, .62], fog: [0x98a088, .0135], exposure: 1.06, env: .8, fill: [0xf2f4e0, .75], own: true };
+  mood: Mood = { air: { thick: .017, thin: .17, beam: 2.0, shade: 0x46543e }, lift: [.002, .007, .002], gain: [1.02, 1.01, .96], sat: .98, sun: [28, 47], key: [0xffecc8, 2.7], rim: [0xffdc96, 2.2], hemi: [0x9fb49a, 0x3a3420, .62], fog: [0x98a088, .0135], exposure: 1.06, env: .8, fill: [0xf2f4e0, .75], own: true };
   constructor(a: Assets, q: Quality) {
     super(a); this.prop = 'crate'; this.ambient = [.12, .135, .10]; const low = q === 'low', mid = q === 'medium', H = (x: number, z: number, r: number) => smooth(r, 12, 26) * (.7 + noise(x, z) * .8); this.gust.value = .9; this.heaven('forest', [.42, .45, -.79]);
     this.ground(q, 110, H, { a: 'g_dirt', b: 'g_litter', ta: 3.2, tb: 3.6, ca: [.80, .80, .74], cb: [.60, .66, .50], where: 'smoothstep(2.2,7.6,r+m*4.-1.6)*1.1+smoothstep(.48,.66,m)*.8', earth: [.085, .058, .036], ring: [.30, .24, .17], worn: [1.12, 1.05, .96], bump: 1.15 });
@@ -87,7 +87,7 @@ export class Forest extends Outdoor {
 }
 /** Broken columns in open sand, the sun almost on the horizon. */
 export class Desert extends Outdoor {
-  mood: Mood = { key: [0xffe4c0, 2.9], rim: [0xffb880, 1.8], hemi: [0xbfb0ac, 0x87674c, .75], fog: [0xc8a684, .0062], exposure: 1.06, env: .75, fill: [0xffeed8, .7], own: true, glow: .45 };
+  mood: Mood = { air: { thick: .013, thin: .22, beam: 1.1, shade: 0x8a6c50 }, lift: [.008, .003, 0], gain: [1.02, 1, .97], sat: .94, sun: [200, 27], key: [0xffe4c0, 2.9], rim: [0xffb880, 1.8], hemi: [0xbfb0ac, 0x87674c, .75], fog: [0xc8a684, .0062], exposure: 1.06, env: .75, fill: [0xffeed8, .7], own: true, glow: .45 };
   constructor(a: Assets, q: Quality) {
     super(a); const low = q === 'low'; this.ambient = [.19, .14, .10]; this.gust.value = 1.2; this.heaven('desert', [-.70, .17, -.69], 1, .58);
     // dunes: a long gentle side towards the wind, a steep one away from it, and a sharp crest between
@@ -104,7 +104,7 @@ export class Desert extends Outdoor {
 }
 /** A mountain shrine above the clouds, first light on the peaks. */
 export class Snow extends Outdoor {
-  mood: Mood = { key: [0xfff0dc, 2.2], rim: [0x9fc8ff, 2.0], hemi: [0xa8c0e2, 0x6a7890, .50], fog: [0x9fb4d0, .0052], exposure: .92, env: .55, fill: [0xe8f0ff, .7], own: true };
+  mood: Mood = { air: { thick: .016, thin: .20, beam: .8, shade: 0x8494ac }, lift: [0, .003, .010], gain: [.99, 1, 1.03], sat: .97, sun: [10, 31], key: [0xfff0dc, 2.2], rim: [0x9fc8ff, 2.0], hemi: [0xa8c0e2, 0x6a7890, .50], fog: [0x9fb4d0, .0052], exposure: .92, env: .55, fill: [0xe8f0ff, .7], own: true };
   constructor(a: Assets, q: Quality) {
     super(a); const low = q === 'low'; this.prop = 'crate'; this.ambient = [.17, .20, .26]; this.gust.value = 1.1; const H = (x: number, z: number, r: number) => smooth(r, 12.5, 30) * (1 + noise(x * .8, z * .8) * 1.1) + smooth(r, 10.5, 14) * .22 * (1 + noise(x * 2, z * 2) * .6); this.heaven('snow', [.74, .34, -.58]);
     this.ground(q, 125, H, { a: 'g_snow', b: 'g_stony', ta: 2.9, tb: 3.1, ca: [.64, .67, .73], cb: [.42, .43, .47], where: 'smoothstep(5.6,2.6,r+m*3.2)*.56+smoothstep(.62,.80,m)*.35', earth: [.22, .22, .24], ring: [.42, .47, .55], worn: [.90, .92, .95], bump: 1.5, glint: .8 });
@@ -121,7 +121,7 @@ export class Snow extends Outdoor {
 }
 /** A slab of cooled rock in a lake of fire. Nobody comes here to watch. */
 export class Volcano extends Outdoor {
-  mood: Mood = { key: [0xffe8d2, 2.9], rim: [0xff8a4c, 2.0], hemi: [0x7a7074, 0x7a4630, .66], fog: [0x43292a, .0092], exposure: 1.10, env: .5, fill: [0xffdcc4, .95], own: true }; private lake: T.ShaderMaterial;
+  mood: Mood = { air: { thick: .011, thin: .26, beam: .8, shade: 0x5a2010 }, lift: [.010, .002, .002], gain: [1.02, .99, .97], sat: .92, sun: [345, 32], key: [0xffe8d2, 2.9], rim: [0xff8a4c, 2.0], hemi: [0x7a7074, 0x7a4630, .66], fog: [0x43292a, .0092], exposure: 1.10, env: .5, fill: [0xffdcc4, .95], own: true }; private lake: T.ShaderMaterial;
   constructor(a: Assets, q: Quality) {
     super(a); const low = q === 'low'; this.ambient = [.26, .12, .08]; this.gust.value = .8; const edge = (x: number, z: number, r: number) => { const an = Math.atan2(z, x); return -smooth(r, 13.0 + Math.sin(an * 5) * .9 + Math.sin(an * 11 + 1) * .5, 15.6) * 2.6 + smooth(r, 10, 13) * .16; }; this.heaven('volcano', [-.29, .3, -.9]);
     this.ground(q, 18, edge, { a: 'basalt', b: 'g_stony', ta: 4.6, tb: 3.2, ca: [1.25, 1.2, 1.2], cb: [.20, .165, .16], where: 'smoothstep(.46,.60,m)*1.05+smoothstep(5.4,2.2,r+m*2.)*.35', earth: [.045, .030, .026], ring: [.20, .12, .09], worn: [1.25, 1.18, 1.12], bump: 1.3, lava: true });
@@ -134,7 +134,7 @@ export class Volcano extends Outdoor {
 }
 /** White sand, palms and a warm sea in the middle of the day. */
 export class Beach extends Outdoor {
-  mood: Mood = { key: [0xfff3dc, 3.0], rim: [0xbfeaff, 1.6], hemi: [0xb0d8f4, 0xd8c096, .62], fog: [0x9cc6e4, .0032], exposure: .98, env: .62, fill: [0xffffff, .75], own: true };
+  mood: Mood = { air: { thick: .006, thin: .30, beam: .7, shade: 0x90a8b8 }, lift: [0, .002, .005], gain: [1.01, 1, .99], sat: 1, sun: [350, 46], key: [0xfff3dc, 3.0], rim: [0xbfeaff, 1.6], hemi: [0xb0d8f4, 0xd8c096, .62], fog: [0x9cc6e4, .0032], exposure: .98, env: .62, fill: [0xffffff, .75], own: true };
   constructor(a: Assets, q: Quality) {
     super(a); const low = q === 'low', mid = q === 'medium'; this.prop = 'crate'; this.ambient = [.24, .25, .24]; this.gust.value = 1.25; const shore = (x: number, z: number, r: number) => { const s = -z + Math.sin(x * .12) * 2; return -smooth(s, 13.5, 30) * 3.4 + smooth(-s, 8, 40) * smooth(r, 13, 30) * (2.4 + noise(x, z) * .9) + smooth(r, 10.5, 14) * .10 * noise(x * 2.2, z * 2.2); }; this.heaven('beach', [.37, .62, -.69]);
     this.ground(q, 120, shore, { a: 'g_fine', b: 'sand', ta: 2.7, tb: 3.6, ca: [2.15, 1.86, 1.50], cb: [1.15, 1.18, 1.22], where: 'smoothstep(.44,.60,m)*smoothstep(4.,8.,r)*.95', earth: [.42, .32, .20], ring: [.55, .44, .30], worn: [.95, .95, .96], bump: .8, wet: 'smoothstep(13.6,15.6,-p.y+sin(p.x*.12)*2.+m*1.2)*.9' });

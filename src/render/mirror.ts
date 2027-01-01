@@ -1,0 +1,24 @@
+import * as T from 'three';
+/** What a wet or polished floor shows: the real scene, seen from under the floor, with the fighters, the crowd, the lamps and every power in it. Only smooth places show it (puddles, ice, polish); rough ground keeps the soft light of the sky. The blur follows the roughness of the floor, and the amount follows the angle, because the picture goes through the same material as every other reflection. */
+export class Mirror {
+  u = { uMir: { value: null as T.Texture | null }, uMirM: { value: new T.Matrix4() }, uMirK: { value: 0 } }; private rt: T.WebGLRenderTarget | null = null; private eye = new T.PerspectiveCamera(); private plane = new T.Plane(); private clip = new T.Vector4(); private q = new T.Vector4(); private v = new T.Vector3(); private look = new T.Vector3(); private R = new T.Matrix4(); cost = 0;
+  /** Teach a floor to show it. `from`: at this roughness and above nothing is mirrored. */
+  on(m: T.MeshStandardMaterial, from = .42, peak = 1) {
+    if (m.userData.mirror) return; m.userData.mirror = true; const before = m.onBeforeCompile, key = m.customProgramCacheKey.call(m); m.customProgramCacheKey = () => key + 'mirror' + from + peak; m.onBeforeCompile = (s, r) => { before.call(m, s, r); Object.assign(s.uniforms, this.u);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vMir;uniform mat4 uMirM;').replace('#include <project_vertex>', '#include <project_vertex>\nvMir=uMirM*modelMatrix*vec4(transformed,1.);');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMir;uniform sampler2D uMir;uniform float uMirK;').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+#if defined(USE_ENVMAP)||defined(STANDARD)
+if(uMirK>0.&&vMir.w>0.){float mw=(1.-smoothstep(${(from * .45).toFixed(3)},${from.toFixed(3)},material.roughness))*uMirK*${peak.toFixed(2)};if(mw>.004){vec3 nw=inverseTransformDirection(normal,viewMatrix);vec2 mq=vMir.xy/vMir.w+nw.xz*vec2(.055,.09);vec2 ed=smoothstep(vec2(0.),vec2(.03),mq)*smoothstep(vec2(0.),vec2(.03),1.-mq);radiance=mix(radiance,min(textureLod(uMir,clamp(mq,0.,1.),material.roughness*9.).rgb,vec3(9.)),mw*ed.x*ed.y);}}
+#endif`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular=reflectedLight.directSpecular/(1.+max(max(reflectedLight.directSpecular.r,reflectedLight.directSpecular.g),reflectedLight.directSpecular.b)*.9);'); }; m.needsUpdate = true;
+  }
+  /** Draws what lies in the mirror. Call before the frame itself. `scale`: size against the screen. */
+  draw(r: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCamera, hide: T.Object3D[], w: number, h: number, scale = .5) {
+    const W = Math.max(2, Math.round(w * scale)), H = Math.max(2, Math.round(h * scale)); if (!this.rt) { this.rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }); this.u.uMir.value = this.rt.texture; } if (this.rt.width !== W || this.rt.height !== H) this.rt.setSize(W, H);
+    cam.updateMatrixWorld(); const e = this.eye, p = this.v.setFromMatrixPosition(cam.matrixWorld); if (p.y < .03) { this.u.uMirK.value = 0; return; } e.position.set(p.x, -p.y, p.z); this.R.extractRotation(cam.matrixWorld); this.look.set(0, 0, -1).applyMatrix4(this.R); e.up.set(0, 1, 0).applyMatrix4(this.R); e.up.y *= -1; e.lookAt(p.x + this.look.x, -(p.y + this.look.y), p.z + this.look.z); e.near = cam.near; e.far = cam.far; e.updateMatrixWorld(); e.projectionMatrix.copy(cam.projectionMatrix);
+    this.u.uMirM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(e.projectionMatrix).multiply(e.matrixWorldInverse);
+    // the near plane is laid into the floor, so nothing from below it gets into the picture
+    this.plane.set(new T.Vector3(0, 1, 0), -.004).applyMatrix4(e.matrixWorldInverse); const c = this.clip.set(this.plane.normal.x, this.plane.normal.y, this.plane.normal.z, this.plane.constant), P = e.projectionMatrix.elements, q = this.q; q.x = (Math.sign(c.x) + P[8]) / P[0]; q.y = (Math.sign(c.y) + P[9]) / P[5]; q.z = -1; q.w = (1 + P[10]) / P[14]; c.multiplyScalar(2 / c.dot(q)); P[2] = c.x; P[6] = c.y; P[10] = c.z + 1; P[14] = c.w; e.projectionMatrixInverse.copy(e.projectionMatrix).invert();
+    const was = hide.map(o => o.visible), auto = r.shadowMap.autoUpdate, tm = r.toneMapping, old = r.getRenderTarget(); hide.forEach(o => { o.visible = false; }); this.u.uMirK.value = 0; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); r.clear(); r.render(scene, e); r.setRenderTarget(old); r.toneMapping = tm; r.shadowMap.autoUpdate = auto; hide.forEach((o, i) => { o.visible = was[i]; }); this.u.uMirK.value = 1;
+  }
+  off() { this.u.uMirK.value = 0; } dispose() { this.rt?.dispose(); this.rt = null; this.u.uMir.value = null; this.u.uMirK.value = 0; }
+}

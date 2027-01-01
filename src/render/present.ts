@@ -22,7 +22,7 @@ vec3 mn=min(min(b,d),min(f,h)),mx=max(max(b,d),max(f,h));vec3 hm=mn/max(4.*mx,ve
 const CUBIC = `uniform mediump sampler2D t;uniform vec2 uIn,uQ;void main(){vec2 p=u*uIn,c=floor(p-.5)+.5,f=p-c;vec2 f2=f*f,f3=f2*f,w0=-.85*(f3-2.*f2+f),w1=1.15*f3-2.15*f2+1.,w3=-.85*(f2-f3),w2=1.-w0-w1-w3,w=w1+w2,m=(c+w2/w)*uQ,l=(c-1.)*uQ,r=(c+2.)*uQ;
 mediump vec3 C=textureLod(t,m,0.).rgb,A=textureLod(t,vec2(m.x,l.y),0.).rgb,B=textureLod(t,vec2(l.x,m.y),0.).rgb,D=textureLod(t,vec2(r.x,m.y),0.).rgb,E=textureLod(t,vec2(m.x,r.y),0.).rgb;float wa=w.x*w0.y,wb=w0.x*w.y,wc=w.x*w.y,wd=w3.x*w.y,we=w.x*w3.y;vec3 s=(A*wa+B*wb+C*wc+D*wd+E*we)/(wa+wb+wc+wd+we);s+=(s-(A+B+D+E)*.25)*.16;o=vec4(clamp(s,min(min(A,B),min(D,min(E,C)))-.03,max(max(A,B),max(D,max(E,C)))+.03),1.);}`;
 /** Tone curve, light bloom and colour grade in one step instead of four full-screen ones. */
-const FINISH = (grade: string) => `uniform sampler2D tDiffuse,tBloom;uniform float toneMappingExposure_,uBloom;uniform vec3 uTint;uniform float uCrit,uPulse,uT,uFade,uBars;uniform vec4 uHz[2];
+const FINISH = (grade: string) => `uniform sampler2D tDiffuse,tBloom;uniform float toneMappingExposure_,uBloom;uniform vec3 uTint,uLift,uGain;uniform float uCrit,uPulse,uT,uFade,uBars,uSat;uniform vec4 uHz[2];
 vec3 rrt(vec3 v){vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;return a/b;}
 vec3 aces(vec3 c){const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777)),O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));c*=toneMappingExposure_/.6;c=O*rrt(I*c);return clamp(c,0.,1.);}
 vec3 enc(vec3 c){return mix(pow(c,vec3(.41666))*1.055-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));}

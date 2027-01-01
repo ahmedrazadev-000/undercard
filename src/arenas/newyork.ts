@@ -2,7 +2,7 @@ import { CAST } from './casts'; import * as T from 'three'; import type { Assets
 const S = 13;
 /** A city roof on a clear night, the tar still shining from an earlier shower: water tower, lit skylight, steam vents, a painted sign and an invented skyline. */
 export class NewYorkRooftop extends ArenaBase {
-  mood: Mood = { key: [0xdde8ff, 2.9], rim: [0xffbe8a, 1.5], hemi: [0x5f7196, 0x33241f, .72], fog: [0x141a26, .0085], exposure: 1.30, env: 1.0, fill: [0xdfe6ff, 1.15], own: true };
+  mood: Mood = { air: { thick: .013, thin: .30, beam: .5, shade: 0x141d30 }, lift: [.002, .006, .016], gain: [.99, 1, 1.03], sat: 1.03, sun: [30, 50], key: [0xdde8ff, 2.9], rim: [0xffbe8a, 1.5], hemi: [0x5f7196, 0x33241f, .72], fog: [0x141a26, .0085], exposure: 1.30, env: 1.0, fill: [0xdfe6ff, 1.15], own: true };
    private fans: T.Object3D[] = []; private train!: T.Group; private sign!: T.MeshBasicMaterial; private neon: T.MeshBasicMaterial[] = []; private neonC: T.Color[] = []; private skyl!: T.MeshBasicMaterial; private beacon!: T.MeshBasicMaterial;
   constructor(a: Assets, q: Quality) {
     super(a); this.embers = false; this.prop = 'crate';
@@ -11,7 +11,7 @@ export class NewYorkRooftop extends ArenaBase {
     // roof: painted ring, then plain tar out to the parapet
     const fg = disc(8, q, (x, z) => [.5 + x / 16, .5 - z / 16]); this.floor = this.pbr('roof', q, 1, { color: 0xe2e6ee }); this.floor.envMapIntensity = 1.5; this.floor.normalScale.set(.8, .8);
     this.floor.onBeforeCompile = s => { s.uniforms.uFr = this.frost; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFr;float hq(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat fq=length(vMapUv-.5)*2.;float fr=uFr*smoothstep(uFr*1.25+.12,uFr*1.25-.2,fq+diffuseColor.g*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.47,.56),fr*.72);roughnessFactor=mix(roughnessFactor,.12,fr);\nif(uCn>0)crMark(vCp,diffuseColor.rgb,roughnessFactor);'); dig(s, this.craters, [.075, .075, .080], q !== 'low'); };
-    const f = new T.Mesh(fg, this.floor); f.receiveShadow = true; this.group.add(f);
+    this.wet = [M.roof]; const f = new T.Mesh(fg, this.floor); f.receiveShadow = true; this.group.add(f);
     const sh = new T.Shape(); sh.moveTo(-S, -S); sh.lineTo(S, -S); sh.lineTo(S, S); sh.lineTo(-S, S); sh.closePath(); const hole = new T.Path(); hole.absarc(0, 0, 8, 0, Math.PI * 2, true); sh.holes.push(hole); const og = new T.ShapeGeometry(sh, 48).rotateX(-Math.PI / 2), ou = og.attributes.uv, op = og.attributes.position; for (let i = 0; i < ou.count; i++) ou.setXY(i, (op.getX(i) + 8) / 9.7, (op.getZ(i) + 8) / 9.7); g.roof.push(og); M.roof.map!.repeat.set(1, 1);
     for (let k = 0; k < 4; k++) { const ry = k * Math.PI / 2, x = Math.sin(ry) * S, z = Math.cos(ry) * S; g.brick.push(box(2 * S + .4, 1.05, .4, x, .5, z, 2, ry)); g.stone.push(box(2 * S + .6, .12, .56, x, 1.08, z, 2, ry)); }
     // water tower

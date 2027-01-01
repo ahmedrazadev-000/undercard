@@ -2,7 +2,7 @@ import { CAST } from './casts'; import * as T from 'three'; import { mergeGeomet
 const S = 13, STREET = -12.4;
 /** Zaryab's roof in the walled city of Lahore, nine flights up, a little after sunset: older houses rise on two sides, their bay windows lit; to the north the street runs below, and past the roofs beyond it stands the great mosque. */
 export class LahoreRooftop extends ArenaBase {
-  mood: Mood = { key: [0xffdcb4, 2.75], rim: [0xffb878, 1.9], hemi: [0x8f9cc0, 0x6a5444, .78], fog: [0x4a3d46, .0062], exposure: 1.14, env: .62, fill: [0xbcc6ea, .85] };
+  mood: Mood = { air: { thick: .016, thin: .30, beam: .9, shade: 0x3a2c34 }, lift: [.006, .003, .012], gain: [1.03, 1, .96], sat: 1, sun: [355, 42], key: [0xffd6a6, 4.3], rim: [0xffb878, 1.9], hemi: [0x8f9cc0, 0x6a5444, .56], fog: [0x4a3d46, .0062], exposure: 1.12, env: .50, fill: [0xbcc6ea, .85] };
   private kites: T.Mesh[] = []; private kiteLine: { x: number; y: number; z: number; p: number }[] = []; private bulbs: T.MeshBasicMaterial; private flick: T.MeshBasicMaterial;
   constructor(a: Assets, q: Quality, /** Every lantern out but one. */ out = false) {
     super(a); const low = q === 'low', grime = this.tex('grime', q, 1), P = (n: string, rep = 1, x: T.MeshStandardMaterialParameters = {}, k = 1) => aged(this.pbr(n, q, rep, { vertexColors: true, envMapIntensity: .8, ...x }), grime, k); this.own.push(grime);

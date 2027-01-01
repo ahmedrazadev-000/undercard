@@ -7,7 +7,7 @@ const FIGHT = new Set(['battle', 'ny', 'rival', 'final']), ONCE = new Set(['vict
 /** Every file a piece of music needs. */
 export const filesOf = (s: string) => FIGHT.has(s) ? LAYERS.map(l => `${s}_${l}`) : s === 'none' ? [] : [s];
 /** Wordless sounds. They belong to the body, not to the conversation, so they never wait and never lower the music. */
-const CRY = new Set(['attack', 'heavy', 'hurtLight', 'hurt', 'hurtHeavy', 'hurtSpecial', 'down', 'rise', 'block', 'fall', 'power']), ELSE: Record<string, string> = { hurtLight: 'hurt', hurtSpecial: 'hurtHeavy', down: 'hurt', power: 'heavy' };
+const CRY = new Set(['attack', 'heavy', 'hurtLight', 'hurt', 'hurtHeavy', 'hurtSpecial', 'down', 'rise', 'block', 'fall', 'power', 'hurtBody', 'shock', 'burn', 'freeze', 'blast', 'grabbed', 'thrown']), ELSE: Record<string, string> = { hurtLight: 'hurt', hurtSpecial: 'hurtHeavy', down: 'hurt', power: 'heavy', hurtBody: 'hurt', shock: 'hurtSpecial', burn: 'hurtSpecial', freeze: 'hurtHeavy', blast: 'hurtSpecial', grabbed: 'block', thrown: 'hurtHeavy' };
 /** What the mouth has to do at this moment: the shape before, the shape after, how far between them, and how wide (0 to 1). `id` is new for every line. */
 export interface Lips { id: number; ev: string; a: string; b: string; u: number; wide: number; /** Shouted: the whole face opens. */ loud: boolean }
 interface Mouth { id: number; ev: string; track: string; from: number; to: number; rate: number; loud: boolean }
@@ -45,6 +45,8 @@ export class GameAudio {
   volumes() { if (!this.ctx) return; const s = this.s(), t = this.ctx.currentTime, v: Record<Bus, number> = { music: s.music, voice: s.voice, sfx: s.sfx, amb: s.amb, power: s.sfx, ui: s.sfx }; this.master.gain.setTargetAtTime(s.master, t, .03); for (const b of Object.keys(LEVEL) as Bus[]) this.bus[b].gain.setTargetAtTime(v[b] * LEVEL[b], t, .03); }
   private pick(set: string, name: string): [Slice, number] | null { const L = this.a.json[set]?.[name] as Slice[] | undefined; if (!L?.length) return null; const k = set + name, was = (this.last[k] ??= []), free = L.map((_, i) => i).filter(i => !was.includes(i)), i = free[Math.floor(Math.random() * free.length)] ?? 0; was.push(i); while (was.length > Math.min(4, L.length >> 1)) was.shift(); /* half of the set has to be heard before anything comes back */ return [L[i], i]; }
   private note(n: string) { this.log.push({ t: performance.now(), n }); if (this.log.length > 400) this.log.shift(); }
+  /** Several layers of one sound, struck on the same sample. */
+  hit(L: { n: string; gain: number; rate: number }[], pan = 0) { for (const v of L) this.sfx(v.n, { gain: v.gain, rate: v.rate, pan }); }
   sfx(name: string, o: { gain?: number; rate?: number; pan?: number; delay?: number; /** Play it exactly as recorded. */ exact?: boolean; bus?: Bus } = {}) {
     const c = this.ctx; if (!c || !this.buf.sfx) return; const s = this.pick('sfx', name)?.[0]; if (!s) return; const n = c.createBufferSource(); n.buffer = this.buf.sfx; n.playbackRate.value = (o.rate ?? 1) * (o.exact ? 1 : .94 + Math.random() * .12); const g = c.createGain(); g.gain.value = (o.gain ?? 1) * (o.exact ? 1 : .88 + Math.random() * .18); const p = c.createStereoPanner(); p.pan.value = Math.max(-.7, Math.min(.7, o.pan ?? 0));
     n.connect(g).connect(p).connect(this.bus[o.bus ?? (name.startsWith('ui') ? 'ui' : POWER.has(name) ? 'power' : 'sfx')]); n.start(c.currentTime + (o.delay ?? 0), s[0], s[1]); this.note(name);
