@@ -1,5 +1,5 @@
-import type { Assets } from '../assets/loader'; import type { Quality } from '../game/settings'; import { CASTS, OLD_CITY } from './casts'; import { LahoreRooftop } from './lahore'; import { NewYorkRooftop } from './newyork'; import { Beach, Desert, Forest, SCENERY, Snow, Volcano } from './nature'; import type { ArenaBase } from './common';
-export type ArenaId = 'lahore' | 'newyork' | 'forest' | 'desert' | 'snow' | 'volcano' | 'beach' | 'final';
+import type { Assets } from '../assets/loader'; import type { Quality } from '../game/settings'; import { CASTS, OLD_CITY } from './casts'; import { LahoreRooftop } from './lahore'; import { NewYorkRooftop } from './newyork'; import { Dojo, Factory, Jungle, Palace, Pit, Ruin, Temple } from './built'; import { Beach, Desert, Forest, SCENERY, Snow, Volcano } from './nature'; import type { ArenaBase } from './common';
+export type ArenaId = 'lahore' | 'newyork' | 'forest' | 'desert' | 'snow' | 'volcano' | 'beach' | 'factory' | 'temple' | 'dojo' | 'jungle' | 'pit' | 'palace' | 'ruin' | 'final';
 export interface ArenaInfo { id: ArenaId; name: string; line: string; music: 'battle' | 'ny'; /** Background sound for the place. */ air: Record<string, number>; /** Only offered once the boss has been beaten. */ hidden?: boolean; /** Textures to fetch before the first visit. */ tex: string[]; make: (a: Assets, q: Quality) => ArenaBase }
 export const ARENAS: ArenaInfo[] = [
   { id: 'lahore', name: 'Rooftop', line: 'An old city rooftop, just after sunset', music: 'battle', air: { wind: .55, murmur: .38 }, tex: OLD_CITY, make: (a, q) => new LahoreRooftop(a, q) },
@@ -9,6 +9,13 @@ export const ARENAS: ArenaInfo[] = [
   { id: 'snow', name: 'Mountain', line: 'A shrine above the clouds', music: 'battle', air: { wind: .85, murmur: .20 }, tex: [...SCENERY.snow, ...CASTS.wild], make: (a, q) => new Snow(a, q) },
   { id: 'volcano', name: 'Volcano', line: 'Nobody comes here to watch', music: 'ny', air: { lava: .95, wind: .25 }, tex: SCENERY.volcano, make: (a, q) => new Volcano(a, q) },
   { id: 'beach', name: 'Beach', line: 'White sand, warm water, no mercy', music: 'battle', air: { waves: .95, murmur: .26 }, tex: [...SCENERY.beach, ...CASTS.shore], make: (a, q) => new Beach(a, q) },
+  { id: 'factory', name: 'Factory', line: 'The last shift left years ago', music: 'ny', air: { wind: .30, lava: .22, murmur: .30 }, tex: [...SCENERY.factory, ...CASTS.works], make: (a, q) => new Factory(a, q) },
+  { id: 'temple', name: 'Temple', line: 'Something behind the door still gives light', music: 'battle', air: { birds: .35, wind: .45, murmur: .20 }, tex: [...SCENERY.temple, ...CASTS.wild], make: (a, q) => new Temple(a, q) },
+  { id: 'dojo', name: 'Dojo', line: 'Polished boards, paper lanterns, cherry trees', music: 'battle', air: { wind: .35, murmur: .18 }, tex: [...SCENERY.dojo, ...CASTS.guests], make: (a, q) => new Dojo(a, q) },
+  { id: 'jungle', name: 'Jungle', line: 'At the foot of the falls', music: 'battle', air: { birds: .9, waves: .60, murmur: .20 }, tex: [...SCENERY.jungle, ...CASTS.tropic], make: (a, q) => new Jungle(a, q) },
+  { id: 'pit', name: 'Underground', line: 'On no map, and always full', music: 'ny', air: { murmur: .85 }, tex: [...SCENERY.pit, ...CASTS.pit], make: (a, q) => new Pit(a, q) },
+  { id: 'palace', name: 'Palace', line: 'The fountain court at the end of the day', music: 'battle', air: { waves: .30, birds: .35, murmur: .30 }, tex: [...SCENERY.palace, ...CASTS.court], make: (a, q) => new Palace(a, q) },
+  { id: 'ruin', name: 'Ruined city', line: 'The war moved on and left it burning', music: 'ny', air: { wind: .80, lava: .30, murmur: .18 }, tex: [...SCENERY.ruin, ...CASTS.works], make: (a, q) => new Ruin(a, q) },
   { id: 'final', name: 'The last rooftop', line: 'Every lantern out but one', music: 'ny', air: { wind: .5 }, hidden: true, tex: OLD_CITY, make: (a, q) => { const x = new LahoreRooftop(a, q, true); x.mood = { air: { thick: .010, thin: .32, beam: 1.1, shade: 0x2c2238 }, lift: [.006, .002, .014], gain: [1.03, 1, .98], sat: 1.02, sun: [355, 42], key: [0xffd9a4, 3.5], rim: [0xffb030, 4.2], hemi: [0x5f5f9c, 0x2e1c14, .70], fog: [0x3a2440, .0088], exposure: 1.30, env: .50, fill: [0xa9b0f6, 1.35] }; x.tint.setRGB(.96, .92, .98); return x; } },
 ];
 export const arenaById = (id: string) => ARENAS.find(x => x.id === id) ?? ARENAS[0];

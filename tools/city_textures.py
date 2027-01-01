@@ -20,6 +20,16 @@ if want('planks'): material('planks', tone(even(rd('dark_wooden_planks_diff')), 
 if want('road'): material('road', tone(even(rd('asphalt_06_diff'), .6), (.20, .195, .19), .7, 1.2), 'asphalt_06_nor', 'asphalt_06_arm', 512)
 if want('grime'):   # red: large damp and dirt, green: runs of rain, blue: fine dust
     a = lum(fit(rd('concrete_wall_003_diff'), 512))[..., 0]; b = lum(fit(rd('concrete_wall_006_diff'), 512))[..., 0]; c = lum(fit(rd('dirty_concrete2k_diff'), 512))[..., 0]; r = runs(rng, 512, 2.2, 70); nz = lambda x, lo=2, hi=98: np.clip((x - np.percentile(x, lo)) / (np.percentile(x, hi) - np.percentile(x, lo)), 0, 1); w('grime', np.dstack([nz(a), nz(r) * .45 + nz(b) * .55, nz(c)]), 80)
+# ---- materials of the built places: palace, dojo, temple, factory, pit, ruins
+if want('marble'): material('marble', tone(even(rd('marble_01_diff'), .6), (.80, .74, .64), .6, 1.0), 'marble_01_nor', 'marble_01_arm', 1024, 1024)
+if want('wood'): material('wood', tone(even(rd('dark_wood_diff'), .6), (.40, .235, .135), .75, 1.0), 'dark_wood_nor', 'dark_wood_arm', 1024, 512)
+if want('pavers'): material('pavers', tone(even(rd('stone_pavers_diff'), .7), (.40, .385, .345), .8, 1.25), 'stone_pavers_nor', 'stone_pavers_arm', 1024, 1024)
+if want('block'): material('block', tone(even(rd('rough_block_wall_diff'), .7), (.46, .43, .36), .7, 1.15), 'rough_block_wall_nor', 'rough_block_wall_arm', 1024, 1024)
+if want('cobble'): material('cobble', tone(even(rd('cobblestone_floor_04_diff'), .7), (.40, .39, .34), .8, 1.1), 'cobblestone_floor_04_nor', 'cobblestone_floor_04_arm', 1024, 1024)
+if want('corr'): material('corr', tone(even(rd('corrugated_iron_02_diff'), .5), (.42, .43, .43), .6, 1.1), 'corrugated_iron_02_nor', 'corrugated_iron_02_arm', 512, 512)
+if want('rust'): material('rust', tone(even(rd('rusty_painted_metal_diff'), .5), (.44, .30, .24), .85, 1.15), 'rusty_painted_metal_nor', 'rusty_painted_metal_arm', 1024, 512)
+if want('cracked'): material('cracked', tone(even(rd('cracked_concrete2k_diff'), .6), (.34, .33, .315), .5, 1.2), 'cracked_concrete2k_nor', 'concrete_wall_008_arm', 1024, 1024)
+if want('worn'): material('worn', tone(even(rd('worn_plaster_wall_diff'), .5), (.50, .49, .45), .7, 1.2), 'worn_plaster_wall_nor', 'worn_plaster_wall_arm', 1024, 512)
 # ---- windows: eight lit or dark windows seen from outside, 1.2 x 1.5 m each
 def window(k, h=320, wd=256):
     y, x = np.mgrid[0:h, 0:wd].astype('f4'); u, v = x / wd, y / h; im = np.zeros((h, wd, 3), 'f4'); em = np.zeros_like(im); warm = np.array([[1, .66, .34], [1, .74, .45], [.86, .95, 1.], [1, .60, .28]][k % 4], 'f4'); lit = k in (0, 1, 2, 4, 6)

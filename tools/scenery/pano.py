@@ -9,6 +9,11 @@ P = {
  'forest': dict(kind='forest', sky='table_mountain_2_4k', gain=.7, az=-62, haze=1100, sat=.9, sun=(4.5,3.8,2.6), amb=(.6,.75,.8), sy=.45, eye=2.5),
  'volcano': dict(kind='volcano', sky='belfast_sunset_puresky_2k', gain=.17, az=-108, haze=14000, sat=.75, tint=(1.5,.62,.42), sun=(1.7,.62,.30), amb=(.55,.24,.19), sy=.30, eye=2.5, hazek=.42),
  'lahore': dict(kind='none', sky='belfast_sunset_puresky_2k', gain=.150, az=-48, sat=1.0, tint=(1.10,.97,.96)),
+ 'temple': dict(kind='none', sky='kloppenheim_06_puresky_2k', gain=.15, az=-112, sat=.75, tint=(.80,1.02,1.02)),
+ 'dojo': dict(kind='none', sky='kloppenheim_02_puresky_2k', gain=.050, az=-62, sat=.9, tint=(.62,.84,1.45)),
+ 'jungle': dict(kind='none', sky='kloofendal_48d_partly_cloudy_puresky_2k', gain=.60, az=20, sat=1.15),
+ 'palace': dict(kind='none', sky='belfast_sunset_puresky_2k', gain=.50, az=-150, sat=1.15, tint=(1.16,.98,.90)),
+ 'ruin': dict(kind='none', sky='kloofendal_48d_partly_cloudy_puresky_2k', gain=.24, az=-100, sat=.22, tint=(1.28,.96,.70)),
  'newyork': dict(kind='none', sky='kloppenheim_06_puresky_2k', gain=.034, az=60, sat=.6, tint=(1.0,.86,.92)),
 }
 def enc(x): x = np.clip(x, 0, None); return np.sqrt(x / (1 + x))
