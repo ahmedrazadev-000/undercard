@@ -1,0 +1,21 @@
+import { chromium } from 'playwright-core';
+const Q=process.env.Q||'low', A=process.env.A||'temple', P1=process.env.P1||'camille', P2=process.env.P2||'aya';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+const p=await b.newPage({viewport:{width:480,height:270}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.addInitScript(Q=>{localStorage.setItem('undercard.settings.v1',JSON.stringify({quality:Q,films:'full'}));localStorage.setItem('x','1');},Q);
+await p.goto(process.env.URL||'http://localhost:5173/');
+await p.waitForFunction(()=>window.__game?.engine?.renderer,null,{timeout:60000});
+await p.evaluate(()=>{const e=__game.engine,R=e.renderer;window.__L=[];window.__mark='load';const gl=R.getContext(),lp=gl.linkProgram.bind(gl);window.__inC=0;const ca=R.compileAsync;R.compileAsync=function(...a){__inC++;const r=ca.apply(this,a);__inC--;return r};gl.linkProgram=x=>{const s=new Error().stack;__L.push({t:Math.round(performance.now()),m:__mark,s:__game.ui.getState().screen,ph:e.sim?.phase,c:!!__inC,shadow:/shadowMap|WebGLShadowMap|getDepthMaterial/.test(s)||false,st:s.split('\n').slice(3).map(l=>l.trim().replace(/^at /,'').split(' ')[0]).filter(x=>!/^(acquire|getProgram|setProgram|initMaterial|renderObject|renderObjects|renderScene|new|http|WebGL|this\.)/.test(x)).slice(0,5).join('<')});lp(x);const P=R.info.programs;const i=__L.length-1;queueMicrotask(()=>{const q=R.info.programs.find(z=>z.program===x);if(q)__L[i].n=q.name+'|'+q.cacheKey.length})}});
+const say=async(l)=>{const r=await p.evaluate(()=>{const r=__L.slice();__L.length=0;return r});const late=r.filter(x=>!x.c);console.log(`== ${l}: ${r.length} built, ${late.length} while drawing`);const m={};for(const x of late){const k=[x.s,x.ph||'',x.n,x.st].join(' ');m[k]=(m[k]||0)+1}for(const[k,v]of Object.entries(m))console.log('   ',v,k.slice(0,230))};
+await p.waitForFunction(()=>__game.ui.getState().progress>=1,null,{timeout:300000});await p.waitForTimeout(500);await p.keyboard.press('Enter');await p.waitForFunction(()=>__game.ui.getState().screen==='title',null,{timeout:60000});await p.waitForTimeout(2500);await say('title');
+await p.evaluate(()=>__game.ui.getState().set({screen:'menu'}));await p.waitForTimeout(2500);await say('menu');
+await p.evaluate(([a,x,y])=>{__game.ui.getState().set({mode:'fight',pick:'battle',p1:x,p2:y,screen:'select',arena:a})},[A,P1,P2]);await p.waitForTimeout(6000);await say('select');
+await p.evaluate(()=>__game.engine.enter('versus'));await p.waitForFunction(()=>__game.ui.getState().screen==='versus',null,{timeout:120000});await p.waitForTimeout(5000);await say('versus');
+await p.evaluate(()=>__game.engine.startMatch());await p.waitForFunction(()=>__game.ui.getState().progress>=1&&__game.ui.getState().screen==='loading',null,{timeout:300000});await p.waitForTimeout(600);await say('loading');await p.keyboard.press('Enter');await p.waitForFunction(()=>__game.ui.getState().screen==='fight',null,{timeout:60000});await p.waitForTimeout(5000);await say('entrance');await p.keyboard.press('Enter');await p.waitForTimeout(3000);await p.evaluate(()=>__game.engine.botInputs=undefined);
+await p.evaluate(()=>{const e=__game.engine;e.__u=0});await p.waitForTimeout(1000);
+// fight: everything thrown at once, by stepping real time
+await p.evaluate(()=>{const e=__game.engine;let n=0;e.botInputs=()=>{n++;const k=n%90;return k<3?16:k>20&&k<23?32:k>40&&k<43?64:k>60&&k<63?128:k>75&&k<78?1024:0};cancelAnimationFrame(e.raf);});
+for(let i=0;i<12;i++){await p.evaluate(()=>{const e=__game.engine;for(let i=0;i<150;i++){e.tick(1/60);if(i%6===0)e.render()}});}
+await say('fight 30 s');
+await p.evaluate(()=>{const e=__game.engine;if(e.sim){e.sim.a[0].meter=e.sim.a[1].meter=999;e.sim.a[0].hp=e.sim.a[0].hp;let n=0;e.botInputs=()=>{n++;return n%120<4?2048:0}}});for(let i=0;i<8;i++)await p.evaluate(()=>{const e=__game.engine;for(let i=0;i<150;i++){e.tick(1/60);if(i%6===0)e.render()}});await say('powers 20 s');
+console.log(await p.evaluate(()=>JSON.stringify([__game.ui.getState().screen,__game.engine.sim?.phase,__game.engine.renderer.info.programs.length])));await b.close();
