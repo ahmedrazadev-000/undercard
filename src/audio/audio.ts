@@ -68,6 +68,8 @@ export class GameAudio {
   /** Longest version of a line, so a scene can leave enough time for it. */
   lengthOf(who: string, ev: string) { return Math.max(0, ...((this.a.json['voice_' + who]?.[ev] as Slice[] | undefined) ?? []).map(s => s[1])); }
   private hush1(f: Speech, now: number) { this.mouths[f.slot] = null; f.gain.gain.setTargetAtTime(0, now, .035); try { f.src.stop(now + .2); } catch { /* ended */ } const r = this.spoken[this.spoken.length - 1]; if (r) { r.to = now + .1; r.cut = true; } this.floor = null; }
+  /** The announcer's big moments: round, Ready, Fight, You win. They belong to one frame of the fight, so they never wait in line: whoever is talking stops, and the same call cannot start twice at once. Returns how long it lasts. */
+  call(ev: string, delay = 0): number { const c = this.ctx; if (!c) return 0; const now = c.currentTime; if (this.called && this.called.ev === ev && now < this.called.to) return 0; this.queue = null; if (this.floor && this.floor.to > now && this.floor.slot !== 2) this.hush1(this.floor, now); const d = this.speak(2, 'announcer', ev, 9, 0, delay); this.called = { ev, to: now + Math.min(d, .9) }; return d; } private called: { ev: string; to: number } | null = null;
   private speak(slot: 0 | 1 | 2, who: string, ev: string, prio: number, pan: number, delay: number): number {
     const hit = this.pick('voice_' + who, ev); if (!hit) return 0; const [s, i] = hit; return this.voice(slot, who, ev, prio, pan, delay, 'voice_' + who, s, (LINES as Record<string, Record<string, string[]>>)[who]?.[ev]?.[i], this.a.json['voice_' + who]?.lip?.[ev]?.[i]);
   }
