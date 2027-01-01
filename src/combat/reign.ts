@@ -12,7 +12,7 @@ export interface Host { a: [FighterState, FighterState]; tracks: [Tracks, Tracks
 const DT = 1 / 60, R = 6.4, clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), inside = (x: number, z: number, r = R - .25): [number, number] => { const d = Math.sqrt(x * x + z * z); return d > r ? [x * r / d, z * r / d] : [x, z]; };
 /** What he likes in each phase, in order; the order moves on every time he uses one. */
 const ORDER: ReignId[][] = [['earth', 'blast', 'skyfall'], ['hunt', 'pursuit', 'blast', 'roar', 'skyfall', 'earth'], ['skyfall', 'pursuit', 'hunt', 'roar', 'blast', 'earth']];
-export const REIGN_WAIT = [900, 760, 620], REIGN_FIRST = 420;
+export const REIGN_WAIT = [840, 660, 600], REIGN_FIRST = 420;
 export const pick = (h: Host, n: number): ReignId => { const O = ORDER[h.bossPhase - 1], dx = h.a[0].x - h.a[1].x, dz = h.a[0].z - h.a[1].z, d = Math.sqrt(dx * dx + dz * dz); for (let i = 0; i < O.length; i++) { const id = O[(n + i) % O.length]; if ((id === 'blast' && d < 1.5) || (id === 'earth' && d > 4)) continue; return id; } return O[n % O.length]; };
 export const begin = (h: Host, id: ReignId): Reign => { const b = h.a[1], q = h.a[0]; let dx = q.x - b.x, dz = q.z - b.z; const d = Math.sqrt(dx * dx + dz * dz) || 1; dx /= d; dz /= d; h.events.push({ t: 'reign', id, on: 'start', x: b.x, z: b.z }); return { id, f: 0, x: b.x, z: b.z, dx, dz, n: 0, hit: 0, marks: [], ball: null, wave: null, guard: 'break', clip: 'idle', t: 0, seen: true }; };
 /** One frame. Returns false when it is over. */

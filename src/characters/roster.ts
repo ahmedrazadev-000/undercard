@@ -1,4 +1,4 @@
-import { arm } from './hidden'; import type { FighterDef, Move, MoveId } from '../combat/types'; import { AHMED, CAMILLE, LIN, MATTEO, NADIA, THIAGO, VIKRAM } from './roster2'; import { DRAKOR, MAGNAR, TITAN, VORGA } from './roster3'; import { BEAST, IRON, RIME, STAR, VOLT } from './roster4';
+import { arm } from './hidden'; import { reach } from './reach'; import type { FighterDef, Move, MoveId } from '../combat/types'; import { AHMED, CAMILLE, LIN, MATTEO, NADIA, THIAGO, VIKRAM } from './roster2'; import { DRAKOR, MAGNAR, TITAN, VORGA } from './roster3'; import { BEAST, IRON, RIME, STAR, VOLT } from './roster4';
 
 const NORMALS: MoveId[] = ['special1', 'special2', 'ultimate'];
 type M = Omit<Move, 'id'>;
@@ -88,5 +88,5 @@ export const SEOYEON: FighterDef = {
   }),
 };
 /** The ten who were invited, and the four who came anyway. The boss is kept apart: he is met, not chosen, until he has been beaten once. */
-export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON, MATTEO, CAMILLE, VIKRAM, THIAGO, LIN, NADIA, TITAN, VORGA, DRAKOR, MAGNAR, VOLT, IRON, STAR, RIME, BEAST].map(arm), BOSS = arm(AHMED);
+export const ROSTER: FighterDef[] = [ZARYAB, AYA, DORIAN, SEOYEON, MATTEO, CAMILLE, VIKRAM, THIAGO, LIN, NADIA, TITAN, VORGA, DRAKOR, MAGNAR, VOLT, IRON, STAR, RIME, BEAST].map(d => reach(arm(d))), BOSS = reach(arm(AHMED));
 export const fighterById = (id: string) => (id === BOSS.id ? BOSS : ROSTER.find(f => f.id === id)) ?? ZARYAB;
