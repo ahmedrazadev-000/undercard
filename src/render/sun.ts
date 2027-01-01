@@ -5,7 +5,8 @@ const line = /directLight\.color \*= \( directLight\.visible && receiveShadow \)
 let taught = false;
 function teach() {
   if (taught) return; taught = true; const c = T.ShaderChunk as Record<string, string>; let s = c.lights_fragment_begin; if (!line.test(s)) throw new Error('shadow code of three has changed');
-  const wide = `getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] )`;
+  const wide = `sunWide( vDirectionalShadowCoord[ 1 ], directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowIntensity )`;
+  c.shadowmap_pars_fragment += `\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\nfloat sunWide(vec4 q,float bias,float k){vec3 s=q.xyz/q.w;s.z+=bias;if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s.xy,vec2(1.)))||s.z>1.)return 1.;vec2 t=.55/vec2(textureSize(directionalShadowMap[1],0));return mix(1.,(texture(directionalShadowMap[1],vec3(s.xy+vec2(t.x,t.y),s.z))+texture(directionalShadowMap[1],vec3(s.xy+vec2(-t.x,t.y),s.z))+texture(directionalShadowMap[1],vec3(s.xy+vec2(0.,-1.4*t.y),s.z)))/3.,k);}\n#endif`;
   s = s.replace(line, (_, near) => `\n#if NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 0\ndirectLight.color *= ( directLight.visible && receiveShadow ) ? ${near} * ${wide} : 1.0;\n#elif NUM_DIR_LIGHT_SHADOWS < 2\ndirectLight.color *= ( directLight.visible && receiveShadow ) ? ${near} : 1.0;\n#endif`);
   const a = s.indexOf('getDirectionalLightInfo( directionalLight, directLight );'), b = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', i = s.indexOf(b, a); c.lights_fragment_begin = s.slice(0, i) + '#if !( defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 1 )\n' + b + '\n#endif' + s.slice(i + b.length);
 }

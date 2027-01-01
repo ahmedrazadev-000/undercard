@@ -28,6 +28,8 @@ vec3 aces(vec3 c){const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.9083
 vec3 enc(vec3 c){return mix(pow(c,vec3(.41666))*1.055-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));}
 vec3 px(vec2 p){return enc(aces(texture(tDiffuse,p).rgb+texture(tBloom,p).rgb*uBloom));}
 ${grade}`;
+/** The same tone curve and grade as one step for the full-quality chain, where the glow is already in the picture. */
+export const finishing = (grade: string, uniforms: Record<string, T.IUniform>) => raw(FINISH(grade).replace('+texture(tBloom,p).rgb*uBloom', ''), { ...uniforms, tDiffuse: { value: null }, toneMappingExposure_: { value: 1 } });
 const DOWN = `uniform sampler2D t;uniform vec2 p;uniform float uK;vec3 s(vec2 q){return min(texture(t,u+q*p).rgb,vec3(24.));}void main(){vec3 c=s(vec2(0.))*4.+s(vec2(-1.,-1.))+s(vec2(1.,1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.));c/=8.;if(uK>0.){float l=dot(c,vec3(.2126,.7152,.0722));c*=smoothstep(uK,uK+.01,l);}o=vec4(c,1.);}`;
 const UP = `uniform sampler2D t;uniform vec2 p;uniform float uW;vec3 s(vec2 q){return texture(t,u+q*p).rgb;}void main(){vec3 c=s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,2.))+s(vec2(0.,-2.))+2.*(s(vec2(-1.,1.))+s(vec2(1.,1.))+s(vec2(1.,-1.))+s(vec2(-1.,-1.)));o=vec4(c/12.*uW,1.);}`;
 let packed = true; const hdr = (samples = 0, depth = false) => new T.WebGLRenderTarget(4, 4, { ...(packed ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } as any : { type: T.HalfFloatType }), samples, depthBuffer: depth, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), ldr = () => new T.WebGLRenderTarget(4, 4, { depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter });

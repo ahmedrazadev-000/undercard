@@ -136,6 +136,27 @@ def legs(rig, Q, root, lp):
         # the ankle: what the foot did in the world, but no further than an ankle goes
         rel = (M2 @ B[iH] ); r = Rot.from_matrix(RH @ np.swapaxes(rel, 1, 2)).as_rotvec(); g = np.linalg.norm(r, axis=1); big = np.degrees(g) > 62; r = r * (np.radians(soft(np.degrees(g), 52, 78)) / np.maximum(g, 1e-6))[:, None]; ch[f'{s} Foot'] = calm_all(Rot.from_rotvec(r).as_matrix() @ rel, 34)
     return p.set_world(ch).q
+CHAIN = {'LP': ['L Clavicle', 'L UpperArm', 'L Forearm', 'L Hand'], 'RP': ['R Clavicle', 'R UpperArm', 'R Forearm', 'R Hand'], 'LK': ['L Thigh', 'L Calf', 'L Foot'], 'RK': ['R Thigh', 'R Calf', 'R Foot']}; SNAPS = [0]
+def unsnap(rig, q, root, m, width=5):
+    """A limb that turns a long way between two pictures while it hardly moves before and after them has been pulled, not moved. The turn is shared out over the pictures around it. The limb that strikes keeps its moment of contact exactly."""
+    q = q.copy(); n = len(q); hit = m.get('impact', -99)
+    for limb, C in CHAIN.items():
+        J = [rig.idx[c] for c in C]
+        for lap in range(3):
+            d = np.stack([np.degrees((Rot.from_quat(q[1:, j]) * Rot.from_quat(q[:-1, j]).inv()).magnitude()) for j in J], 1); w = d.max(1); todo = [f for f in np.argsort(-w) if w[f] > 42 and np.median(np.r_[w[max(0, f - 3):f], w[f + 1:f + 4], 0]) < w[f] * .34][:6]; done = []
+            for f in todo:
+                if any(abs(f - g) < 4 for g in done): continue
+                done.append(f); a, b = min(width, f), min(width, n - 2 - f)
+                if m.get('limb') == limb and hit >= 0:
+                    if hit <= f: a = min(a, max(0, f - hit - 1))
+                    else: b = min(b, max(0, hit - f - 2))
+                if a + b < 2: continue
+                SNAPS[0] += 1
+                for j in J:
+                    A, B = Rot.from_quat(q[f, j]), Rot.from_quat(q[f + 1, j]); D = (B * A.inv()).as_rotvec(); share = a / (a + b)
+                    for i in range(a): t = (a - i) / a; t = t * t * (3 - 2 * t); q[f - i, j] = (Rot.from_rotvec(D * share * t) * Rot.from_quat(q[f - i, j])).as_quat()
+                    for i in range(b): t = (b - i) / b; t = t * t * (3 - 2 * t); q[f + 1 + i, j] = (Rot.from_rotvec(-D * (1 - share) * t) * Rot.from_quat(q[f + 1 + i, j])).as_quat()
+    return q
 if __name__ == '__main__':
     D, TR = sys.argv[1:3]; who = sys.argv[3:] or sorted(os.path.basename(f)[:-9] for f in glob.glob(f'{D}/*_anim.glb')); CURL = dict(matteo=.92, camille=.8, thiago=.3, lin=.06, nadia=.18, vorga=.5, drakor=.55, volt=.55, star=.7, rime=.3, beast=.42, ahmed=.62); tot = []
     for id_ in who:
@@ -145,6 +166,7 @@ if __name__ == '__main__':
             m = meta.get(name, {}); fresh = name in ('walkF', 'walkB')
             if fresh: Q, root = walk(rig, id_, st[1][0], st[2][0], m['frames'], m['speed'], 1 if name == 'walkF' else -1); Q = np.concatenate([Q, Q[:1]]); root = np.concatenate([root, root[:1]])
             sd = {'LP': 'L', 'RP': 'R'}.get(m.get('limb')); hits = ([(m['impact'], sd)] if 'impact' in m else []); Q1 = legs(rig, Q, root, name in LOOP); steel = id_ == 'matteo' and name not in LOOP - {'idle', 'block'}; q = arms(rig, Q1, root, name in LOOP, CURL.get(id_, 1), hits, steel, tk); _, P0 = rig.fk(Q, root); _, P1 = rig.fk(q, root); off = max(off, max(np.linalg.norm(P0[:, rig.idx[s + ' Hand']] - P1[:, rig.idx[s + ' Hand']], axis=1).max() for s in 'LR'))
+            if not fresh: q = unsnap(rig, q, root, m)
             # a new walk moves everything
             if fresh:
                 R1, P1 = rig.fk(q, root); N = m['frames']
@@ -163,4 +185,4 @@ if __name__ == '__main__':
             for i in range(1, len(z)): z[i][dot(z[i], z[i - 1]) < 0] *= -1
             head.append(dict(name=name, n=len(z), at=len(blob), bones=[x.replace(' ', '_') for x in b], root=fresh)); blob += z.astype('<f4').tobytes() + (root.astype('<f4').tobytes() if fresh else b'')
         json.dump(whole, open(f'{TR}/{id_}_tracks.json', 'w'), separators=(',', ':')); open(f'{D}/{id_}_arms.bin', 'wb').write(blob); json.dump(head, open(f'{D}/{id_}_arms.json', 'w')); a = np.concatenate([np.array(x) for x in A], 1); tot.append(a); print(f"{id_:8s} fold mean {a[1].mean():4.1f} p95 {np.percentile(a[1],95):4.1f} over 30: {(a[1]>30).mean()*100:4.1f}%  roll p95 {np.percentile(abs(a[2]),95):4.0f} over 90: {(abs(a[2])>90).mean()*100:4.1f}%  wrist p95 {np.percentile(abs(a[3]),95):3.0f}  blade sd {a[4].std():4.1f} range {np.ptp(a[4]):4.1f}  fist moved at most {off*1000:.1f} mm  tracks agreed to {bad*1000:.0f} mm", flush=True)
-    print('hands that had been inside the body: %.1f%% of frames' % (100 * N_IN[0] / max(1, N_IN[1]))); print('hands that had been behind the shoulder: %.1f%% of frames' % (100 * N_BAD[0] / max(1, N_BAD[1]))); a = np.concatenate(tot, 1); print('ALL fold mean %.1f over 30 in %.2f%%; roll over 90 in %.2f%%; blade sd %.1f' % (a[1].mean(), (a[1] > 30).mean() * 100, (abs(a[2]) > 90).mean() * 100, a[4].std()))
+    print('snaps shared out:', SNAPS[0]); print('hands that had been inside the body: %.1f%% of frames' % (100 * N_IN[0] / max(1, N_IN[1]))); print('hands that had been behind the shoulder: %.1f%% of frames' % (100 * N_BAD[0] / max(1, N_BAD[1]))); a = np.concatenate(tot, 1); print('ALL fold mean %.1f over 30 in %.2f%%; roll over 90 in %.2f%%; blade sd %.1f' % (a[1].mean(), (a[1] > 30).mean() * 100, (abs(a[2]) > 90).mean() * 100, a[4].std()))

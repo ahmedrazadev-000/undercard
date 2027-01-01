@@ -63,4 +63,4 @@ S = {k: [done(k, y) for y in L] for k, L in S.items()}; print("AFTER"); table(la
 out, I, t = [np.zeros(int(.05 * SR))], {}, .05
 for k in list(J) + [k for k in S if k not in J]:
     for y in S.get(k) or old(k): I.setdefault(k, []).append([round(t, 4), round(len(y) / SR, 4)]); pad = np.zeros(int(.08 * SR)); out += [y, pad]; t += (len(y) + len(pad)) / SR
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "128k", f"{A}/sfx.mp3"], input=np.concatenate(out).astype("<f4").tobytes(), check=True); json.dump(I, open(f"{A}/sfx.json", "w"), separators=(",", ":")); print(round(t, 1), "s", len(I), "groups")
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-q:a", "1", f"{A}/sfx.mp3"], input=np.concatenate(out).astype("<f4").tobytes(), check=True); json.dump(I, open(f"{A}/sfx.json", "w"), separators=(",", ":")); print(round(t, 1), "s", len(I), "groups")

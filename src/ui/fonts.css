@@ -1,0 +1,11 @@
+/* One type system for the whole game, from the typefaces TEKKEN 8 itself is documented to use, all free under the SIL Open Font License:
+   Bebas Neue (its trailers) for everything that is shouted: names, titles, announcements, buttons. Capitals only, slanted when something strikes.
+   Oswald (its interface) for what is read at a glance: moves, labels, numbers, hints.
+   Roboto Condensed for sentences. Weight picks the face: 800 and up is Bebas Neue, 500 to 700 is Oswald, and the sizes are matched, so a line keeps its height whichever it uses. */
+@font-face{font-family:'UC Display';font-weight:800 900;font-display:swap;src:url('@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2') format('woff2');ascent-override:102%;descent-override:32%;line-gap-override:0%}
+@font-face{font-family:'UC Display';font-weight:700;font-display:swap;src:url('@fontsource/oswald/files/oswald-latin-600-normal.woff2') format('woff2');size-adjust:82%;ascent-override:125%;descent-override:44%;line-gap-override:0%}
+@font-face{font-family:'UC Display';font-weight:600;font-display:swap;src:url('@fontsource/oswald/files/oswald-latin-500-normal.woff2') format('woff2');size-adjust:82%;ascent-override:125%;descent-override:44%;line-gap-override:0%}
+@font-face{font-family:'UC Display';font-weight:400 500;font-display:swap;src:url('@fontsource/oswald/files/oswald-latin-400-normal.woff2') format('woff2');size-adjust:82%;ascent-override:125%;descent-override:44%;line-gap-override:0%}
+@font-face{font-family:'UC Text';font-weight:400;font-display:swap;src:url('@fontsource/roboto-condensed/files/roboto-condensed-latin-400-normal.woff2') format('woff2');size-adjust:103%}
+@font-face{font-family:'UC Text';font-weight:500;font-display:swap;src:url('@fontsource/roboto-condensed/files/roboto-condensed-latin-500-normal.woff2') format('woff2');size-adjust:103%}
+@font-face{font-family:'UC Text';font-weight:600 800;font-display:swap;src:url('@fontsource/roboto-condensed/files/roboto-condensed-latin-700-normal.woff2') format('woff2');size-adjust:103%}
